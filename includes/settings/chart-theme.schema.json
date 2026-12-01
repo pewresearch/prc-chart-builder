@@ -1050,7 +1050,7 @@
 						"firstLastLabelLayout": {
 							"type": "string",
 							"enum": ["default", "outside"],
-							"description": "Placement for first/last labels on line-family charts. `outside` puts the first label left of its point and the last label right; labelPositionDX/DY still apply on top."
+							"description": "Placement for first/last labels on line-family charts. `outside` puts the first label left of its point and the last label right; Offset X and Offset Y still apply on top."
 						},
 						"fontFamily": {
 							"type": "string",

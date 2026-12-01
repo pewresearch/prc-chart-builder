@@ -36,6 +36,7 @@ import { chevronDown, chevronUp, copy, plus, trash } from '@wordpress/icons';
 /**
  * Internal dependencies
  */
+import WizardControlTip from '../../shared/wizard-ui/wizard-control-tip';
 import { formatNum } from '../utils/helpers';
 import {
 	appendClonedAnnotation,
@@ -53,7 +54,6 @@ import { createImageAnnotation } from './image-annotation';
 import { ImageAnnotationFields } from './popover/panels/ImageAnnotationFields';
 import { RichTextField } from './popover/panels/RichTextField';
 import { getSmallMultiplesPanelKeys } from './popover/utils';
-import WizardControlTip from '../../shared/wizard-ui/wizard-control-tip';
 
 function AnnotationDrawerItem({
 	index,
@@ -671,7 +671,7 @@ function AnnotationControls({ attributes, setAttributes }) {
 	return (
 		<div ref={panelRef}>
 			<PanelBody
-				title={__('Text and Image Annotations')}
+				title={__('Text and image annotations')}
 				opened={isOpen}
 				onToggle={onToggle}
 			>

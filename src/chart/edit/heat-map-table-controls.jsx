@@ -34,7 +34,7 @@ function HeatMapTableControls({ attributes, setAttributes }) {
 	return (
 		<div ref={panelRef}>
 			<PanelBody
-				title={__('Heat Map Table Configuration')}
+				title={__('Heat map table configuration')}
 				opened={isOpen}
 				onToggle={onToggle}
 			>

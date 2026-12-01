@@ -12,6 +12,9 @@
 		"id": {
 			"type": "string"
 		},
+		"idOriginPostId": {
+			"type": "number"
+		},
 		"isStatic": {
 			"type": "boolean",
 			"default": false

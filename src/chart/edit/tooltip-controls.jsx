@@ -155,7 +155,7 @@ function TooltipControls({ attributes, setAttributes }) {
 						<Flex>
 							<FlexItem>
 								<NumberControl
-									label={__('DX')}
+									label={__('Offset X')}
 									value={getCurrentValue(
 										'tooltip',
 										'offsetX'
@@ -172,7 +172,7 @@ function TooltipControls({ attributes, setAttributes }) {
 							</FlexItem>
 							<FlexItem>
 								<NumberControl
-									label={__('DY')}
+									label={__('Offset Y')}
 									value={getCurrentValue(
 										'tooltip',
 										'offsetY'

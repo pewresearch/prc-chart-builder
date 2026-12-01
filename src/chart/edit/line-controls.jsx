@@ -2,24 +2,24 @@
 /**
  * WordPress dependencies
  */
-import { __ } from '@wordpress/i18n';
 import {
-	PanelBody,
-	ToggleControl,
-	SelectControl,
-	__experimentalNumberControl as NumberControl,
 	ExternalLink,
+	__experimentalNumberControl as NumberControl,
+	PanelBody,
+	SelectControl,
 	TextControl,
+	ToggleControl,
 	__experimentalVStack as VStack,
 } from '@wordpress/components';
+import { __ } from '@wordpress/i18n';
 /**
  * Internal dependencies
  */
 import { effectiveChartTypeForControls } from '../utils/chart-types';
 import { formatNum } from '../utils/helpers';
-import { useViewportAttributes } from './hooks/use-viewport-attributes';
-import { useFocusedPanel } from './hooks/inspector-focus-context';
 import { PanelDescription, StyledLabel } from './control-ui';
+import { useFocusedPanel } from './hooks/inspector-focus-context';
+import { useViewportAttributes } from './hooks/use-viewport-attributes';
 
 function LineControls({ attributes, setAttributes, curated = false }) {
 	// Viewport-aware attribute management
@@ -45,7 +45,7 @@ function LineControls({ attributes, setAttributes, curated = false }) {
 	return (
 		<div ref={panelRef}>
 			<PanelBody
-				title={__('Line/Area Chart Configuration')}
+				title={__('Line/area chart configuration')}
 				opened={isOpen}
 				onToggle={onToggle}
 			>

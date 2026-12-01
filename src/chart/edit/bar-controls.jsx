@@ -2,13 +2,13 @@
 /**
  * WordPress dependencies
  */
-import { __ } from '@wordpress/i18n';
 import {
+	__experimentalNumberControl as NumberControl,
 	PanelBody,
 	ToggleControl,
-	__experimentalNumberControl as NumberControl,
 	__experimentalVStack as VStack,
 } from '@wordpress/components';
+import { __ } from '@wordpress/i18n';
 /**
  * Internal dependencies
  */
@@ -19,8 +19,8 @@ import {
 import { formatNum } from '../utils/helpers';
 import { resolveColor } from '../utils/resolve-color';
 import ChartPanelColorSettings from './chart-panel-color-settings';
-import { useViewportAttributes } from './hooks/use-viewport-attributes';
 import { useFocusedPanel } from './hooks/inspector-focus-context';
+import { useViewportAttributes } from './hooks/use-viewport-attributes';
 
 function BarControls({ attributes, setAttributes }) {
 	// Viewport-aware attribute management
@@ -99,7 +99,7 @@ function BarControls({ attributes, setAttributes }) {
 	return (
 		<div ref={panelRef}>
 			<PanelBody
-				title={__('Bar Configuration')}
+				title={__('Bar configuration')}
 				opened={isOpen}
 				onToggle={onToggle}
 			>

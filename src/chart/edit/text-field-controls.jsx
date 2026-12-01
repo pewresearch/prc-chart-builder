@@ -5,11 +5,13 @@ import {
 	TextareaControl,
 	TextControl,
 	ToggleControl,
+	__experimentalVStack as VStack,
 } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 
-import FocusedPanelBody from './focused-panel-body';
+import LabelWithTip from '../../shared/wizard-ui/label-with-tip';
 import { generateDefaultAltText } from '../utils/helpers';
+import FocusedPanelBody from './focused-panel-body';
 import { useViewportAttributes } from './hooks/use-viewport-attributes';
 
 function TextFieldControls({ attributes, setAttributes }) {
@@ -31,175 +33,190 @@ function TextFieldControls({ attributes, setAttributes }) {
 		staticImageAltText,
 	} = io;
 	const { type: chartType, horizontalRules } = layout;
+	const altTextLabel = __('Alt Text (Accessibility)');
 	return (
 		<FocusedPanelBody
 			panelId="textFields"
-			title={__('Text Fields')}
+			title={__('Text fields')}
 			initialOpen={false}
 		>
-			<ToggleControl
-				label={__('Text Fields Active')}
-				help={__(
-					'Enables title, subtitle, note, source, and tag fields for chart.'
-				)}
-				checked={active}
-				onChange={(newValue) => {
-					const currentMetadata = getCurrentValue('metadata') || {};
-					updateAttributeForDevice('metadata', {
-						...currentMetadata,
-						active: newValue,
-					});
-				}}
-			/>
-			{active && (
-				<>
-					<ToggleControl
-						label={__('Show horizontal rules')}
-						help={__('Show horizontal rules above and below chart')}
-						checked={horizontalRules}
-						onChange={(newValue) => {
-							const currentLayout =
-								getCurrentValue('layout') || {};
-							updateAttributeForDevice('layout', {
-								...currentLayout,
-								horizontalRules: newValue,
-							});
-						}}
-					/>
-					<TextControl
-						label={__('Title')}
-						__next40pxDefaultSize
-						value={getCurrentValue('metadata', 'title')}
-						onChange={(val) =>
-							updateAttributeForDevice('metadata', {
-								title: val,
-								alt:
-									val.length > 0
-										? val
-										: generateDefaultAltText(
-												chartType,
-												val
-											),
-							})
-						}
-					/>
-					<TextControl
-						label={__('Subtitle')}
-						__next40pxDefaultSize
-						value={getCurrentValue('metadata', 'subtitle')}
-						onChange={(val) =>
-							updateAttributeForDevice('metadata', {
-								subtitle: val,
-							})
-						}
-					/>
-					{isStaticChart && (
-						<TextareaControl
-							label={__('Static Image Alt Text')}
-							help="Enter the alt text for the static image"
-							value={staticImageAltText}
-							onChange={(val) =>
-								setAttributes({
-									io: {
-										...io,
-										staticImageAltText: val,
-									},
-								})
-							}
-						/>
+			<VStack spacing={4}>
+				<ToggleControl
+					label={__('Text Fields Active')}
+					help={__(
+						'Enables title, subtitle, note, source, and tag fields for chart.'
 					)}
-					{!isStaticChart && (
-						<TextareaControl
-							label={__(
-								'Alt Text (Accessibility) / SEO Description'
+					checked={active}
+					onChange={(newValue) => {
+						const currentMetadata =
+							getCurrentValue('metadata') || {};
+						updateAttributeForDevice('metadata', {
+							...currentMetadata,
+							active: newValue,
+						});
+					}}
+				/>
+				{active && (
+					<>
+						<ToggleControl
+							label={__('Show horizontal rules')}
+							help={__(
+								'Show horizontal rules above and below chart'
 							)}
-							help={
-								alt
-									? __('Custom alt text set')
-									: `Default: ${generateDefaultAltText(chartType, title)}`
-							}
-							value={alt}
-							placeholder={generateDefaultAltText(
-								chartType,
-								title
-							)}
-							onChange={(val) => {
-								const currentMetadata =
-									getCurrentValue('metadata') || {};
-								updateAttributeForDevice('metadata', {
-									...currentMetadata,
-									alt: val,
+							checked={horizontalRules}
+							onChange={(newValue) => {
+								const currentLayout =
+									getCurrentValue('layout') || {};
+								updateAttributeForDevice('layout', {
+									...currentLayout,
+									horizontalRules: newValue,
 								});
 							}}
 						/>
-					)}
-					<ToggleControl
-						label={__('Question Wording Active')}
-						help={__(
-							'If active, enables question wording field for chart'
-						)}
-						checked={questionWordingActive}
-						onChange={() =>
-							setAttributes({
-								io: {
-									...io,
-									questionWordingActive:
-										!questionWordingActive,
-								},
-							})
-						}
-					/>
-					{Boolean(questionWordingActive) && (
-						<>
+						<TextControl
+							label={__('Title')}
+							__next40pxDefaultSize
+							value={getCurrentValue('metadata', 'title')}
+							onChange={(val) =>
+								updateAttributeForDevice('metadata', {
+									title: val,
+									alt:
+										val.length > 0
+											? val
+											: generateDefaultAltText(
+													chartType,
+													val
+												),
+								})
+							}
+						/>
+						<TextControl
+							label={__('Subtitle')}
+							__next40pxDefaultSize
+							value={getCurrentValue('metadata', 'subtitle')}
+							onChange={(val) =>
+								updateAttributeForDevice('metadata', {
+									subtitle: val,
+								})
+							}
+						/>
+						{isStaticChart && (
 							<TextareaControl
-								label={__('Question Wording')}
-								help={__(
-									'Optional: Add the question wording for the chart'
-								)}
-								value={questionWording}
+								label={__('Static Image Alt Text')}
+								help="Enter the alt text for the static image"
+								value={staticImageAltText}
 								onChange={(val) =>
 									setAttributes({
 										io: {
 											...io,
-											questionWording: val,
+											staticImageAltText: val,
 										},
 									})
 								}
 							/>
-						</>
-					)}
-					<TextareaControl
-						label={__('Note')}
-						help="Enter the note for the chart"
-						value={getCurrentValue('metadata', 'note')}
-						onChange={(val) =>
-							updateAttributeForDevice('metadata', {
-								note: val,
-							})
-						}
-					/>
-					<TextareaControl
-						label={__('Source')}
-						help="Enter the source of the chart"
-						value={getCurrentValue('metadata', 'source')}
-						onChange={(val) =>
-							updateAttributeForDevice('metadata', {
-								source: val,
-							})
-						}
-					/>
-					<TextControl
-						label={__('Tag')}
-						__next40pxDefaultSize
-						value={getCurrentValue('metadata', 'tag')}
-						onChange={(val) =>
-							updateAttributeForDevice('metadata', {
-								tag: val,
-							})
-						}
-					/>
-				</>
-			)}
+						)}
+						{!isStaticChart && (
+							<div>
+								<LabelWithTip
+									tipLabel={__(
+										'Help: alt text',
+										'prc-chart-builder'
+									)}
+									tipText={__(
+										'Describe the chart for people who cannot see it. Include the chart type, what it measures and the main finding. If left blank, Chart Builder will use the default text below.',
+										'prc-chart-builder'
+									)}
+								>
+									{altTextLabel}
+								</LabelWithTip>
+								<TextareaControl
+									hideLabelFromVision
+									label={altTextLabel}
+									help={
+										alt
+											? __('Custom alt text set')
+											: `Default: ${generateDefaultAltText(chartType, title)}`
+									}
+									value={alt}
+									onChange={(val) => {
+										const currentMetadata =
+											getCurrentValue('metadata') || {};
+										updateAttributeForDevice('metadata', {
+											...currentMetadata,
+											alt: val,
+										});
+									}}
+								/>
+							</div>
+						)}
+						<ToggleControl
+							label={__('Question Wording Active')}
+							help={__(
+								'If active, enables question wording field for chart'
+							)}
+							checked={questionWordingActive}
+							onChange={() =>
+								setAttributes({
+									io: {
+										...io,
+										questionWordingActive:
+											!questionWordingActive,
+									},
+								})
+							}
+						/>
+						{Boolean(questionWordingActive) && (
+							<>
+								<TextareaControl
+									label={__('Question Wording')}
+									help={__(
+										'Optional: Add the question wording for the chart'
+									)}
+									value={questionWording}
+									onChange={(val) =>
+										setAttributes({
+											io: {
+												...io,
+												questionWording: val,
+											},
+										})
+									}
+								/>
+							</>
+						)}
+						<TextareaControl
+							label={__('Note')}
+							help="Enter the note for the chart"
+							value={getCurrentValue('metadata', 'note')}
+							onChange={(val) =>
+								updateAttributeForDevice('metadata', {
+									note: val,
+								})
+							}
+						/>
+						<TextareaControl
+							label={__('Source')}
+							help="Enter the source of the chart"
+							value={getCurrentValue('metadata', 'source')}
+							onChange={(val) =>
+								updateAttributeForDevice('metadata', {
+									source: val,
+								})
+							}
+						/>
+						<TextControl
+							label={__('Tag')}
+							__next40pxDefaultSize
+							value={getCurrentValue('metadata', 'tag')}
+							onChange={(val) =>
+								updateAttributeForDevice('metadata', {
+									tag: val,
+								})
+							}
+						/>
+					</>
+				)}
+			</VStack>
 		</FocusedPanelBody>
 	);
 }

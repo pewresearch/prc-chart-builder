@@ -2,25 +2,25 @@
 /**
  * WordPress dependencies
  */
-import { __ } from '@wordpress/i18n';
-import { useMemo } from '@wordpress/element';
 import {
+	__experimentalNumberControl as NumberControl,
+	RangeControl,
 	SelectControl,
 	TextControl,
-	__experimentalNumberControl as NumberControl,
-	__experimentalToolsPanel as ToolsPanel,
-	RangeControl,
 	ToggleControl,
+	__experimentalToolsPanel as ToolsPanel,
 } from '@wordpress/components';
+import { useMemo } from '@wordpress/element';
+import { __ } from '@wordpress/i18n';
 
 /**
  * Internal dependencies
  */
-import FocusedPanelBody from './focused-panel-body';
 import { formatNum } from '../utils/helpers';
-import { useViewportAttributes } from './hooks/use-viewport-attributes';
-import { PanelDescription, WidePanelItem, StyledLabel } from './control-ui';
 import ChartPanelColorSettings from './chart-panel-color-settings';
+import { PanelDescription, StyledLabel, WidePanelItem } from './control-ui';
+import FocusedPanelBody from './focused-panel-body';
+import { useViewportAttributes } from './hooks/use-viewport-attributes';
 
 function DotPlotControls({
 	attributes,
@@ -54,7 +54,7 @@ function DotPlotControls({
 	return (
 		<FocusedPanelBody
 			panelId="dotPlot"
-			title={__('Dot Plot')}
+			title={__('Dot plot configuration')}
 			initialOpen={false}
 		>
 			<ToolsPanel

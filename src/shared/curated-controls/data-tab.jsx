@@ -2,7 +2,6 @@
  * Data tab — accessors, scale, sort, and grouping.
  */
 import {
-	FormTokenField,
 	SelectControl,
 	ToggleControl,
 	__experimentalNumberControl as NumberControl,
@@ -13,8 +12,10 @@ import { __ } from '@wordpress/i18n';
 
 import { canonicalRowValue } from '@prc/charting-library';
 
+import ExcludeRowsControl from '../../chart/edit/exclude-rows-control';
 import FocusedPanelBody from '../../chart/edit/focused-panel-body';
 import Sorter from '../../chart/edit/sorter';
+import WizardControlTip from '../wizard-ui/wizard-control-tip';
 import {
 	GROUP_BREAKS_CHART_TYPES,
 	GROUPABLE_CHART_TYPES,
@@ -231,12 +232,27 @@ export default function DataTab({ chartAttributes, onChange, setAttributes }) {
 				<VStack spacing={4}>
 					{showCategorySorter && categoryOptions.length > 0 && (
 						<>
-							<p className="prc-chart-modal__control-group-label">
-								{__('Categories', 'prc-chart-builder')}
-							</p>
+							<div className="prc-chart-modal__control-label-with-tip">
+								<span className="components-base-control__label">
+									{__(
+										'Available data series',
+										'prc-chart-builder'
+									)}
+								</span>
+								<WizardControlTip
+									label={__(
+										'Help: available data series',
+										'prc-chart-builder'
+									)}
+									text={__(
+										'The list below shows the available data series you can plot on the chart.',
+										'prc-chart-builder'
+									)}
+								/>
+							</div>
 							<p className="prc-chart-modal__control-help">
 								{__(
-									'Enable and reorder the series columns used to render the chart.',
+									'Drag and drop series to reorder them. Select Show or Hide to show or hide a series.',
 									'prc-chart-builder'
 								)}
 							</p>
@@ -249,11 +265,9 @@ export default function DataTab({ chartAttributes, onChange, setAttributes }) {
 							/>
 						</>
 					)}
-					<FormTokenField
-						__next40pxDefaultSize
-						label={__('Exclude rows', 'prc-chart-builder')}
+					<ExcludeRowsControl
+						options={rowFilterSuggestions}
 						value={dataRender.rowFilter?.exclude || []}
-						suggestions={rowFilterSuggestions}
 						onChange={(exclude) =>
 							setPath('dataRender.rowFilter', {
 								column: 'x',
@@ -261,10 +275,9 @@ export default function DataTab({ chartAttributes, onChange, setAttributes }) {
 							})
 						}
 						help={__(
-							'Exclude values from the first table column. Those rows stay in the table and are not plotted.',
+							'Choose the series to leave out. Those rows stay in the table and are not plotted.',
 							'prc-chart-builder'
 						)}
-						__nextHasNoMarginBottom
 					/>
 					{isSankey && (
 						<>

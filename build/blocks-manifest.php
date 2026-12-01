@@ -978,6 +978,9 @@ return array(
 			'id' => array(
 				'type' => 'string'
 			),
+			'idOriginPostId' => array(
+				'type' => 'number'
+			),
 			'isStatic' => array(
 				'type' => 'boolean',
 				'default' => false

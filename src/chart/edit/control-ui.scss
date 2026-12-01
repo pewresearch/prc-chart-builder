@@ -82,7 +82,6 @@ $controls-swatch-edge: color-mix(
 
 		&--disabled {
 			color: $controls-text-disabled;
-			text-decoration: line-through;
 		}
 	}
 
@@ -93,10 +92,15 @@ $controls-swatch-edge: color-mix(
 		gap: 8px;
 	}
 
-	&__handle {
+	&__handle,
+	&__label {
 		flex: 1 1 auto;
 		min-width: 0;
 		cursor: grab;
+	}
+
+	&__item--disabled &__label {
+		text-decoration: line-through;
 	}
 
 	&__toggle {
@@ -108,6 +112,17 @@ $controls-swatch-edge: color-mix(
 		overflow: visible;
 		cursor: pointer;
 		background: transparent;
+		color: $controls-text;
+		font-family: inherit;
+		font-size: 12px;
+		font-weight: 600;
+		line-height: 1.4;
+		text-decoration: none;
+
+		&:hover,
+		&:focus-visible {
+			text-decoration: underline;
+		}
 	}
 }
 

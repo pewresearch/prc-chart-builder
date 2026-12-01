@@ -26,7 +26,7 @@ function contrastMessage(label, warning, role) {
 		? sprintf(
 				/* translators: 1: color setting label, 2: contrast ratio, 3: minimum ratio. */
 				__(
-					'%1$s has %2$s:1 contrast with the chart background. Text needs at least %3$s:1.',
+					'Low color contrast text is difficult to read. %1$s has %2$s:1 contrast with the chart background. Text needs at least %3$s:1.',
 					'prc-chart-builder'
 				),
 				label,
@@ -36,7 +36,7 @@ function contrastMessage(label, warning, role) {
 		: sprintf(
 				/* translators: 1: color setting label, 2: contrast ratio, 3: minimum ratio. */
 				__(
-					'%1$s has %2$s:1 contrast with the chart background. Lines and shapes need at least %3$s:1.',
+					'Low color contrast lines and shapes are difficult to see. %1$s has %2$s:1 contrast with the chart background. Lines and shapes need at least %3$s:1.',
 					'prc-chart-builder'
 				),
 				label,

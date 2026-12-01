@@ -52,9 +52,14 @@ export default function ConvertToSyncedChartBlockSettingMenuItem() {
 		const attributes = selectedBlock?.attributes;
 		const innerBlocks = selectedBlock?.innerBlocks;
 		if (clientId && attributes) {
+			// Conversion moves the controller into a new chart post; drop the
+			// article's origin so the chart does not look like a cross-post
+			// paste and regenerate its Chart ID on first open.
+			const syncedAttributes = { ...attributes };
+			delete syncedAttributes.idOriginPostId;
 			const newChartControllerBlock = createBlock(
 				'prc-chart-builder/controller',
-				attributes,
+				syncedAttributes,
 				innerBlocks
 			);
 			const newTitle = newChartControllerBlock.innerBlocks.find(

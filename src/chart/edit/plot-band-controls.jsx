@@ -6,7 +6,6 @@
 /**
  * External dependencies
  */
-import { useEffect, useMemo, useState } from 'react';
 import {
 	getPatternEditorOption,
 	getPatternType,
@@ -15,11 +14,12 @@ import {
 	patternSupportsStrokeWidth,
 	readPatternPrimaryPaint,
 	readPatternStrokeWidth,
-	withPatternPrimaryPaint,
-	withPatternStrokeWidth,
 	readPlotBandLabelRotation,
 	stripRichText,
+	withPatternPrimaryPaint,
+	withPatternStrokeWidth,
 } from '@prc/charting-library';
+import { useEffect, useMemo, useState } from 'react';
 
 /**
  * WordPress dependencies
@@ -52,16 +52,16 @@ import { formatNum } from '../utils/helpers';
 import presidentPlotBands from '../utils/president-plot-bands';
 import ChartPanelColorSettings from './chart-panel-color-settings';
 import { Help, StyledLabel } from './control-ui';
-import useChartColorGroups from './hooks/use-chart-color-groups';
 import {
 	useFocusedPanel,
 	useInspectorFocus,
 } from './hooks/inspector-focus-context';
+import useChartColorGroups from './hooks/use-chart-color-groups';
 import { useViewportAttributes } from './hooks/use-viewport-attributes';
 import { RichTextField } from './popover/panels/RichTextField';
 import { SeriesColorField } from './popover/panels/SeriesPaintPanel';
-import { PATTERN_OPTIONS } from './popover/utils';
 import { anchoredChartPopoverProps } from './popover/popover-frame';
+import { PATTERN_OPTIONS } from './popover/utils';
 
 const NEW_PLOT_BAND = {
 	x: [null, null],
@@ -551,7 +551,7 @@ function PlotBandControls({ attributes, setAttributes }) {
 	return (
 		<div ref={panelRef}>
 			<PanelBody
-				title={__('Plot Bands')}
+				title={__('Plot bands')}
 				opened={isOpen}
 				onToggle={onToggle}
 			>

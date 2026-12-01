@@ -73,7 +73,11 @@ function LabelControls({ attributes, setAttributes, curated = false }) {
 	const labelsActive = Boolean(getCurrentValue('labels', 'active'));
 	return (
 		<div ref={panelRef}>
-			<PanelBody title={__('Labels')} opened={isOpen} onToggle={onToggle}>
+			<PanelBody
+				title={__('Data labels')}
+				opened={isOpen}
+				onToggle={onToggle}
+			>
 				<VStack spacing={2}>
 					<ToggleControl
 						label={__('Labels Active')}
@@ -167,7 +171,7 @@ function LabelControls({ attributes, setAttributes, curated = false }) {
 										<PanelDescription>
 											<Help>
 												{__(
-													'Outside places the first label to the left of its point and the last label to the right. DX/DY offsets still apply on top.'
+													'Outside places the first label to the left of its point and the last label to the right. Offset X and Offset Y still apply on top.'
 												)}
 											</Help>
 										</PanelDescription>
@@ -420,7 +424,7 @@ function LabelControls({ attributes, setAttributes, curated = false }) {
 							<Flex>
 								<FlexItem>
 									<NumberControl
-										label={__('DX')}
+										label={__('Offset X')}
 										value={getCurrentValue(
 											'labels',
 											'labelPositionDX'
@@ -438,7 +442,7 @@ function LabelControls({ attributes, setAttributes, curated = false }) {
 								</FlexItem>
 								<FlexItem>
 									<NumberControl
-										label={__('DY')}
+										label={__('Offset Y')}
 										value={getCurrentValue(
 											'labels',
 											'labelPositionDY'
@@ -459,7 +463,7 @@ function LabelControls({ attributes, setAttributes, curated = false }) {
 								<Help>
 									{positionDisabled
 										? __(
-												'Label positions are algorithmically determined for this chart type. DX/DY offsets are disabled.',
+												'Label positions are algorithmically determined for this chart type. Offset X and Offset Y are disabled.',
 												'prc-chart-builder'
 											)
 										: __(

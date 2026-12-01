@@ -2,23 +2,23 @@
 /**
  * WordPress dependencies
  */
-import { __ } from '@wordpress/i18n';
-import { useMemo } from '@wordpress/element';
 import {
-	PanelBody,
-	SelectControl,
 	Flex,
 	FlexItem,
 	__experimentalNumberControl as NumberControl,
+	PanelBody,
+	SelectControl,
 } from '@wordpress/components';
+import { useMemo } from '@wordpress/element';
+import { __ } from '@wordpress/i18n';
 /**
  * Internal dependencies
  */
 import { LINE_CHART_TYPES } from '../utils/chart-types';
 import { formatNum } from '../utils/helpers';
-import { useViewportAttributes } from './hooks/use-viewport-attributes';
-import { useFocusedPanel } from './hooks/inspector-focus-context';
 import ChartPanelColorSettings from './chart-panel-color-settings';
+import { useFocusedPanel } from './hooks/inspector-focus-context';
+import { useViewportAttributes } from './hooks/use-viewport-attributes';
 
 const NodeControls = ({ attributes, setAttributes, chartType }) => {
 	const { getCurrentValue, updateAttributeForDevice } = useViewportAttributes(
@@ -59,7 +59,7 @@ const NodeControls = ({ attributes, setAttributes, chartType }) => {
 	return (
 		<div ref={panelRef}>
 			<PanelBody
-				title={__('Node Styles')}
+				title={__('Node styles')}
 				opened={isOpen}
 				onToggle={onToggle}
 			>

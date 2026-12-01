@@ -73,14 +73,14 @@ export function LegendPanel({
 			</ToggleGroupControl>
 			<HStack spacing={2}>
 				<NumberControl
-					label={__('DX', 'prc-chart-builder')}
+					label={__('Offset X', 'prc-chart-builder')}
 					value={legend.offsetX}
 					onChange={(value) =>
 						handleChange('offsetX', formatNum(value, 'integer'))
 					}
 				/>
 				<NumberControl
-					label={__('DY', 'prc-chart-builder')}
+					label={__('Offset Y', 'prc-chart-builder')}
 					value={legend.offsetY}
 					onChange={(value) =>
 						handleChange('offsetY', formatNum(value, 'integer'))

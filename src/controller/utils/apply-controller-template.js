@@ -63,6 +63,11 @@ export function applyControllerTemplateContent({
 	preserveAttributes.forEach((key) => {
 		delete incomingAttributes[key];
 	});
+	// The origin belongs to the id: a template's origin on the live id would
+	// read as a cross-post copy and regenerate the id on the next mount.
+	if (preserveAttributes.includes('id')) {
+		delete incomingAttributes.idOriginPostId;
+	}
 
 	if (Object.keys(incomingAttributes).length) {
 		setAttributes(incomingAttributes);

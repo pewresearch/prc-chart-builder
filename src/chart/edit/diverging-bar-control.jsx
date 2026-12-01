@@ -15,11 +15,11 @@ import { __ } from '@wordpress/i18n';
 /**
  * Internal dependencies
  */
-import FocusedPanelBody from './focused-panel-body';
 import { formatNum } from '../utils/helpers';
-import { useViewportAttributes } from './hooks/use-viewport-attributes';
-import { PanelDescription, WidePanelItem, StyledLabel } from './control-ui';
 import ChartPanelColorSettings from './chart-panel-color-settings';
+import { PanelDescription, StyledLabel, WidePanelItem } from './control-ui';
+import FocusedPanelBody from './focused-panel-body';
+import { useViewportAttributes } from './hooks/use-viewport-attributes';
 
 function DivergingBarControls({ attributes, setAttributes, clientId }) {
 	const { getCurrentValue, updateAttributeForDevice } = useViewportAttributes(
@@ -38,7 +38,7 @@ function DivergingBarControls({ attributes, setAttributes, clientId }) {
 	return (
 		<FocusedPanelBody
 			panelId="divergingBar"
-			title={__('Diverging Bar')}
+			title={__('Diverging bar')}
 			initialOpen={false}
 		>
 			<ToolsPanel
@@ -143,7 +143,7 @@ function DivergingBarControls({ attributes, setAttributes, clientId }) {
 								</StyledLabel>
 							</PanelDescription>
 							<NumberControl
-								label={__('DX')}
+								label={__('Offset X')}
 								value={neutralBar.offsetX}
 								disabled={!neutralBar.active}
 								onChange={(value) => {
@@ -175,7 +175,7 @@ function DivergingBarControls({ attributes, setAttributes, clientId }) {
 								<StyledLabel>Separator Positioning</StyledLabel>
 							</PanelDescription>
 							<NumberControl
-								label={__('DX')}
+								label={__('Offset X')}
 								value={neutralBar.separatorOffsetX}
 								disabled={!neutralBar.separator}
 								onChange={(value) => {

@@ -15,10 +15,17 @@ import {
 import { useEffect, useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 
+import AxisStyleColorSettings from '../../chart/edit/axis-style-color-settings';
 import FocusedPanelBody from '../../chart/edit/focused-panel-body';
 import WizardControlTip from '../wizard-ui/wizard-control-tip';
 import { useViewportAttributes } from '../../chart/edit/hooks/use-viewport-attributes';
-import { MAP_CHART_TYPES } from '../../chart/utils/chart-types';
+import {
+	MAP_CHART_TYPES,
+	NO_DEPENDENT_AXIS_CHART_TYPES,
+	ORIENTABLE_BAR_CHART_TYPES,
+	Y_INDEPENDENT_AXIS_CHART_TYPES,
+	chartTypeMatches,
+} from '../../chart/utils/chart-types';
 import {
 	buildEditedAxisDomain,
 	formatNum,
@@ -28,6 +35,7 @@ import {
 	timeDomainBoundToYear,
 } from '../../chart/utils/helpers';
 import CuratedColorControls from './curated-color-controls';
+import TickLabelPositionControls from './tick-label-position-controls';
 import {
 	CUSTOM_WIDTH,
 	WIDTH_PRESETS,
@@ -235,6 +243,20 @@ export default function AppearanceTab({ chartAttributes, setAttributes }) {
 		: getWidthPresetValue(widthValue);
 
 	const showAxes = !AXIS_LESS_TYPES.has(chartType);
+	const isSmallMultiples = 'small-multiples' === chartType;
+	// Small multiples keep layout.orientation vertical for every panel type, so
+	// the panel type decides whether bar panels are columns.
+	const isColumn = isSmallMultiples
+		? 'column' === chartAttributes.smallMultiples?.panelType
+		: 'vertical' === layout.orientation;
+	const independentIsY =
+		chartTypeMatches(chartAttributes, Y_INDEPENDENT_AXIS_CHART_TYPES) ||
+		(chartTypeMatches(chartAttributes, ORIENTABLE_BAR_CHART_TYPES) &&
+			!isColumn);
+	const independentDirection = independentIsY ? 'y' : 'x';
+	const showDependentAxis =
+		!NO_DEPENDENT_AXIS_CHART_TYPES.includes(chartType);
+	const dependentDirection = 'x' === independentDirection ? 'y' : 'x';
 
 	const setAxisGridVisible = (axisKey, visible) => {
 		const current = getCurrentValue(axisKey);
@@ -325,22 +347,44 @@ export default function AppearanceTab({ chartAttributes, setAttributes }) {
 						}
 						__nextHasNoMarginBottom
 					/>
-					<BoxControl
-						__next40pxDefaultSize
-						label={__('Padding', 'prc-chart-builder')}
-						values={{
-							top: `${toInt(padding.top)}px`,
-							right: `${toInt(padding.right)}px`,
-							bottom: `${toInt(padding.bottom)}px`,
-							left: `${toInt(padding.left)}px`,
-						}}
-						onChange={(value) =>
-							setPath('layout.padding', {
-								...padding,
-								...paddingToInts(value),
-							})
-						}
-					/>
+					<div>
+						<BoxControl
+							__next40pxDefaultSize
+							label={
+								<span className="prc-chart-modal__control-label-with-tip">
+									{__('Padding', 'prc-chart-builder')}
+									<WizardControlTip
+										label={__(
+											'Help: padding',
+											'prc-chart-builder'
+										)}
+										text={__(
+											'Unlink sides to adjust the spacing on individual sides. Link sides to adjust the spacing around the chart as a whole.',
+											'prc-chart-builder'
+										)}
+									/>
+								</span>
+							}
+							values={{
+								top: `${toInt(padding.top)}px`,
+								right: `${toInt(padding.right)}px`,
+								bottom: `${toInt(padding.bottom)}px`,
+								left: `${toInt(padding.left)}px`,
+							}}
+							onChange={(value) =>
+								setPath('layout.padding', {
+									...padding,
+									...paddingToInts(value),
+								})
+							}
+						/>
+						<p className="prc-chart-modal__control-help">
+							{__(
+								'Adjust the spacing around the plot area to balance and contain elements such as labels and data marks.',
+								'prc-chart-builder'
+							)}
+						</p>
+					</div>
 				</VStack>
 			</FocusedPanelBody>
 
@@ -358,7 +402,11 @@ export default function AppearanceTab({ chartAttributes, setAttributes }) {
 				<>
 					<FocusedPanelBody
 						panelId="wizardIndependentAxis"
-						title={__('Independent axis', 'prc-chart-builder')}
+						title={sprintf(
+							/* translators: %s: screen axis, "x-axis" or "y-axis". */
+							__('Independent axis (%s)', 'prc-chart-builder'),
+							`${independentDirection}-axis`
+						)}
 					>
 						<VStack spacing={3}>
 							<p className="prc-chart-modal__control-help">
@@ -368,7 +416,7 @@ export default function AppearanceTab({ chartAttributes, setAttributes }) {
 								)}
 							</p>
 							<div className="prc-chart-modal__control-label-with-tip">
-								<span className="prc-chart-modal__control-group-label">
+								<span className="components-base-control__label">
 									{__('Domain', 'prc-chart-builder')}
 								</span>
 								<WizardControlTip
@@ -578,6 +626,13 @@ export default function AppearanceTab({ chartAttributes, setAttributes }) {
 											updateAttributeForDevice
 										}
 									/>
+									<TickLabelPositionControls
+										axisKey="independentAxis"
+										axis={independentAxis}
+										updateAttributeForDevice={
+											updateAttributeForDevice
+										}
+									/>
 									<ToggleControl
 										label={__(
 											'Show tick marks',
@@ -611,342 +666,376 @@ export default function AppearanceTab({ chartAttributes, setAttributes }) {
 								}
 								__nextHasNoMarginBottom
 							/>
+							<AxisStyleColorSettings
+								axisKey="independentAxis"
+								axis={independentAxis}
+								updateAttributeForDevice={
+									updateAttributeForDevice
+								}
+							/>
 						</VStack>
 					</FocusedPanelBody>
 
-					<FocusedPanelBody
-						panelId="wizardDependentAxis"
-						title={__('Dependent axis', 'prc-chart-builder')}
-					>
-						<VStack spacing={3}>
-							<p className="prc-chart-modal__control-help">
-								{__(
-									'The dependent axis shows the measured values. It is usually vertical, but horizontal on horizontal bar charts.',
-									'prc-chart-builder'
-								)}
-							</p>
-							<div className="prc-chart-modal__control-label-with-tip">
-								<span className="prc-chart-modal__control-group-label">
-									{__('Domain', 'prc-chart-builder')}
-								</span>
-								<WizardControlTip
-									label={__(
-										'Help: dependent axis domain',
-										'prc-chart-builder'
-									)}
-									text={__(
-										'The domain is the range of values shown on the axis, from minimum to maximum. Leave both fields empty to use the data range.',
-										'prc-chart-builder'
-									)}
-								/>
-							</div>
-							{dependentDomainIsAuto && (
+					{showDependentAxis && (
+						<FocusedPanelBody
+							panelId="wizardDependentAxis"
+							title={sprintf(
+								/* translators: %s: screen axis, "x-axis" or "y-axis". */
+								__('Dependent axis (%s)', 'prc-chart-builder'),
+								`${dependentDirection}-axis`
+							)}
+						>
+							<VStack spacing={3}>
 								<p className="prc-chart-modal__control-help">
-									{getAutoDomainHelpText(
-										inferredDependentDomain
+									{__(
+										'The dependent axis shows the measured values. It is usually vertical, but horizontal on horizontal bar charts.',
+										'prc-chart-builder'
 									)}
 								</p>
-							)}
-							<Flex gap={4}>
-								<FlexItem>
-									<NumberControl
+								<div className="prc-chart-modal__control-label-with-tip">
+									<span className="components-base-control__label">
+										{__('Domain', 'prc-chart-builder')}
+									</span>
+									<WizardControlTip
 										label={__(
-											'Minimum',
+											'Help: dependent axis domain',
 											'prc-chart-builder'
 										)}
-										value={
-											dependentDomainIsAuto
-												? ''
-												: dependentDomain[0]
-										}
-										placeholder={
-											dependentDomainIsAuto &&
+										text={__(
+											'The domain is the range of values shown on the axis, from minimum to maximum. Leave both fields empty to use the data range.',
+											'prc-chart-builder'
+										)}
+									/>
+								</div>
+								{dependentDomainIsAuto && (
+									<p className="prc-chart-modal__control-help">
+										{getAutoDomainHelpText(
 											inferredDependentDomain
-												? String(
-														inferredDependentDomain[0]
-													)
-												: undefined
-										}
-										disableUnits
-										disabledUnits
-										onChange={(value) => {
-											if (
-												value === '' ||
-												value === undefined
-											) {
-												setPath(
-													'dependentAxis.domain',
-													null
-												);
-												return;
-											}
-											setPath(
-												'dependentAxis.domain',
-												editDependentBound(0, value)
-											);
-										}}
-									/>
-								</FlexItem>
-								<FlexItem>
-									<NumberControl
-										label={__(
-											'Maximum',
-											'prc-chart-builder'
 										)}
-										value={
-											dependentDomainIsAuto
-												? ''
-												: dependentDomain[1]
-										}
-										placeholder={
-											dependentDomainIsAuto &&
-											inferredDependentDomain
-												? String(
-														inferredDependentDomain[1]
-													)
-												: undefined
-										}
-										disableUnits
-										disabledUnits
-										onChange={(value) => {
-											if (
-												value === '' ||
-												value === undefined
-											) {
-												setPath(
-													'dependentAxis.domain',
-													null
-												);
-												return;
-											}
-											setPath(
-												'dependentAxis.domain',
-												editDependentBound(1, value)
-											);
-										}}
-									/>
-								</FlexItem>
-							</Flex>
-							<ToggleControl
-								label={__('Show axis', 'prc-chart-builder')}
-								checked={Boolean(dependentAxis.active)}
-								onChange={(value) =>
-									setPath('dependentAxis.active', value)
-								}
-								__nextHasNoMarginBottom
-							/>
-							{Boolean(dependentAxis.active) && (
-								<>
-									<NumberControl
-										label={__(
-											'Number of ticks',
-											'prc-chart-builder'
-										)}
-										value={dependentAxis.tickCount}
-										disableUnits
-										disabledUnits
-										min={1}
-										onChange={(value) =>
-											setPath(
-												'dependentAxis.tickCount',
-												formatNum(value, 'integer')
-											)
-										}
-										help={__(
-											'Approximate tick count; the chart may adjust for even spacing.',
-											'prc-chart-builder'
-										)}
-									/>
-									<ToggleControl
-										label={__(
-											'Show min domain label',
-											'prc-chart-builder'
-										)}
-										help={__(
-											"Forces the minimum domain value's label to appear on the axis. May overlap with the independent axis.",
-											'prc-chart-builder'
-										)}
-										checked={Boolean(
-											dependentAxis.showZero
-										)}
-										onChange={(value) =>
-											setPath(
-												'dependentAxis.showZero',
-												value
-											)
-										}
-										__nextHasNoMarginBottom
-									/>
-									<TextControl
-										label={__(
-											'Specific ticks',
-											'prc-chart-builder'
-										)}
-										value={dependentAxis.tickValues ?? ''}
-										onChange={(value) =>
-											setPath(
-												'dependentAxis.tickValues',
-												value
-											)
-										}
-										help={__(
-											'Comma-separated values (e.g. 0, 50, 100). Overrides number of ticks when set.',
-											'prc-chart-builder'
-										)}
-										__nextHasNoMarginBottom
-										__next40pxDefaultSize
-									/>
-									<TextControl
-										label={__(
-											'Tick units',
-											'prc-chart-builder'
-										)}
-										value={dependentAxis.tickUnit ?? ''}
-										onChange={(value) =>
-											setPath(
-												'dependentAxis.tickUnit',
-												value
-											)
-										}
-										__nextHasNoMarginBottom
-										__next40pxDefaultSize
-									/>
-									<SelectControl
-										label={__(
-											'Tick unit position',
-											'prc-chart-builder'
-										)}
-										value={dependentAxis.tickUnitPosition}
-										options={TICK_UNIT_POSITION_OPTIONS}
-										onChange={(value) =>
-											setPath(
-												'dependentAxis.tickUnitPosition',
-												value
-											)
-										}
-										__nextHasNoMarginBottom
-										__next40pxDefaultSize
-									/>
-									<TickLabelMaxWidthControl
-										axisKey="dependentAxis"
-										axis={dependentAxis}
-										updateAttributeForDevice={
-											updateAttributeForDevice
-										}
-									/>
-									<ToggleControl
-										label={__(
-											'Abbreviate ticks',
-											'prc-chart-builder'
-										)}
-										help={
-											dependentAxis.abbreviateTicks
-												? __(
-														'Tick values will be abbreviated when possible (eg. 100,000 -> 100K)',
-														'prc-chart-builder'
-													)
-												: __(
-														'Tick values will be displayed as-is',
-														'prc-chart-builder'
-													)
-										}
-										checked={Boolean(
-											dependentAxis.abbreviateTicks
-										)}
-										onChange={(value) =>
-											setPath(
-												'dependentAxis.abbreviateTicks',
-												value
-											)
-										}
-										__nextHasNoMarginBottom
-									/>
-									<NumberControl
-										label={__(
-											'Abbreviated tick to set decimal place (when applicable)',
-											'prc-chart-builder'
-										)}
-										value={
-											dependentAxis.abbreviateTicksDecimals
-										}
-										disabled={
-											!dependentAxis.abbreviateTicks
-										}
-										disableUnits
-										disabledUnits
-										min={0}
-										onChange={(value) =>
-											setPath(
-												'dependentAxis.abbreviateTicksDecimals',
-												formatNum(value, 'integer')
-											)
-										}
-									/>
-									<ToggleControl
-										label={__(
-											'Format ticks to locale string',
-											'prc-chart-builder'
-										)}
-										disabled={Boolean(
-											dependentAxis.abbreviateTicks
-										)}
-										help={
-											dependentAxis.ticksToLocaleString
-												? __(
-														'Tick values will be formatted to locale string (eg. 100000 -> 100,000)',
-														'prc-chart-builder'
-													)
-												: __(
-														'Tick values will be displayed as-is',
-														'prc-chart-builder'
-													)
-										}
-										checked={Boolean(
-											dependentAxis.ticksToLocaleString
-										)}
-										onChange={(value) =>
-											setPath(
-												'dependentAxis.ticksToLocaleString',
-												value
-											)
-										}
-										__nextHasNoMarginBottom
-									/>
-									<ToggleControl
-										label={__(
-											'Show tick marks',
-											'prc-chart-builder'
-										)}
-										checked={Boolean(
-											dependentAxis.tickMarksActive
-										)}
-										onChange={(value) =>
-											setPath(
-												'dependentAxis.tickMarksActive',
-												value
-											)
-										}
-										help={__(
-											'Toggle display of tick markers on the dependent axis.',
-											'prc-chart-builder'
-										)}
-										__nextHasNoMarginBottom
-									/>
-								</>
-							)}
-							<ToggleControl
-								label={__(
-									'Show grid lines',
-									'prc-chart-builder'
+									</p>
 								)}
-								checked={isGridVisible(dependentAxis.grid)}
-								onChange={(value) =>
-									setAxisGridVisible('dependentAxis', value)
-								}
-								__nextHasNoMarginBottom
-							/>
-						</VStack>
-					</FocusedPanelBody>
+								<Flex gap={4}>
+									<FlexItem>
+										<NumberControl
+											label={__(
+												'Minimum',
+												'prc-chart-builder'
+											)}
+											value={
+												dependentDomainIsAuto
+													? ''
+													: dependentDomain[0]
+											}
+											placeholder={
+												dependentDomainIsAuto &&
+												inferredDependentDomain
+													? String(
+															inferredDependentDomain[0]
+														)
+													: undefined
+											}
+											disableUnits
+											disabledUnits
+											onChange={(value) => {
+												if (
+													value === '' ||
+													value === undefined
+												) {
+													setPath(
+														'dependentAxis.domain',
+														null
+													);
+													return;
+												}
+												setPath(
+													'dependentAxis.domain',
+													editDependentBound(0, value)
+												);
+											}}
+										/>
+									</FlexItem>
+									<FlexItem>
+										<NumberControl
+											label={__(
+												'Maximum',
+												'prc-chart-builder'
+											)}
+											value={
+												dependentDomainIsAuto
+													? ''
+													: dependentDomain[1]
+											}
+											placeholder={
+												dependentDomainIsAuto &&
+												inferredDependentDomain
+													? String(
+															inferredDependentDomain[1]
+														)
+													: undefined
+											}
+											disableUnits
+											disabledUnits
+											onChange={(value) => {
+												if (
+													value === '' ||
+													value === undefined
+												) {
+													setPath(
+														'dependentAxis.domain',
+														null
+													);
+													return;
+												}
+												setPath(
+													'dependentAxis.domain',
+													editDependentBound(1, value)
+												);
+											}}
+										/>
+									</FlexItem>
+								</Flex>
+								<ToggleControl
+									label={__('Show axis', 'prc-chart-builder')}
+									checked={Boolean(dependentAxis.active)}
+									onChange={(value) =>
+										setPath('dependentAxis.active', value)
+									}
+									__nextHasNoMarginBottom
+								/>
+								{Boolean(dependentAxis.active) && (
+									<>
+										<NumberControl
+											label={__(
+												'Number of ticks',
+												'prc-chart-builder'
+											)}
+											value={dependentAxis.tickCount}
+											disableUnits
+											disabledUnits
+											min={1}
+											onChange={(value) =>
+												setPath(
+													'dependentAxis.tickCount',
+													formatNum(value, 'integer')
+												)
+											}
+											help={__(
+												'Approximate tick count; the chart may adjust for even spacing.',
+												'prc-chart-builder'
+											)}
+										/>
+										<ToggleControl
+											label={__(
+												'Show min domain label',
+												'prc-chart-builder'
+											)}
+											help={__(
+												"Forces the minimum domain value's label to appear on the axis. May overlap with the independent axis.",
+												'prc-chart-builder'
+											)}
+											checked={Boolean(
+												dependentAxis.showZero
+											)}
+											onChange={(value) =>
+												setPath(
+													'dependentAxis.showZero',
+													value
+												)
+											}
+											__nextHasNoMarginBottom
+										/>
+										<TextControl
+											label={__(
+												'Specific ticks',
+												'prc-chart-builder'
+											)}
+											value={
+												dependentAxis.tickValues ?? ''
+											}
+											onChange={(value) =>
+												setPath(
+													'dependentAxis.tickValues',
+													value
+												)
+											}
+											help={__(
+												'Comma-separated values (e.g. 0, 50, 100). Overrides number of ticks when set.',
+												'prc-chart-builder'
+											)}
+											__nextHasNoMarginBottom
+											__next40pxDefaultSize
+										/>
+										<TextControl
+											label={__(
+												'Tick units',
+												'prc-chart-builder'
+											)}
+											value={dependentAxis.tickUnit ?? ''}
+											onChange={(value) =>
+												setPath(
+													'dependentAxis.tickUnit',
+													value
+												)
+											}
+											__nextHasNoMarginBottom
+											__next40pxDefaultSize
+										/>
+										<SelectControl
+											label={__(
+												'Tick unit position',
+												'prc-chart-builder'
+											)}
+											value={
+												dependentAxis.tickUnitPosition
+											}
+											options={TICK_UNIT_POSITION_OPTIONS}
+											onChange={(value) =>
+												setPath(
+													'dependentAxis.tickUnitPosition',
+													value
+												)
+											}
+											__nextHasNoMarginBottom
+											__next40pxDefaultSize
+										/>
+										<TickLabelMaxWidthControl
+											axisKey="dependentAxis"
+											axis={dependentAxis}
+											updateAttributeForDevice={
+												updateAttributeForDevice
+											}
+										/>
+										<TickLabelPositionControls
+											axisKey="dependentAxis"
+											axis={dependentAxis}
+											updateAttributeForDevice={
+												updateAttributeForDevice
+											}
+										/>
+										<ToggleControl
+											label={__(
+												'Abbreviate ticks',
+												'prc-chart-builder'
+											)}
+											help={
+												dependentAxis.abbreviateTicks
+													? __(
+															'Tick values will be abbreviated when possible (eg. 100,000 -> 100K)',
+															'prc-chart-builder'
+														)
+													: __(
+															'Tick values will be displayed as-is',
+															'prc-chart-builder'
+														)
+											}
+											checked={Boolean(
+												dependentAxis.abbreviateTicks
+											)}
+											onChange={(value) =>
+												setPath(
+													'dependentAxis.abbreviateTicks',
+													value
+												)
+											}
+											__nextHasNoMarginBottom
+										/>
+										<NumberControl
+											label={__(
+												'Abbreviated tick to set decimal place (when applicable)',
+												'prc-chart-builder'
+											)}
+											value={
+												dependentAxis.abbreviateTicksDecimals
+											}
+											disabled={
+												!dependentAxis.abbreviateTicks
+											}
+											disableUnits
+											disabledUnits
+											min={0}
+											onChange={(value) =>
+												setPath(
+													'dependentAxis.abbreviateTicksDecimals',
+													formatNum(value, 'integer')
+												)
+											}
+										/>
+										<ToggleControl
+											label={__(
+												'Format ticks to locale string',
+												'prc-chart-builder'
+											)}
+											disabled={Boolean(
+												dependentAxis.abbreviateTicks
+											)}
+											help={
+												dependentAxis.ticksToLocaleString
+													? __(
+															'Tick values will be formatted to locale string (eg. 100000 -> 100,000)',
+															'prc-chart-builder'
+														)
+													: __(
+															'Tick values will be displayed as-is',
+															'prc-chart-builder'
+														)
+											}
+											checked={Boolean(
+												dependentAxis.ticksToLocaleString
+											)}
+											onChange={(value) =>
+												setPath(
+													'dependentAxis.ticksToLocaleString',
+													value
+												)
+											}
+											__nextHasNoMarginBottom
+										/>
+										<ToggleControl
+											label={__(
+												'Show tick marks',
+												'prc-chart-builder'
+											)}
+											checked={Boolean(
+												dependentAxis.tickMarksActive
+											)}
+											onChange={(value) =>
+												setPath(
+													'dependentAxis.tickMarksActive',
+													value
+												)
+											}
+											help={__(
+												'Toggle display of tick markers on the dependent axis.',
+												'prc-chart-builder'
+											)}
+											__nextHasNoMarginBottom
+										/>
+									</>
+								)}
+								<ToggleControl
+									label={__(
+										'Show grid lines',
+										'prc-chart-builder'
+									)}
+									checked={isGridVisible(dependentAxis.grid)}
+									onChange={(value) =>
+										setAxisGridVisible(
+											'dependentAxis',
+											value
+										)
+									}
+									__nextHasNoMarginBottom
+								/>
+								<AxisStyleColorSettings
+									axisKey="dependentAxis"
+									axis={dependentAxis}
+									updateAttributeForDevice={
+										updateAttributeForDevice
+									}
+								/>
+							</VStack>
+						</FocusedPanelBody>
+					)}
 				</>
 			)}
 		</VStack>

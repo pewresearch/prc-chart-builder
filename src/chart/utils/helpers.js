@@ -420,6 +420,20 @@ export const formatNum = (num, output) => {
 };
 
 /**
+ * Read a whole-number input that may be left empty.
+ *
+ * An emptied field means "not set", so it gives undefined rather than NaN.
+ * NaN is not nullish, so `value ?? fallback` would not replace it.
+ *
+ * @param {string|number|null|undefined} num
+ * @return {number|undefined} The whole number, or undefined when empty.
+ */
+export const formatOptionalInteger = (num) => {
+	const parsed = parseInt(num, 10);
+	return Number.isNaN(parsed) ? undefined : parsed;
+};
+
+/**
  * Read a number input that may legitimately be left empty.
  *
  * An empty input means "off", which is not the same as 0 — storing 0 would

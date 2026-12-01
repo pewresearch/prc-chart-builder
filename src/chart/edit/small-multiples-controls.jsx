@@ -1,22 +1,22 @@
 /**
  * WordPress dependencies
  */
-import { __ } from '@wordpress/i18n';
 import {
-	PanelBody,
-	__experimentalToolsPanel as ToolsPanel,
 	__experimentalNumberControl as NumberControl,
+	PanelBody,
 	SelectControl,
 	ToggleControl,
+	__experimentalToolsPanel as ToolsPanel,
 } from '@wordpress/components';
+import { __ } from '@wordpress/i18n';
 
 /**
  * Internal dependencies
  */
 import { formatNum } from '../utils/helpers';
-import { useViewportAttributes } from './hooks/use-viewport-attributes';
-import { useFocusedPanel } from './hooks/inspector-focus-context';
 import { PanelDescription, WidePanelItem } from './control-ui';
+import { useFocusedPanel } from './hooks/inspector-focus-context';
+import { useViewportAttributes } from './hooks/use-viewport-attributes';
 
 function SmallMultiplesControls({ attributes, setAttributes, clientId }) {
 	const { getCurrentValue, updateAttributeForDevice } = useViewportAttributes(
@@ -40,7 +40,7 @@ function SmallMultiplesControls({ attributes, setAttributes, clientId }) {
 	return (
 		<div ref={panelRef}>
 			<PanelBody
-				title={__('Small Multiples')}
+				title={__('Small multiples')}
 				opened={isOpen}
 				onToggle={onToggle}
 			>

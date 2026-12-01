@@ -22,6 +22,40 @@ class Controller {
 		$loader->add_action( 'init', $this, 'block_init' );
 		$loader->add_action( 'enqueue_block_editor_assets', $this, 'enqueue_editor_assets' );
 		$loader->add_filter( 'prc_table_validation_schemas', $this, 'register_validation_schemas' );
+		// Last priority: several platform plugins return null from
+		// pre_render_block for every block, which would undo this skip.
+		$loader->add_filter( 'pre_render_block', $this, 'skip_inner_chart_pre_render', PHP_INT_MAX, 3 );
+	}
+
+	/**
+	 * Skip WP_Block's render of the controller's inner chart block.
+	 *
+	 * WP_Block::render() renders inner blocks before it calls the controller's
+	 * render callback. On the frontend the callback discards that output and
+	 * renders the chart again with request-unique ids. The discarded render
+	 * still calls wp_interactivity_state() under the saved chart id, so a chart
+	 * copied from another chart post overwrites the original's state slice when
+	 * both are on one page.
+	 *
+	 * @hook pre_render_block
+	 *
+	 * @param string|null    $pre_render   Pre-rendered content, or null.
+	 * @param array          $parsed_block Block being rendered.
+	 * @param \WP_Block|null $parent_block Parent block, if any.
+	 * @return string|null
+	 */
+	public function skip_inner_chart_pre_render( $pre_render, $parsed_block, $parent_block = null ) {
+		if (
+			null !== $pre_render
+			|| is_admin()
+			|| 'prc-chart-builder/chart' !== ( $parsed_block['blockName'] ?? '' )
+			|| ! $parent_block instanceof \WP_Block
+			|| 'prc-chart-builder/controller' !== $parent_block->name
+		) {
+			return $pre_render;
+		}
+
+		return '';
 	}
 
 	/**

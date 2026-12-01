@@ -2,22 +2,22 @@
 /**
  * WordPress dependencies
  */
-import { __ } from '@wordpress/i18n';
 import {
-	PanelBody,
 	__experimentalNumberControl as NumberControl,
-	SelectControl,
+	PanelBody,
 	RangeControl,
+	SelectControl,
 	__experimentalVStack as VStack,
 } from '@wordpress/components';
+import { __ } from '@wordpress/i18n';
 
 /**
  * Internal dependencies
  */
 import { formatNum } from '../utils/helpers';
-import { useViewportAttributes } from './hooks/use-viewport-attributes';
-import { useFocusedPanel } from './hooks/inspector-focus-context';
 import { PanelDescription, StyledLabel } from './control-ui';
+import { useFocusedPanel } from './hooks/inspector-focus-context';
+import { useViewportAttributes } from './hooks/use-viewport-attributes';
 
 function SankeyControls({ attributes, setAttributes, curated = false }) {
 	// Viewport-aware attribute management
@@ -43,7 +43,7 @@ function SankeyControls({ attributes, setAttributes, curated = false }) {
 	return (
 		<div ref={panelRef}>
 			<PanelBody
-				title={__('Sankey Configuration')}
+				title={__('Sankey configuration')}
 				opened={isOpen}
 				onToggle={onToggle}
 			>

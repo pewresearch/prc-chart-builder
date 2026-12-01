@@ -24,6 +24,7 @@ import {
 	ANIMATED_CHART_TYPES,
 	BAR_CHART_TYPES,
 	LINE_CHART_TYPES,
+	NO_DEPENDENT_AXIS_CHART_TYPES,
 	NODE_CHART_TYPES,
 	REGRESSION_CHART_TYPES,
 	SUPPLEMENTAL_COLUMN_CHART_TYPES,
@@ -88,7 +89,9 @@ function ControlSections(props) {
 			(effectiveType === 'pie' || effectiveType === 'waffle')
 		);
 	const showIndependentAxis = showAxes || chartType === 'heat-map-table';
-	const showDependentAxis = showAxes || chartType === 'heat-map-table';
+	const showDependentAxis =
+		(showAxes && !NO_DEPENDENT_AXIS_CHART_TYPES.includes(chartType)) ||
+		chartType === 'heat-map-table';
 	const showLineControls = chartTypeMatches(attributes, LINE_CHART_TYPES);
 	const showBarControls = chartTypeMatches(attributes, BAR_CHART_TYPES);
 	const showPieControls = chartTypeMatches(attributes, ['pie']);

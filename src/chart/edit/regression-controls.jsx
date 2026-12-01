@@ -2,26 +2,26 @@
 /**
  * WordPress dependencies
  */
-import { __ } from '@wordpress/i18n';
-import { useMemo } from '@wordpress/element';
+import { computeRegressionStats } from '@prc/charting-library';
 import {
+	__experimentalNumberControl as NumberControl,
 	PanelBody,
-	ToggleControl,
 	SelectControl,
 	TextControl,
-	__experimentalNumberControl as NumberControl,
+	ToggleControl,
 	__experimentalToolsPanel as ToolsPanel,
 	__experimentalToolsPanelItem as ToolsPanelItem,
 } from '@wordpress/components';
-import { computeRegressionStats } from '@prc/charting-library';
+import { useMemo } from '@wordpress/element';
+import { __ } from '@wordpress/i18n';
 
 /**
  * Internal dependencies
  */
 import { formatNum } from '../utils/helpers';
-import { useViewportAttributes } from './hooks/use-viewport-attributes';
-import { useFocusedPanel } from './hooks/inspector-focus-context';
 import ChartPanelColorSettings from './chart-panel-color-settings';
+import { useFocusedPanel } from './hooks/inspector-focus-context';
+import { useViewportAttributes } from './hooks/use-viewport-attributes';
 
 const REGRESSION_TYPE_OPTIONS = [
 	{ label: 'Linear', value: 'linear' },
@@ -247,7 +247,7 @@ function RegressionControls({ attributes, setAttributes, clientId }) {
 	return (
 		<div ref={panelRef}>
 			<PanelBody
-				title={__('Regression Line')}
+				title={__('Regression line')}
 				opened={isOpen}
 				onToggle={onToggle}
 			>

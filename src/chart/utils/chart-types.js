@@ -223,3 +223,22 @@ export function chartTypeMatches(attributes, typesOrPredicate) {
 		Array.isArray(typesOrPredicate) && typesOrPredicate.includes(effective)
 	);
 }
+
+/**
+ * Bar types drawn as horizontal bars (independent axis on y) unless
+ * `layout.orientation === 'vertical'` makes them columns (independent axis on x).
+ */
+export const ORIENTABLE_BAR_CHART_TYPES = [
+	'bar',
+	'stacked-bar',
+	'diverging-bar',
+];
+
+/** Charts that always draw their independent axis vertically (y) */
+export const Y_INDEPENDENT_AXIS_CHART_TYPES = ['exploded-bar', 'dot-plot'];
+
+/**
+ * Charts that draw only an independent axis. Bee swarm spreads points
+ * vertically to avoid overlap, so its vertical position carries no value.
+ */
+export const NO_DEPENDENT_AXIS_CHART_TYPES = ['bee-swarm'];

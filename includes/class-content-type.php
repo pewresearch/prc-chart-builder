@@ -32,7 +32,16 @@ class Content_Type {
 	public static $chart_type_taxonomy = 'chart_type';
 
 	/**
-	 * Blocks allowed in the chart CPT editor (Controller shell + freeform inners).
+	 * Blocks allowed in the chart CPT editor.
+	 *
+	 * Chart Builder blocks, plus the freeform inners a chart contains
+	 * (group, paragraph, image, and so on). Unrelated blocks, such as
+	 * quote or gallery, are left out. Other post types are not filtered.
+	 *
+	 * The post root is narrower than this list. chart-cpt-root-inserter.js
+	 * only allows the Controller there, so a click under the wizard cannot
+	 * start a paragraph. core/block stays allowed at the root so Create
+	 * pattern can replace the Controller.
 	 *
 	 * @var string[]
 	 */

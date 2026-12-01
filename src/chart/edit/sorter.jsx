@@ -5,8 +5,8 @@
  * (not `disabled`) because react-movable treats `disabled` as non-draggable.
  */
 import { List, arrayMove } from 'react-movable';
-import { Icon } from '@wordpress/components';
 import { useEffect, useState } from '@wordpress/element';
+import { __ } from '@wordpress/i18n';
 
 import { useMovableDocumentBridge } from './use-movable-document-bridge';
 
@@ -20,6 +20,19 @@ function normalizeOptions(options = []) {
 		label: option.label,
 		isHidden: Boolean(option.isHidden ?? option.disabled ?? false),
 	}));
+}
+
+/**
+ * Visible label for the show/hide control. The word is the action:
+ * Hide a series that is plotted, or Show a series that is left out.
+ *
+ * @param {boolean} isHidden Whether the series is currently left out.
+ * @return {string} "Show" or "Hide".
+ */
+function visibilityActionLabel(isHidden) {
+	return isHidden
+		? __('Show', 'prc-chart-builder')
+		: __('Hide', 'prc-chart-builder');
 }
 
 function Sorter({
@@ -104,11 +117,14 @@ function Sorter({
 						style={props.style}
 					>
 						<div className="prc-chart-sorter__row">
-							{value.label}
+							<span className="prc-chart-sorter__label">
+								{value.label}
+							</span>
 							{allowDisabled && (
 								<button
 									type="button"
 									className="prc-chart-sorter__toggle"
+									aria-label={`${visibilityActionLabel(value.isHidden)} ${value.label}`}
 									onClick={() => {
 										const newItems = items.map((item, i) =>
 											i === index
@@ -123,11 +139,7 @@ function Sorter({
 										updateAttribute(newItems);
 									}}
 								>
-									{!value.isHidden ? (
-										<Icon icon="visibility" />
-									) : (
-										<Icon icon="hidden" />
-									)}
+									{visibilityActionLabel(value.isHidden)}
 								</button>
 							)}
 						</div>

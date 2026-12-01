@@ -7,7 +7,6 @@
  * WordPress Dependencies
  */
 import {
-	FormTokenField,
 	__experimentalNumberControl as NumberControl,
 	SelectControl,
 	ToggleControl,
@@ -32,6 +31,7 @@ import {
 } from '../utils/chart-types';
 import { formatNum } from '../utils/helpers';
 import { PanelDescription, StyledLabel } from './control-ui';
+import ExcludeRowsControl from './exclude-rows-control';
 import FocusedPanelBody from './focused-panel-body';
 import { useViewportAttributes } from './hooks/use-viewport-attributes';
 import Sorter from './sorter';
@@ -628,30 +628,25 @@ function DataControls({ attributes, setAttributes }) {
 							/>
 						</VStack>
 					)}
-				<VStack spacing={2}>
-					<PanelDescription>
-						{__(
-							'Exclude values from the first table column. Those rows stay in the table and are not plotted.'
-						)}
-					</PanelDescription>
-					<FormTokenField
-						__next40pxDefaultSize
-						label={__('Exclude rows')}
-						value={dataRender.rowFilter?.exclude || []}
-						suggestions={rowFilterSuggestions}
-						onChange={(exclude) => {
-							setAttributes({
-								dataRender: {
-									...dataRender,
-									rowFilter: {
-										column: 'x',
-										exclude,
-									},
+				<ExcludeRowsControl
+					options={rowFilterSuggestions}
+					value={dataRender.rowFilter?.exclude || []}
+					onChange={(exclude) => {
+						setAttributes({
+							dataRender: {
+								...dataRender,
+								rowFilter: {
+									column: 'x',
+									exclude,
 								},
-							});
-						}}
-					/>
-				</VStack>
+							},
+						});
+					}}
+					help={__(
+						'Choose the series to leave out. Those rows stay in the table and are not plotted.',
+						'prc-chart-builder'
+					)}
+				/>
 				{POINT_CHART_TYPES.includes(chartType) && (
 					<VStack spacing={2}>
 						<SelectControl

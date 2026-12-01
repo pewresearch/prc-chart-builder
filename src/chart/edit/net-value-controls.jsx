@@ -2,27 +2,27 @@
 /**
  * WordPress dependencies
  */
-import { __ } from '@wordpress/i18n';
 import {
-	PanelBody,
-	TextControl,
-	ToggleControl,
-	SelectControl,
 	Button,
 	Flex,
 	FlexItem,
 	__experimentalNumberControl as NumberControl,
+	PanelBody,
+	SelectControl,
+	TextControl,
+	ToggleControl,
 	__experimentalToggleGroupControl as ToggleGroupControl,
 	__experimentalToggleGroupControlOption as ToggleGroupControlOption,
 	__experimentalVStack as VStack,
 } from '@wordpress/components';
+import { __ } from '@wordpress/i18n';
 /**
  * Internal dependencies
  */
 import { formatNum } from '../utils/helpers';
-import { useViewportAttributes } from './hooks/use-viewport-attributes';
+import { Help, PanelDescription, StyledLabel } from './control-ui';
 import { useFocusedPanel } from './hooks/inspector-focus-context';
-import { PanelDescription, StyledLabel, Help } from './control-ui';
+import { useViewportAttributes } from './hooks/use-viewport-attributes';
 
 const NET_VALUE_PREFIX = '__net_';
 
@@ -129,7 +129,7 @@ function NetValueSideControls({
 				<Flex>
 					<FlexItem>
 						<NumberControl
-							label={__('DX')}
+							label={__('Offset X')}
 							value={sideData.labelPositionDX ?? 0}
 							onChange={(value) =>
 								updateSide({
@@ -143,7 +143,7 @@ function NetValueSideControls({
 					</FlexItem>
 					<FlexItem>
 						<NumberControl
-							label={__('DY')}
+							label={__('Offset Y')}
 							value={sideData.labelPositionDY ?? 0}
 							onChange={(value) =>
 								updateSide({
@@ -258,7 +258,7 @@ function NetValueControls({ attributes, setAttributes }) {
 	return (
 		<div ref={panelRef}>
 			<PanelBody
-				title={__('Net Value Labels')}
+				title={__('Net value labels')}
 				opened={isOpen}
 				onToggle={onToggle}
 			>

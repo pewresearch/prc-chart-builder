@@ -25,6 +25,23 @@ body.prc-chart-builder-hide-block-toolbar {
 	}
 }
 
+// Chart post: the editor adds a 40vh click target under the blocks
+// (usePaddingAppender in @wordpress/editor). A click there inserts a
+// paragraph and leaves the wizard. Remove that target, and hide the
+// root appender. Inner appenders are nested, so freeform charts and
+// Advanced Settings can still add their own blocks.
+body.post-type-chart {
+	&.editor-styles-wrapper::after {
+		content: none;
+		display: none;
+		height: 0;
+	}
+
+	.is-root-container > .block-list-appender {
+		display: none;
+	}
+}
+
 // Chart CPT wizard host — shared wizard-ui styles apply via .prc-chart-wizard /
 // .prc-chart-modal classes on the shell. Cap the shell to the canvas viewport
 // and pin the action bar; type rail, templates, data, and style controls

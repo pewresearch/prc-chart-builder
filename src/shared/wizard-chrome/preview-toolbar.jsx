@@ -6,6 +6,7 @@
 import {
 	PanelBody,
 	RangeControl,
+	Tooltip,
 	__experimentalToggleGroupControl as ToggleGroupControl,
 	__experimentalToggleGroupControlOption as ToggleGroupControlOption,
 } from '@wordpress/components';
@@ -17,6 +18,24 @@ import {
 	PREVIEW_VIEWPORT_WIDTHS,
 	getPreviewSizeHelp,
 } from './preview-viewports';
+
+/**
+ * One color-vision condition. Hovering or focusing the button shows what the
+ * condition means, the same way the preview size buttons show their range.
+ *
+ * @param {Object} props
+ * @param {string} props.value Condition token stored on the preview.
+ * @param {string} props.label Translated condition name.
+ * @param {string} props.tip   Translated explanation.
+ * @return {import('react').ReactNode} The condition button with its tooltip.
+ */
+function ColorVisionOption({ value, label, tip }) {
+	return (
+		<Tooltip text={tip} placement="top">
+			<ToggleGroupControlOption label={label} value={value} />
+		</Tooltip>
+	);
+}
 
 /**
  * @param {Object}      props
@@ -130,17 +149,29 @@ export default function PreviewToolbar({
 						label={__('Typical', 'prc-chart-builder')}
 						value="typical"
 					/>
-					<ToggleGroupControlOption
-						label={__('Protanopia', 'prc-chart-builder')}
+					<ColorVisionOption
 						value="protanopia"
+						label={__('Protanopia', 'prc-chart-builder')}
+						tip={__(
+							'A form a red-green blindness.',
+							'prc-chart-builder'
+						)}
 					/>
-					<ToggleGroupControlOption
-						label={__('Deuteranopia', 'prc-chart-builder')}
+					<ColorVisionOption
 						value="deuteranopia"
+						label={__('Deuteranopia', 'prc-chart-builder')}
+						tip={__(
+							'A form of red-green blindess.',
+							'prc-chart-builder'
+						)}
 					/>
-					<ToggleGroupControlOption
-						label={__('Tritanopia', 'prc-chart-builder')}
+					<ColorVisionOption
 						value="tritanopia"
+						label={__('Tritanopia', 'prc-chart-builder')}
+						tip={__(
+							'A form of blue-yellow blindness.',
+							'prc-chart-builder'
+						)}
 					/>
 				</ToggleGroupControl>
 			</PanelBody>

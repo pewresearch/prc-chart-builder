@@ -15,10 +15,10 @@ import { __ } from '@wordpress/i18n';
  * Internal dependencies
  */
 import { formatNum } from '../utils/helpers';
-import { useViewportAttributes } from './hooks/use-viewport-attributes';
-import { useFocusedPanel } from './hooks/inspector-focus-context';
-import { WidePanelItem } from './control-ui';
 import ChartPanelColorSettings from './chart-panel-color-settings';
+import { WidePanelItem } from './control-ui';
+import { useFocusedPanel } from './hooks/inspector-focus-context';
+import { useViewportAttributes } from './hooks/use-viewport-attributes';
 
 function DiffColumnControls({ attributes, setAttributes, clientId }) {
 	// Viewport-aware attribute management
@@ -31,7 +31,7 @@ function DiffColumnControls({ attributes, setAttributes, clientId }) {
 	return (
 		<div ref={panelRef}>
 			<PanelBody
-				title={__('Additional Column Configuration')}
+				title={__('Additional column configuration')}
 				opened={isOpen}
 				onToggle={onToggle}
 			>

@@ -34,7 +34,11 @@ import { isNewCreationUiEnabled, shouldHostCptWizard } from './creation-ui';
 import { prefetchChartPatternsLibrary } from '../shared/select-chart-step/use-chart-patterns';
 import controllerStore from './store';
 import useChartEditorPresence from './use-chart-editor-presence';
-import { hasSiblingDuplicateChartId } from './utils/chart-id-conflicts';
+import {
+	hasSiblingDuplicateChartId,
+	resolveControllerIdUpdate,
+	resolveOwnerPostId,
+} from './utils/chart-id-conflicts';
 
 /**
  * Sanitize a user-entered id into a value that is safe as a DOM id and an
@@ -142,23 +146,18 @@ export default function Edit({
 		stableIdRef.current = id || clientId;
 	}
 
-	// Initialize the ID attribute only once, and only if not already set
-	// This effect is intentionally minimal to prevent re-render loops
-	useEffect(() => {
-		// Skip if we've already handled ID initialization in this instance
-		if (hasInitializedId.current) {
-			return;
-		}
-
-		// Only set ID if it's not already defined
-		if (!id) {
-			hasInitializedId.current = true;
-			setAttributes({ id: stableIdRef.current });
-		} else {
-			// ID already exists, mark as initialized
-			hasInitializedId.current = true;
-		}
-	}, [id, setAttributes]);
+	const ownerPostId = useSelect(
+		(select) => {
+			const { getCurrentPostId, getEditedPostAttribute } =
+				select(editorStore);
+			return resolveOwnerPostId({
+				refId: context?.refId,
+				currentPostId: getCurrentPostId(),
+				forkParentId: getEditedPostAttribute('meta')?._prc_fork_parent,
+			});
+		},
+		[context?.refId]
+	);
 
 	const hasInitializedLock = useRef(false);
 
@@ -337,8 +336,11 @@ export default function Edit({
 		setControllerView,
 	]);
 
-	const { updateBlockAttributes, replaceInnerBlocks } =
-		useDispatch(blockEditorStore);
+	const {
+		updateBlockAttributes,
+		replaceInnerBlocks,
+		__unstableMarkNextChangeAsNotPersistent,
+	} = useDispatch(blockEditorStore);
 
 	// Set the controller id and cascade the derived "{id}-chart" id to the
 	// child chart so the pair stays in sync. Editors use this to hand a
@@ -351,11 +353,46 @@ export default function Edit({
 		if (!clean) {
 			return;
 		}
-		setAttributes({ id: clean });
+		setAttributes(
+			ownerPostId
+				? { id: clean, idOriginPostId: ownerPostId }
+				: { id: clean }
+		);
 		if (chartClientId) {
 			updateBlockAttributes(chartClientId, { id: `${clean}-chart` });
 		}
 	};
+
+	// Settle the id once per instance. A controller copied in from another
+	// post gets a fresh id; reloads and same-post duplicates keep theirs.
+	// Remounts from entity re-parsing (synced chart in tabs) are no-ops
+	// because the resolved update is idempotent.
+	useEffect(() => {
+		if (hasInitializedId.current || isPreviewMode) {
+			return;
+		}
+		hasInitializedId.current = true;
+
+		const update = resolveControllerIdUpdate({
+			id,
+			idOriginPostId: attributes.idOriginPostId,
+			ownerPostId,
+			fallbackId: stableIdRef.current,
+			generateId: generateChartId,
+		});
+		if (!update) {
+			return;
+		}
+		if (update.isRegenerated) {
+			applyControllerId(update.attributes.id);
+			return;
+		}
+		if (!update.persist) {
+			__unstableMarkNextChangeAsNotPersistent();
+		}
+		setAttributes(update.attributes);
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [id, ownerPostId, isPreviewMode]);
 
 	const dismissDuplicateIdDialog = () => {
 		if (id) {

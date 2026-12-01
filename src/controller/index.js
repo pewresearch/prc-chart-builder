@@ -12,6 +12,7 @@ import { store as preferencesStore } from '@wordpress/preferences';
 import metadata from './block.json';
 import registerChildToolbarFilter from './child-toolbar-filter';
 import edit from './Edit'; // @TODO: After ben merge, rename to lowercase edit.js, commit, change back to edit.jsx
+import './chart-cpt-root-inserter-filter';
 import './freeform-inserter-filter';
 import save from './Save'; // @TODO: After ben merge, rename to lowercase save.js, commit, change back to save.jsx
 import store from './store';

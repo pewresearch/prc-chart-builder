@@ -2,27 +2,22 @@
 /**
  * WordPress dependencies
  */
-import { __ } from '@wordpress/i18n';
 import {
-	PanelBody,
-	__experimentalToolsPanel as ToolsPanel,
 	__experimentalNumberControl as NumberControl,
-	ToggleControl,
+	PanelBody,
 	SelectControl,
+	ToggleControl,
+	__experimentalToolsPanel as ToolsPanel,
 } from '@wordpress/components';
-import { ColorPalette } from '@wordpress/block-editor';
+import { __ } from '@wordpress/i18n';
 
 /**
  * Internal dependencies
  */
 import { formatNum } from '../utils/helpers';
-import { useViewportAttributes } from './hooks/use-viewport-attributes';
+import { PanelDescription, StyledLabel, WidePanelItem } from './control-ui';
 import { useFocusedPanel } from './hooks/inspector-focus-context';
-import {
-	PanelDescription,
-	WidePanelItem,
-	StyledLabel,
-} from './control-ui';
+import { useViewportAttributes } from './hooks/use-viewport-attributes';
 
 function PieControls({ attributes, setAttributes, clientId }) {
 	// Viewport-aware attribute management
@@ -39,7 +34,7 @@ function PieControls({ attributes, setAttributes, clientId }) {
 	return (
 		<div ref={panelRef}>
 			<PanelBody
-				title={__('Pie Configuration')}
+				title={__('Pie configuration')}
 				opened={isOpen}
 				onToggle={onToggle}
 			>
@@ -191,6 +186,7 @@ function PieControls({ attributes, setAttributes, clientId }) {
 											}}
 										/>
 										<SelectControl
+											__next40pxDefaultSize
 											label={__('Arc Line Style')}
 											value={
 												pie.groupArcStyle

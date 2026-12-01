@@ -1267,7 +1267,7 @@ export const EDITOR_SCHEMA = {
 			enum: ['default', 'outside'],
 			themeable: true,
 			description:
-				'Placement for first/last labels on line-family charts. `outside` puts the first label left of its point and the last label right; labelPositionDX/DY still apply on top.',
+				'Placement for first/last labels on line-family charts. `outside` puts the first label left of its point and the last label right; Offset X and Offset Y still apply on top.',
 		},
 		textAnchor: {
 			type: 'enum',

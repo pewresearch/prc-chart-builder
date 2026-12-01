@@ -26,12 +26,13 @@ import {
 import {
 	buildEditedAxisDomain,
 	formatNum,
+	formatOptionalInteger,
 	getInferredAxisDomainFromData,
 	isAutoAxisDomain,
 } from '../utils/helpers';
 import { useViewportAttributes } from './hooks/use-viewport-attributes';
 import { useFocusedPanel } from './hooks/inspector-focus-context';
-import ChartPanelColorSettings from './chart-panel-color-settings';
+import AxisStyleColorSettings from './axis-style-color-settings';
 import { RichTextField } from './popover/panels/RichTextField';
 
 function DependentAxisControls({ attributes, setAttributes }) {
@@ -370,7 +371,7 @@ function DependentAxisControls({ attributes, setAttributes }) {
 				<Flex>
 					<FlexItem>
 						<NumberControl
-							label={__('DX')}
+							label={__('Offset X')}
 							value={
 								getCurrentValue('dependentAxis', 'tickLabels')
 									?.dx
@@ -384,7 +385,7 @@ function DependentAxisControls({ attributes, setAttributes }) {
 								updateAttributeForDevice('dependentAxis', {
 									tickLabels: {
 										...currentTickLabels,
-										dx: formatNum(value, 'integer'),
+										dx: formatOptionalInteger(value),
 									},
 								});
 							}}
@@ -392,7 +393,7 @@ function DependentAxisControls({ attributes, setAttributes }) {
 					</FlexItem>
 					<FlexItem>
 						<NumberControl
-							label={__('DY')}
+							label={__('Offset Y')}
 							value={
 								getCurrentValue('dependentAxis', 'tickLabels')
 									?.dy
@@ -406,7 +407,7 @@ function DependentAxisControls({ attributes, setAttributes }) {
 								updateAttributeForDevice('dependentAxis', {
 									tickLabels: {
 										...currentTickLabels,
-										dy: formatNum(value, 'integer'),
+										dy: formatOptionalInteger(value),
 									},
 								});
 							}}
@@ -502,67 +503,10 @@ function DependentAxisControls({ attributes, setAttributes }) {
 					<ToggleGroupControlOption label="Middle" value="middle" />
 					<ToggleGroupControlOption label="End" value="end" />
 				</ToggleGroupControl>
-				<ChartPanelColorSettings
-					__experimentalHasMultipleOrigins
-					__experimentalIsRenderedInSidebar
-					title={__('Axis Styles')}
-					initialOpen
-					colorSettings={[
-						{
-							value: getCurrentValue('dependentAxis', 'axis')
-								?.stroke,
-							onChange: (value) => {
-								const currentAxis =
-									getCurrentValue('dependentAxis', 'axis') ||
-									{};
-								updateAttributeForDevice('dependentAxis', {
-									axis: {
-										...currentAxis,
-										stroke: value ?? '',
-									},
-								});
-							},
-							label: __('Axis Stroke'),
-						},
-						{
-							value: getCurrentValue('dependentAxis', 'grid')
-								?.stroke,
-							onChange: (value) => {
-								const currentGrid =
-									getCurrentValue('dependentAxis', 'grid') ||
-									{};
-								updateAttributeForDevice('dependentAxis', {
-									grid: {
-										...currentGrid,
-										stroke: value ?? '',
-									},
-								});
-							},
-							label: __('Grid Stroke'),
-							contrast: false,
-						},
-						{
-							value: getCurrentValue(
-								'dependentAxis',
-								'tickLabels'
-							)?.fill,
-							onChange: (value) => {
-								const currentTickLabels =
-									getCurrentValue(
-										'dependentAxis',
-										'tickLabels'
-									) || {};
-								updateAttributeForDevice('dependentAxis', {
-									tickLabels: {
-										...currentTickLabels,
-										fill: value ?? '',
-									},
-								});
-							},
-							label: __('Text Fill'),
-							contrast: 'text',
-						},
-					]}
+				<AxisStyleColorSettings
+					axisKey="dependentAxis"
+					axis={getCurrentValue('dependentAxis')}
+					updateAttributeForDevice={updateAttributeForDevice}
 				/>
 				<NumberControl
 					label={__('Grid Opacity')}

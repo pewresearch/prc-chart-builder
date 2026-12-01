@@ -9,11 +9,9 @@ import {
 } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 import { formatNum } from '../utils/helpers';
+import { WidePanelItem } from './control-ui';
 import { useFocusedPanel } from './hooks/inspector-focus-context';
 import { useViewportAttributes } from './hooks/use-viewport-attributes';
-import {
-	WidePanelItem,
-} from './control-ui';
 
 function resolveWaffleDisplayMode(attributes) {
 	const layout = attributes.layout || {};
@@ -93,7 +91,7 @@ function WaffleControls({ attributes, setAttributes, clientId }) {
 	return (
 		<div ref={panelRef}>
 			<PanelBody
-				title={__('Waffle Configuration')}
+				title={__('Waffle configuration')}
 				opened={isOpen}
 				onToggle={onToggle}
 			>
@@ -112,6 +110,7 @@ function WaffleControls({ attributes, setAttributes, clientId }) {
 						panelId={clientId}
 					>
 						<SelectControl
+							__next40pxDefaultSize
 							label={__('Display Mode')}
 							help={__(
 								'Whole shows one grid for the full composition. Portion shows one mini grid per category.'
@@ -183,6 +182,7 @@ function WaffleControls({ attributes, setAttributes, clientId }) {
 						panelId={clientId}
 					>
 						<SelectControl
+							__next40pxDefaultSize
 							label={__('Cell Size Mode')}
 							help={__(
 								'Auto always fits the grid to the chart. Clamp keeps your cell size until it would overflow, then scales down. Fixed never scales.'
@@ -283,6 +283,7 @@ function WaffleControls({ attributes, setAttributes, clientId }) {
 						panelId={clientId}
 					>
 						<SelectControl
+							__next40pxDefaultSize
 							label={__('Cell Shape')}
 							value={cellShape}
 							options={[
@@ -346,6 +347,7 @@ function WaffleControls({ attributes, setAttributes, clientId }) {
 						panelId={clientId}
 					>
 						<SelectControl
+							__next40pxDefaultSize
 							label={__('Empty Cell Color')}
 							value={emptyFill}
 							options={[

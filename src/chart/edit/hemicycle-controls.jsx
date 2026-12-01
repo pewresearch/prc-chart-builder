@@ -10,9 +10,9 @@ import {
 } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 import { formatNum } from '../utils/helpers';
+import { WidePanelItem } from './control-ui';
 import { useFocusedPanel } from './hooks/inspector-focus-context';
 import { useViewportAttributes } from './hooks/use-viewport-attributes';
-import { WidePanelItem } from './control-ui';
 
 const DEFAULT_STACKED_BAR = { active: false, height: 16, gap: 24 };
 
@@ -43,7 +43,7 @@ function HemicycleControls({ attributes, setAttributes, clientId }) {
 	return (
 		<div ref={panelRef}>
 			<PanelBody
-				title={__('Hemicycle Configuration')}
+				title={__('Hemicycle configuration')}
 				opened={isOpen}
 				onToggle={onToggle}
 			>
