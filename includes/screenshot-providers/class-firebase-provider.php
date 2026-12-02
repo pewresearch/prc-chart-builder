@@ -52,7 +52,7 @@ class Firebase_Provider implements Screenshot_Provider {
 	 * @return array<string, mixed>
 	 */
 	protected function build_request_body( string $url, Screenshot_Capture_Spec $spec ): array {
-		return array(
+		$body = array(
 			'url'               => $url,
 			'selector'          => $spec->selector,
 			'waitMs'            => $spec->delay_seconds * 1000,
@@ -61,6 +61,13 @@ class Firebase_Provider implements Screenshot_Provider {
 			'captureElement'    => true,
 			'deviceScaleFactor' => $spec->device_scale_factor,
 		);
+
+		$timezone = wp_timezone_string();
+		if ( in_array( $timezone, timezone_identifiers_list(), true ) ) {
+			$body['timezone'] = $timezone;
+		}
+
+		return $body;
 	}
 
 	/**
