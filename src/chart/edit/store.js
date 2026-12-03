@@ -14,7 +14,7 @@ const STORAGE_KEY = 'prc-chart-builder-copied-styles';
  */
 const getStoredStyles = () => {
 	try {
-		const stored = localStorage.getItem(STORAGE_KEY);
+		const stored = window.localStorage.getItem(STORAGE_KEY);
 		if (stored) {
 			const parsed = JSON.parse(stored);
 			// Check if the stored data is still valid (less than 24 hours old)
@@ -31,10 +31,12 @@ const getStoredStyles = () => {
 
 /**
  * Save copied styles to localStorage (for cross-window persistence)
+ *
+ * @param {Object} styles Copied chart styles.
  */
 const saveStylesToStorage = (styles) => {
 	try {
-		localStorage.setItem(
+		window.localStorage.setItem(
 			STORAGE_KEY,
 			JSON.stringify({
 				styles,
@@ -63,8 +65,27 @@ const getInitialState = () => {
 	return {
 		isCopied: storedStyles !== null && Object.keys(storedStyles).length > 0,
 		copiedStyles: storedStyles || {},
+		seriesPreviews: {},
 	};
 };
+
+const NO_SERIES_PREVIEW = {};
+
+/**
+ * Merge a change into one chart's unsaved series preview.
+ *
+ * @param {Object} state    Store state.
+ * @param {string} clientId Chart block client ID.
+ * @param {Object} change   Preview keys to set.
+ * @return {Object} New state.
+ */
+const withSeriesPreview = (state, clientId, change) => ({
+	...state,
+	seriesPreviews: {
+		...state.seriesPreviews,
+		[clientId]: { ...state.seriesPreviews?.[clientId], ...change },
+	},
+});
 
 const store = createReduxStore('prc-chart-builder/chart', {
 	reducer: (state = getInitialState(), action) => {
@@ -90,7 +111,7 @@ const store = createReduxStore('prc-chart-builder/chart', {
 				return state;
 			case 'CLEAR_COPIED_STYLES':
 				try {
-					localStorage.removeItem(STORAGE_KEY);
+					window.localStorage.removeItem(STORAGE_KEY);
 				} catch (e) {
 					// Ignore storage errors
 				}
@@ -99,6 +120,8 @@ const store = createReduxStore('prc-chart-builder/chart', {
 					isCopied: false,
 					copiedStyles: {},
 				};
+			case 'SET_SERIES_PREVIEW':
+				return withSeriesPreview(state, action.clientId, action.change);
 			default:
 				return state;
 		}
@@ -120,6 +143,28 @@ const store = createReduxStore('prc-chart-builder/chart', {
 				type: 'CLEAR_COPIED_STYLES',
 			};
 		},
+		/**
+		 * @param {string}  clientId Chart block client ID.
+		 * @param {?Object} typing   `{ mapping, slots }` for a header rename not committed yet, or null.
+		 */
+		setSeriesPreviewTyping(clientId, typing) {
+			return {
+				type: 'SET_SERIES_PREVIEW',
+				clientId,
+				change: { typing },
+			};
+		},
+		/**
+		 * @param {string}  clientId Chart block client ID.
+		 * @param {?Object} choices  Remap banner choices by row key, or null to use the defaults.
+		 */
+		setSeriesRemapChoices(clientId, choices) {
+			return {
+				type: 'SET_SERIES_PREVIEW',
+				clientId,
+				change: { choices },
+			};
+		},
 	},
 	selectors: {
 		getCopiedStylesStatus(state) {
@@ -138,6 +183,16 @@ const store = createReduxStore('prc-chart-builder/chart', {
 				return state.copiedStyles;
 			}
 			return getStoredStyles() || {};
+		},
+		/**
+		 * Unsaved series styles a chart borrows while series are renamed.
+		 *
+		 * @param {Object} state    Store state.
+		 * @param {string} clientId Chart block client ID.
+		 * @return {{typing: ?Object, choices: ?Object}} Preview state for the chart.
+		 */
+		getSeriesPreview(state, clientId) {
+			return state.seriesPreviews?.[clientId] ?? NO_SERIES_PREVIEW;
 		},
 	},
 });

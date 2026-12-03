@@ -1790,6 +1790,12 @@ export const EDITOR_SCHEMA = {
 			description:
 				'Overlay county boundary lines (`map-usa-counties` only).',
 		},
+		showDistrictOfColumbia: {
+			type: 'boolean',
+			themeable: false,
+			description:
+				'Draw the District of Columbia on `map-usa-block` and `map-usa-hex`. Turn off to show only the 50 states.',
+		},
 		showStateBoundaries: {
 			type: 'boolean',
 			themeable: true,

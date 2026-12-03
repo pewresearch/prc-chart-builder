@@ -3,6 +3,7 @@
  */
 import { registerBlockType } from '@wordpress/blocks';
 import { register } from '@wordpress/data';
+import { registerPlugin } from '@wordpress/plugins';
 
 /**
  * Internal Dependencies
@@ -13,6 +14,7 @@ import deprecated from './deprecations';
 import edit from './edit';
 import save from './save';
 import store from './edit/store';
+import SeriesRemapPrePublish from './edit/series-remap-pre-publish';
 import './edit.scss';
 
 const { name } = metadata;
@@ -34,6 +36,10 @@ const settings = {
 register(store);
 
 registerBlockType(name, { ...metadata, ...settings });
+
+registerPlugin('prc-chart-series-remap-pre-publish', {
+	render: SeriesRemapPrePublish,
+});
 
 /*
  * @benwormald use our hooks

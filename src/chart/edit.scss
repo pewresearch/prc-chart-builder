@@ -22,6 +22,37 @@ $swatch-edge: color-mix(
 	}
 }
 
+.prc-chart-series-remap-notice {
+	&__grid {
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+		max-width: 40rem;
+	}
+
+	&__row {
+		display: grid;
+		grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+		align-items: center;
+		gap: 12px;
+
+		&--head {
+			font-size: 11px;
+			font-weight: 600;
+			text-transform: uppercase;
+			color: $text-muted;
+		}
+	}
+
+	&__name {
+		overflow-wrap: anywhere;
+	}
+
+	&__empty {
+		margin: 0;
+	}
+}
+
 .prc-chart-series-style-list {
 	margin: 0;
 	padding: 0;

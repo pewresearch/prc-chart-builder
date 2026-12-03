@@ -939,7 +939,14 @@
 
 			&--end {
 				justify-content: flex-end;
+				gap: 12px;
 			}
+		}
+
+		&-reason {
+			color: $wizard-gray-very-dark;
+			font-size: 13px;
+			text-align: right;
 		}
 
 		&-center {

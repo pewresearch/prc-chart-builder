@@ -111,16 +111,20 @@ export function canReachCreateWizardStep(targetStep, selectedPattern) {
 
 /**
  * Whether the chart CPT wizard may navigate to `targetStep` (1-based).
+ * Style Chart and Preview Chart wait for the series remap banner: the editor
+ * previews the banner's choices, but the saved chart has none until Apply.
+ * Only forward moves wait; a chart can open on Preview with series pending.
  *
  * @param {number}      targetStep
  * @param {Object}      state
  * @param {boolean}     state.hasTemplate     A pattern/template was applied.
  * @param {Object|null} state.chartAttributes Live chart block attributes.
+ * @param {number}      [state.activeStep]    Current step (1-based).
  * @return {boolean} Whether navigation to the step is allowed.
  */
 export function canReachCptWizardStep(
 	targetStep,
-	{ hasTemplate, chartAttributes }
+	{ hasTemplate, chartAttributes, activeStep = 1 }
 ) {
 	if (targetStep <= 1) {
 		return true;
@@ -128,10 +132,13 @@ export function canReachCptWizardStep(
 	if (!hasTemplate) {
 		return false;
 	}
-	if (targetStep === 2) {
+	if (targetStep === 2 || targetStep <= activeStep) {
 		return true;
 	}
-	return Boolean(chartAttributes);
+	return (
+		Boolean(chartAttributes) &&
+		Object.keys(chartAttributes.pendingSeriesRemap ?? {}).length === 0
+	);
 }
 
 /**
@@ -269,10 +276,18 @@ export function TemplateResetWarning({ onCancel, onConfirm }) {
 				)}
 			</p>
 			<Flex gap={2}>
-				<Button variant="secondary" onClick={onCancel}>
+				<Button
+					variant="secondary"
+					onClick={onCancel}
+					__next40pxDefaultSize
+				>
 					{__('Keep current chart', 'prc-chart-builder')}
 				</Button>
-				<Button variant="primary" onClick={onConfirm}>
+				<Button
+					variant="primary"
+					onClick={onConfirm}
+					__next40pxDefaultSize
+				>
 					{__('Change template', 'prc-chart-builder')}
 				</Button>
 			</Flex>
@@ -314,7 +329,7 @@ export function WizardStepExplainer({ activeStep }) {
  * @param {number}      props.activeStep  1-based active step.
  * @param {Function}    [props.onBack]    Back handler (omit to hide).
  * @param {string}      [props.backLabel] Back button label.
- * @param {Object|null} [props.primary]   `{ label, onClick, busy, busyLabel, disabled }`.
+ * @param {Object|null} [props.primary]   `{ label, onClick, busy, busyLabel, disabled, disabledReason }`. `disabledReason` shows beside a disabled button.
  * @param {string[]}    [props.steps]     Step labels (defaults to {@link WIZARD_STEPS}).
  * @return {import('react').ReactNode} The action bar.
  */
@@ -333,6 +348,7 @@ export function WizardActionBar({
 						variant="secondary"
 						onClick={onBack}
 						icon={chevronLeft}
+						__next40pxDefaultSize
 					>
 						{backLabel || __('Back', 'prc-chart-builder')}
 					</Button>
@@ -347,11 +363,17 @@ export function WizardActionBar({
 				)}
 			</div>
 			<div className="prc-chart-wizard__action-bar-side prc-chart-wizard__action-bar-side--end">
+				{primary?.disabled && primary.disabledReason && (
+					<span className="prc-chart-wizard__action-bar-reason">
+						{primary.disabledReason}
+					</span>
+				)}
 				{primary && (
 					<Button
 						variant="primary"
 						onClick={primary.onClick}
 						disabled={primary.disabled || primary.busy}
+						__next40pxDefaultSize
 					>
 						{primary.busy ? (
 							<Flex gap={2} justify="center">

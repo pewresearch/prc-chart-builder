@@ -84,6 +84,12 @@ return array(
 					
 				)
 			),
+			'pendingSeriesRemap' => array(
+				'type' => 'object',
+				'default' => array(
+					
+				)
+			),
 			'plotBands' => array(
 				'type' => 'object',
 				'default' => array(
@@ -480,6 +486,7 @@ return array(
 					'pathStroke' => '#d3d3d3',
 					'pathStrokeWidth' => 0.5,
 					'showCountyBoundaries' => true,
+					'showDistrictOfColumbia' => true,
 					'showStateBoundaries' => true,
 					'zoomActive' => false,
 					'projectionPreset' => 'default',

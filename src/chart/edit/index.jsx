@@ -49,7 +49,10 @@ import {
 } from './utils/panel-anchor';
 import { useViewportAttributes } from './hooks/use-viewport-attributes';
 import { useSyncChartTitleToPostTitle } from './hooks/use-sync-chart-title-to-post-title';
+import { useSeriesRemapDetection } from './hooks/use-series-remap-detection';
 import { viewportKeyedMapUpdate } from '../utils/viewport-keyed-map';
+import { getSeriesValueKeys } from '../utils/series-value-keys';
+import { previewSeriesAttributes } from '../utils/series-preview';
 import { ChartElementPopover, ELEMENT_TYPES } from './popover';
 import { getSmallMultiplesPanelKeys } from './popover/utils';
 import {
@@ -995,9 +998,14 @@ function EditInner({
 		] // setAlignments, setIsDragging, setSelectedDrawingId intentionally excluded
 	);
 
+	const seriesPreview = useSelect(
+		(select) =>
+			select('prc-chart-builder/chart').getSeriesPreview(clientId),
+		[clientId]
+	);
 	const config = useMemo(() => {
 		const baseConfig = getConfig(
-			attrs,
+			previewSeriesAttributes(attrs, seriesPreview),
 			clientId,
 			editorClickEvent,
 			deviceType
@@ -1025,7 +1033,7 @@ function EditInner({
 		}
 
 		return baseConfig;
-	}, [attrs, clientId, deviceType, isDragging]);
+	}, [attrs, seriesPreview, clientId, deviceType, isDragging]);
 
 	const headers = useMemo(
 		() =>
@@ -1150,6 +1158,18 @@ function EditInner({
 	}, [headers, memoizedChartData, shouldSync, setAttributes]);
 
 	const blockRootRef = useRef(null);
+
+	const seriesKeys = useMemo(() => headers.slice(1), [headers]);
+	const seriesValueKeys = useMemo(() => getSeriesValueKeys(attrs), [attrs]);
+	useSeriesRemapDetection({
+		clientId,
+		keys: seriesKeys,
+		valueKeys: seriesValueKeys,
+		enabled: shouldSync && !isFreeformChart && !isStaticChart,
+		attributes: attrs,
+		setAttributes,
+		rootRef: blockRootRef,
+	});
 
 	useEffect(() => {
 		const root = blockRootRef.current;

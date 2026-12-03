@@ -10,6 +10,7 @@ import {
 import { useMemo } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 
+import SeriesRemapNotice from '../../chart/edit/series-remap-notice';
 import SeriesStyleList from '../../chart/edit/series-style-list';
 import SmallMultiplesPanelColors from '../../chart/edit/small-multiples-panel-colors';
 import { effectiveChartTypeForControls } from '../../chart/utils/chart-types';
@@ -29,8 +30,13 @@ import useKeepSuggestionScroll from './use-keep-suggestion-scroll';
  * @param {Object}   props
  * @param {Object}   props.attributes
  * @param {Function} props.setAttributes
+ * @param {boolean}  [props.showSeriesRemapNotice] False where the wizard shell shows the notice above the tabs.
  */
-export default function CuratedColorControls({ attributes, setAttributes }) {
+export default function CuratedColorControls({
+	attributes,
+	setAttributes,
+	showSeriesRemapNotice = true,
+}) {
 	const io = attributes.io ?? {};
 	const { colorValue, colorPaletteSources, customColors } = io;
 
@@ -176,6 +182,12 @@ export default function CuratedColorControls({ attributes, setAttributes }) {
 				<h3 className="prc-chart-controls__label">
 					{__('Shared series colors', 'prc-chart-builder')}
 				</h3>
+			)}
+			{showSeriesRemapNotice && (
+				<SeriesRemapNotice
+					attributes={attributes}
+					setAttributes={setAttributes}
+				/>
 			)}
 			<SeriesStyleList
 				categories={legendCategories}

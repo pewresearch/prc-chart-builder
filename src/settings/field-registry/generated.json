@@ -1951,6 +1951,12 @@
 			"description": "Overlay county boundary lines (`map-usa-counties` only)."
 		},
 		{
+			"path": ["showDistrictOfColumbia"],
+			"type": "boolean",
+			"themeable": false,
+			"description": "Draw the District of Columbia on `map-usa-block` and `map-usa-hex`. Turn off to show only the 50 states."
+		},
+		{
 			"path": ["showStateBoundaries"],
 			"type": "boolean",
 			"themeable": true,

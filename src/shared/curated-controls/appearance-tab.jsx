@@ -395,6 +395,7 @@ export default function AppearanceTab({ chartAttributes, setAttributes }) {
 				<CuratedColorControls
 					attributes={chartAttributes}
 					setAttributes={setAttributes}
+					showSeriesRemapNotice={false}
 				/>
 			</FocusedPanelBody>
 

@@ -119,6 +119,26 @@ function MapControls({ attributes, setAttributes }) {
 								/>
 							</>
 						)}
+						{('map-usa-block' === chartType ||
+							'map-usa-hex' === chartType) && (
+							<ToggleControl
+								label={__('Show District of Columbia')}
+								checked={
+									getCurrentValue(
+										'map',
+										'showDistrictOfColumbia'
+									) ?? true
+								}
+								onChange={(newValue) =>
+									updateAttributeForDevice('map', {
+										showDistrictOfColumbia: newValue,
+									})
+								}
+								help={__(
+									'Turn off to show only the 50 states. The data table does not need a District of Columbia row.'
+								)}
+							/>
+						)}
 						<ChartPanelColorSettings
 							__experimentalHasMultipleOrigins
 							__experimentalIsRenderedInSidebar

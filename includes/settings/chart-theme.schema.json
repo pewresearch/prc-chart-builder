@@ -1504,6 +1504,10 @@
 							"type": "boolean",
 							"description": "Overlay county boundary lines (`map-usa-counties` only)."
 						},
+						"showDistrictOfColumbia": {
+							"type": "boolean",
+							"description": "Draw the District of Columbia on `map-usa-block` and `map-usa-hex`. Turn off to show only the 50 states."
+						},
 						"showStateBoundaries": {
 							"type": "boolean",
 							"description": "Overlay state boundary lines on county and world maps."

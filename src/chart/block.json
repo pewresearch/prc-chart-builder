@@ -70,6 +70,10 @@
 			"type": "object",
 			"default": {}
 		},
+		"pendingSeriesRemap": {
+			"type": "object",
+			"default": {}
+		},
 		"plotBands": {
 			"type": "object",
 			"default": {
@@ -440,6 +444,7 @@
 				"pathStroke": "#d3d3d3",
 				"pathStrokeWidth": 0.5,
 				"showCountyBoundaries": true,
+				"showDistrictOfColumbia": true,
 				"showStateBoundaries": true,
 				"zoomActive": false,
 				"projectionPreset": "default",

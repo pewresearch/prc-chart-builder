@@ -51,6 +51,8 @@ import FreeformPreviewUnavailable, {
 } from '../shared/chart-preview/freeform-preview-unavailable';
 import CuratedControls from '../shared/curated-controls/curated-controls';
 import CsvDataInput from '../shared/data-step/csv-data-input';
+import SeriesRemapNotice from '../chart/edit/series-remap-notice';
+import { previewSeriesAttributes } from '../chart/utils/series-preview';
 import SelectChartStep from '../shared/select-chart-step/select-chart-step';
 import useChartPatterns from '../shared/select-chart-step/use-chart-patterns';
 import { applyUploadedBarChartHeight } from '../shared/utils/bar-chart-height';
@@ -358,6 +360,7 @@ export default function ChartCptWizardShell({
 				!canReachCptWizardStep(next, {
 					hasTemplate: Boolean(chartType),
 					chartAttributes,
+					activeStep,
 				})
 			) {
 				return;
@@ -535,14 +538,26 @@ export default function ChartCptWizardShell({
 		return () => setPreviewDeviceType(null);
 	}, [previewDeviceType, setPreviewDeviceType]);
 
+	const seriesPreview = useSelect(
+		(select) =>
+			select('prc-chart-builder/chart').getSeriesPreview(chartClientId),
+		[chartClientId]
+	);
+	const previewSourceAttributes = useMemo(
+		() =>
+			chartAttributes &&
+			prepareChartAttributesForPreview(
+				previewSeriesAttributes(chartAttributes, seriesPreview)
+			),
+		[chartAttributes, seriesPreview]
+	);
+
 	const previewConfig = useMemo(() => {
-		if (!chartAttributes) {
+		if (!previewSourceAttributes) {
 			return null;
 		}
-		const previewAttributes =
-			prepareChartAttributesForPreview(chartAttributes);
-		return getConfig(previewAttributes, 'cpt-configure-preview');
-	}, [chartAttributes]);
+		return getConfig(previewSourceAttributes, 'cpt-configure-preview');
+	}, [previewSourceAttributes]);
 
 	const previewWidthRange = useMemo(() => {
 		const chartWidth = chartAttributes?.layout?.width;
@@ -570,22 +585,23 @@ export default function ChartCptWizardShell({
 	const paneAppearance = previewPaneProps(appearance);
 
 	const previewData = useMemo(() => {
-		if (!chartAttributes) {
+		if (!previewSourceAttributes) {
 			return [];
 		}
-		return buildPreviewChartData(
-			prepareChartAttributesForPreview(chartAttributes)
-		);
-	}, [chartAttributes]);
+		return buildPreviewChartData(previewSourceAttributes);
+	}, [previewSourceAttributes]);
 
 	const reachState = useMemo(
 		() => ({
 			hasTemplate: Boolean(chartType),
 			chartAttributes,
+			activeStep,
 		}),
-		[chartAttributes, chartType]
+		[activeStep, chartAttributes, chartType]
 	);
 
+	const hasPendingSeries =
+		Object.keys(chartAttributes?.pendingSeriesRemap ?? {}).length > 0;
 	let primary = null;
 	if (
 		activeStep < WIZARD_STEPS.length &&
@@ -594,6 +610,20 @@ export default function ChartCptWizardShell({
 		primary = {
 			label: getContinueToNextStepLabel(activeStep, WIZARD_STEPS),
 			onClick: () => goTo(activeStep + 1),
+		};
+	} else if (
+		activeStep >= 2 &&
+		activeStep < WIZARD_STEPS.length &&
+		hasPendingSeries
+	) {
+		primary = {
+			label: getContinueToNextStepLabel(activeStep, WIZARD_STEPS),
+			onClick: () => {},
+			disabled: true,
+			disabledReason: __(
+				'Apply the series remap above to continue.',
+				'prc-chart-builder'
+			),
 		};
 	}
 
@@ -678,6 +708,13 @@ export default function ChartCptWizardShell({
 						csvText=""
 						onCsvChange={handleCsvUpload}
 						disabled={!tableClientId}
+					/>
+				)}
+				{activeStep >= 2 && chartAttributes && (
+					<SeriesRemapNotice
+						clientId={chartClientId}
+						attributes={chartAttributes}
+						setAttributes={onChartAttributesChange}
 					/>
 				)}
 
