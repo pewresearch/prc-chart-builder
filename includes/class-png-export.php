@@ -140,7 +140,7 @@ class PNG_Export {
 			|| 'attachment' !== $post->post_type
 			|| 'image/png' !== $post->post_mime_type
 			|| 0 >= $post->post_parent
-			|| get_post_type( $post->post_parent ) !== Content_Type::$post_type
+			|| ! in_array( get_post_type( $post->post_parent ), array( Content_Type::$post_type, Chart_Template_Post_Type::POST_TYPE ), true )
 		) {
 			return false;
 		}
@@ -443,16 +443,48 @@ class PNG_Export {
 
 		$this->store_screenshot_attachment_meta( (int) $attachment_id );
 
-		// Delete the previous server-generated PNG attachment if one exists.
-		$previous_attachment_id = (int) get_post_thumbnail_id( $post_id );
-		if ( $previous_attachment_id && $previous_attachment_id !== $attachment_id ) {
-			wp_delete_attachment( $previous_attachment_id, true );
-		}
+		$this->release_replaced_preview( $post_id, (int) get_post_thumbnail_id( $post_id ), (int) $attachment_id );
 
 		update_post_meta( $post_id, '_chart_attributes_hash', $new_hash );
 
 		// The featured image is the canonical reference to the server-generated PNG.
 		set_post_thumbnail( $post_id, $attachment_id );
+	}
+
+	/**
+	 * Delete the preview a new capture replaces, unless another post still uses it.
+	 *
+	 * Duplicated posts and copied meta can share one featured image. Deleting it
+	 * would break the other post's preview.
+	 *
+	 * @param int $post_id       Post that was captured.
+	 * @param int $previous_id   Attachment ID the post used before this capture.
+	 * @param int $replacement_id Attachment ID that replaces it.
+	 * @return bool True when the attachment was deleted.
+	 */
+	public static function release_replaced_preview( int $post_id, int $previous_id, int $replacement_id ): bool {
+		if ( $previous_id <= 0 || $previous_id === $replacement_id ) {
+			return false;
+		}
+
+		$other_users = get_posts(
+			array(
+				'post_type'        => array_values( get_post_types() ),
+				'post_status'      => 'any',
+				'posts_per_page'   => 2,
+				'fields'           => 'ids',
+				'meta_key'         => '_thumbnail_id', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- One bounded lookup per capture, in a background job.
+				'meta_value'       => $previous_id, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- One bounded lookup per capture, in a background job.
+				'no_found_rows'    => true,
+				'suppress_filters' => false,
+			)
+		);
+
+		if ( ! empty( array_diff( array_map( 'intval', $other_users ), array( $post_id ) ) ) ) {
+			return false;
+		}
+
+		return false !== wp_delete_attachment( $previous_id, true );
 	}
 
 	/**

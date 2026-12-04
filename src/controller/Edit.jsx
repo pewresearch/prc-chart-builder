@@ -30,8 +30,9 @@ import ViewModeControls from './view-mode-controls';
 import FocusedPanelBody from '../chart/edit/focused-panel-body';
 import { InspectorFocusProvider } from '../chart/edit/hooks/inspector-focus-context';
 import ChartCptWizardShell from './chart-cpt-wizard-shell';
+import { isChartPostType } from './chart-post-types';
 import { isNewCreationUiEnabled, shouldHostCptWizard } from './creation-ui';
-import { prefetchChartPatternsLibrary } from '../shared/select-chart-step/use-chart-patterns';
+import { prefetchChartTemplatesLibrary } from '../shared/select-chart-step/use-chart-templates';
 import controllerStore from './store';
 import useChartEditorPresence from './use-chart-editor-presence';
 import {
@@ -228,7 +229,7 @@ export default function Edit({
 				showBoth: getControllerShowBoth(id),
 				postType: select(editorStore).getCurrentPostType(),
 				// BlockPreview iframes still see postType=chart; skip the CPT
-				// wizard shell there so pattern cards render the chart canvas.
+				// wizard shell there so previews render the chart canvas.
 				isPreviewMode:
 					!!select(blockEditorStore).getSettings().isPreviewMode,
 				isNestedInFreeform: nestedInFreeformController,
@@ -278,12 +279,12 @@ export default function Edit({
 
 	useEffect(() => {
 		if (hostCptWizard) {
-			prefetchChartPatternsLibrary();
+			prefetchChartTemplatesLibrary();
 		}
 	}, [hostCptWizard]);
 
 	// Chart CPT: lock move/remove on the Controller via block attributes
-	// (replaces CPT template_lock so Create pattern stays available).
+	// (replaces CPT template_lock).
 	useEffect(() => {
 		if (hasInitializedLock.current || !hostCptWizard) {
 			return;
@@ -577,7 +578,7 @@ export default function Edit({
 
 	const canvas = (
 		<>
-			{postType !== 'chart' && (
+			{!isChartPostType(postType) && (
 				<ViewModeControls
 					view={view}
 					showBoth={showBoth}

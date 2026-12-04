@@ -2,18 +2,16 @@
 /* eslint-disable max-lines */
 /* eslint-disable import/no-extraneous-dependencies */
 /**
- * Select Chart step UI — type picker + pattern grid (PRC-527).
+ * Select Chart step UI — type picker + template grid (PRC-527, PRC-1318).
  *
  * Shared by the admin ChartWizard and the chart CPT Controller shell.
- * Pattern previews need a BlockEditorProvider; wrap consumers with
- * WizardEditorShell (or supply one higher up).
+ * Template cards render the stored preview image, so no block editor
+ * provider is needed.
  */
 import { Icon as PRCIcon } from '@prc/icons';
-import * as blockEditor from '@wordpress/block-editor';
 import {
 	createBlock,
 	createBlocksFromInnerBlocksTemplate,
-	parse,
 	serialize,
 } from '@wordpress/blocks';
 import { Button, Flex, FlexItem, Icon, Spinner } from '@wordpress/components';
@@ -32,8 +30,8 @@ import {
 import { applyThemeToInnerBlocksTemplate } from '../../controller/variation-templates/helpers';
 import { VARIATION_TEMPLATES } from '../../controller/variation-templates/registry';
 import { getSelectChartPanel } from '../wizard-chrome';
-import usePatternPreviewVisibility from './use-pattern-preview-visibility';
-import useWizardPreviewSettings from './use-wizard-preview-settings';
+import ResearchAreaFilter from './research-area-filter';
+import PreviewField from './template-preview-field';
 import { WizardScreenLinks, WizardScreenPrompts } from './wizard-screen-links';
 
 // ── Icon map (fallback when no variation image exists) ──────────────────────────
@@ -67,10 +65,6 @@ const CHART_TYPE_ICON_MAP = {
 	'heat-map-table': chartBar,
 	hemicycle: chartBar,
 };
-
-const PREVIEW_VIEWPORT_WIDTH = 1200;
-const EMPTY_BLOCKS = [];
-const { BlockEditorProvider, BlockPreview } = blockEditor;
 
 /**
  * Placeholder copy for when each chart type is a good fit.
@@ -213,29 +207,7 @@ export function getChartTypeDescription(slug) {
 	);
 }
 
-/**
- * Provides the BlockEditorProvider the pattern-picker BlockPreview needs, in
- * both the modal and full-page hosts. (Formerly ModalPreviewShell.)
- *
- * @param {Object}                    props
- * @param {import('react').ReactNode} props.children Wizard content.
- * @return {import('react').ReactNode} Provider-wrapped content.
- */
-export function WizardEditorShell({ children }) {
-	const settings = useWizardPreviewSettings();
-
-	if (!BlockEditorProvider) {
-		return children;
-	}
-
-	return (
-		<BlockEditorProvider value={EMPTY_BLOCKS} settings={settings}>
-			{children}
-		</BlockEditorProvider>
-	);
-}
-
-const DEFAULT_PREVIEW_SIZE = 290;
+const DEFAULT_PREVIEW_SIZE = 230;
 
 /**
  * Convert a kebab-case chart type slug to the camelCase template export name.
@@ -276,97 +248,6 @@ export function serializeVariationTemplate(chartTypeSlug) {
 		innerBlockObjects
 	);
 	return serialize(controllerBlock);
-}
-
-// ── Pattern preview — mirrors edit-site/src/components/page-patterns/fields.js
-//
-// The edit-site patterns page uses ExperimentalBlockEditorProvider at the page
-// level and BlockPreview per-pattern inside a DataViews `mediaField`. We
-// replicate that here: one BlockEditorProvider wraps the wizard, and each
-// pattern card gets a BlockPreview with parsed blocks.
-
-function PatternPreviewPlaceholder() {
-	return (
-		<div
-			className="prc-chart-modal__pattern-preview-field is-placeholder"
-			aria-hidden="true"
-		/>
-	);
-}
-
-export function PreviewField({ item, chartTypeSlug = '' }) {
-	const [visibilityRef, isVisible] = usePatternPreviewVisibility();
-	const isBlank = item.name === '__blank__';
-
-	const blocks = useMemo(() => {
-		if (isBlank) {
-			return null;
-		}
-		return (
-			item.blocks ??
-			parse(item.content, {
-				__unstableSkipMigrationLogs: true,
-			})
-		);
-	}, [isBlank, item.content, item.blocks]);
-
-	const fallbackIcon = CHART_TYPE_ICON_MAP[chartTypeSlug] || chartBar;
-
-	if (isBlank) {
-		return (
-			<div
-				ref={visibilityRef}
-				className="prc-chart-modal__pattern-preview-blank"
-			>
-				<Icon icon={layout} size={48} />
-				<span>{__('Default', 'prc-chart-builder')}</span>
-			</div>
-		);
-	}
-
-	const isEmpty = !blocks?.length;
-
-	if (isEmpty) {
-		return (
-			<div
-				ref={visibilityRef}
-				className="prc-chart-modal__pattern-preview-fallback"
-			>
-				<Icon icon={fallbackIcon} size={48} />
-			</div>
-		);
-	}
-
-	if (!BlockPreview) {
-		return (
-			<div
-				ref={visibilityRef}
-				className="prc-chart-modal__pattern-preview-fallback"
-			>
-				<Icon icon={layout} size={48} />
-			</div>
-		);
-	}
-
-	return (
-		<div
-			ref={visibilityRef}
-			className="prc-chart-modal__pattern-preview-field"
-		>
-			{isVisible ? (
-				<BlockPreview.Async placeholder={<PatternPreviewPlaceholder />}>
-					<BlockPreview
-						blocks={blocks}
-						viewportWidth={
-							item.viewportWidth ?? PREVIEW_VIEWPORT_WIDTH
-						}
-					/>
-				</BlockPreview.Async>
-			) : (
-				<PatternPreviewPlaceholder />
-			)}
-		</div>
-	);
 }
 
 // ── Step 1: Chart Type Picker ─────────────────────────────────────────────────
@@ -471,12 +352,16 @@ const PATTERN_VIEW = {
 	},
 };
 
-// ── Step 2: Pattern Picker ────────────────────────────────────────────────────
+// ── Step 2: Template Picker ───────────────────────────────────────────────────
 
-export function PatternPicker({
+export function TemplatePicker({
 	chartType,
-	patterns,
+	templates,
 	isLoading,
+	researchAreas = [],
+	researchArea = '',
+	onChangeResearchArea = () => {},
+	typeTotal = 0,
 	onBack,
 	onSelect,
 	selectedItemId = null,
@@ -494,7 +379,15 @@ export function PatternPicker({
 				render: ({ item }) => (
 					<PreviewField
 						item={item}
-						chartTypeSlug={chartType?.slug || ''}
+						fallbackIcon={
+							<Icon
+								icon={
+									CHART_TYPE_ICON_MAP[chartType?.slug] ||
+									chartBar
+								}
+								size={48}
+							/>
+						}
 					/>
 				),
 				enableSorting: false,
@@ -514,7 +407,7 @@ export function PatternPicker({
 	);
 
 	// A synthetic "blank" item that represents starting from the default
-	// variation template rather than a saved pattern.
+	// variation template rather than a saved template.
 	const blankItem = useMemo(
 		() => ({
 			name: '__blank__',
@@ -526,8 +419,8 @@ export function PatternPicker({
 	);
 
 	const allItems = useMemo(
-		() => [...patterns, blankItem],
-		[blankItem, patterns]
+		() => [...templates, blankItem],
+		[blankItem, templates]
 	);
 
 	const selection = useMemo(
@@ -563,6 +456,14 @@ export function PatternPicker({
 
 	return (
 		<div className="prc-chart-modal__pattern-picker">
+			<ResearchAreaFilter
+				researchAreas={researchAreas}
+				value={researchArea}
+				onChange={onChangeResearchArea}
+				chartTypeLabel={chartType?.label || ''}
+				visibleCount={templates.length}
+				typeTotal={typeTotal}
+			/>
 			{/*
 			 * Free composition (Gutenberg DataViews README): pass children to
 			 * skip DefaultUI. Requires @wordpress/dataviews with Layout
@@ -629,10 +530,10 @@ export function PatternPicker({
 	);
 }
 
-// ── Step 2: Tab bar (Pattern vs AI) ──────────────────────────────────────────
+// ── Step 2: Tab bar (Template vs AI) ──────────────────────────────────────────
 
 /**
- * Thin tab bar rendered above the pattern picker / AI step.
+ * Thin tab bar rendered above the template picker / AI step.
  * Only shown when the AI experiment is enabled.
  * @param {Object}   root0
  * @param {string}   root0.activeTab
@@ -643,17 +544,17 @@ export function Step2TabBar({ activeTab, onChangeTab }) {
 		<div className="prc-chart-modal__tab-bar" role="tablist">
 			<button
 				role="tab"
-				aria-selected={activeTab === 'pattern'}
+				aria-selected={activeTab === 'template'}
 				className={[
 					'prc-chart-modal__tab',
-					activeTab === 'pattern' && 'prc-chart-modal__tab--active',
+					activeTab === 'template' && 'prc-chart-modal__tab--active',
 				]
 					.filter(Boolean)
 					.join(' ')}
-				onClick={() => onChangeTab('pattern')}
+				onClick={() => onChangeTab('template')}
 			>
 				<Icon icon={layout} size={16} />
-				{__('From Pattern', 'prc-chart-builder')}
+				{__('From Template', 'prc-chart-builder')}
 			</button>
 			<button
 				role="tab"
@@ -677,27 +578,31 @@ export function Step2TabBar({ activeTab, onChangeTab }) {
 
 // Step 1. At `full` it's a master-detail screen — type rail (left) + template
 // grid (right, filtered by the selected type). At `compact` it's the sequential
-// type-picker → pattern-picker flow.
+// type-picker → template-picker flow.
 /**
- * @param {Object}      props
- * @param {string}      props.layout
- * @param {Object|null} props.selectedType
- * @param {Function}    props.onSelectType
- * @param {Object[]}    [props.screens]         Wizard screens to link from the type picker.
- * @param {Function}    [props.onOpenScreen]    Receives a screen slug.
- * @param {Object[]}    props.patterns
- * @param {boolean}     props.patternsLoading
- * @param {Function}    props.onSelectPattern
- * @param {Object|null} [props.selectedPattern] Currently selected template (highlight only).
- * @param {Function}    props.onBackToTypes
- * @param {boolean}     [props.aiEnabled]
- * @param {string}      [props.activeTab]
- * @param {Function}    [props.onChangeTab]
- * @param {Function}    [props.onAIAccept]
- * @param {Function}    [props.renderAI]        `( { chartType, onBack, onAccept } ) => node`
- *                                              Injected AI panel (admin-only); omit for CPT shell v1.
- * @param {Object|null} [props.primaryAction]   `{ label, onClick, disabled }` advance button. Only
- *                                              rendered at `compact`, where there is no action bar.
+ * @param {Object}                           props
+ * @param {string}                           props.layout
+ * @param {Object|null}                      props.selectedType
+ * @param {Function}                         props.onSelectType
+ * @param {Object[]}                         [props.screens]              Wizard screens to link from the type picker.
+ * @param {Function}                         [props.onOpenScreen]         Receives a screen slug.
+ * @param {Object[]}                         props.templates
+ * @param {boolean}                          props.templatesLoading
+ * @param {{ slug: string, name: string }[]} [props.researchAreas]        Research areas for the filter.
+ * @param {string}                           [props.researchArea]         Chosen research area slug, '' for all.
+ * @param {Function}                         [props.onChangeResearchArea] Receives an area slug, '' for all.
+ * @param {number}                           [props.typeTotal]            Templates of the type across all areas.
+ * @param {Function}                         props.onSelectTemplate
+ * @param {Object|null}                      [props.selectedTemplate]     Currently selected template (highlight only).
+ * @param {Function}                         props.onBackToTypes
+ * @param {boolean}                          [props.aiEnabled]
+ * @param {string}                           [props.activeTab]
+ * @param {Function}                         [props.onChangeTab]
+ * @param {Function}                         [props.onAIAccept]
+ * @param {Function}                         [props.renderAI]             `( { chartType, onBack, onAccept } ) => node`
+ *                                                                        Injected AI panel (admin-only); omit for CPT shell v1.
+ * @param {Object|null}                      [props.primaryAction]        `{ label, onClick, disabled }` advance button. Only
+ *                                                                        rendered at `compact`, where there is no action bar.
  */
 export default function SelectChartStep({
 	layout: layoutMode,
@@ -705,10 +610,14 @@ export default function SelectChartStep({
 	onSelectType,
 	screens,
 	onOpenScreen,
-	patterns,
-	patternsLoading,
-	onSelectPattern,
-	selectedPattern = null,
+	templates,
+	templatesLoading,
+	researchAreas,
+	researchArea,
+	onChangeResearchArea,
+	typeTotal,
+	onSelectTemplate,
+	selectedTemplate = null,
 	onBackToTypes,
 	aiEnabled,
 	activeTab,
@@ -741,15 +650,19 @@ export default function SelectChartStep({
 				}) ?? null
 			);
 		}
-		if (panel === 'patterns') {
+		if (panel === 'templates') {
 			return (
-				<PatternPicker
+				<TemplatePicker
 					chartType={selectedType}
-					patterns={patterns}
-					isLoading={patternsLoading}
+					templates={templates}
+					isLoading={templatesLoading}
+					researchAreas={researchAreas}
+					researchArea={researchArea}
+					onChangeResearchArea={onChangeResearchArea}
+					typeTotal={typeTotal}
 					onBack={onBackToTypes}
-					onSelect={onSelectPattern}
-					selectedItemId={selectedPattern?.name ?? null}
+					onSelect={onSelectTemplate}
+					selectedItemId={selectedTemplate?.name ?? null}
 					layout={layoutMode}
 					primaryAction={primaryAction}
 				/>

@@ -77,18 +77,18 @@ export function getWizardStepExplainer(activeStep) {
  * Derive the active 1-based top-level step from wizard state.
  *
  * @param {Object}      state
- * @param {Object|null} state.selectedPattern The chosen pattern, if any.
- * @param {string}      [state.wizardStep]    'select' | 'data' | 'configure' | 'refine'.
+ * @param {Object|null} state.selectedTemplate The chosen template, if any.
+ * @param {string}      [state.wizardStep]     'select' | 'data' | 'configure' | 'refine'.
  * @return {number} 1–4 for Select Template / Add Data / Style Chart / Preview Chart.
  */
-export function getActiveWizardStep({ selectedPattern, wizardStep }) {
-	if (selectedPattern && wizardStep === 'refine') {
+export function getActiveWizardStep({ selectedTemplate, wizardStep }) {
+	if (selectedTemplate && wizardStep === 'refine') {
 		return 4;
 	}
-	if (selectedPattern && wizardStep === 'configure') {
+	if (selectedTemplate && wizardStep === 'configure') {
 		return 3;
 	}
-	if (selectedPattern && wizardStep === 'data') {
+	if (selectedTemplate && wizardStep === 'data') {
 		return 2;
 	}
 	// 'select' (or unset): stay on step 1 even when a template is highlighted.
@@ -99,14 +99,14 @@ export function getActiveWizardStep({ selectedPattern, wizardStep }) {
  * Whether the admin create flow may advance to `targetStep` (1-based).
  *
  * @param {number}      targetStep
- * @param {Object|null} selectedPattern
+ * @param {Object|null} selectedTemplate
  * @return {boolean} Whether navigation to the step is allowed.
  */
-export function canReachCreateWizardStep(targetStep, selectedPattern) {
+export function canReachCreateWizardStep(targetStep, selectedTemplate) {
 	if (targetStep <= 1) {
 		return true;
 	}
-	return Boolean(selectedPattern);
+	return Boolean(selectedTemplate);
 }
 
 /**
@@ -117,7 +117,7 @@ export function canReachCreateWizardStep(targetStep, selectedPattern) {
  *
  * @param {number}      targetStep
  * @param {Object}      state
- * @param {boolean}     state.hasTemplate     A pattern/template was applied.
+ * @param {boolean}     state.hasTemplate     A template was applied.
  * @param {Object|null} state.chartAttributes Live chart block attributes.
  * @param {number}      [state.activeStep]    Current step (1-based).
  * @return {boolean} Whether navigation to the step is allowed.
@@ -177,15 +177,15 @@ export function shouldShowBlockInspector(activeStep, isDesignMode = false) {
  *
  * @param {Object}      state
  * @param {Object|null} state.selectedType The chosen chart type, if any.
- * @param {string}      [state.activeTab]  'pattern' | 'ai'.
- * @return {'prompt'|'ai'|'patterns'} 'prompt' until a type is picked, then the
- *   active tab's content ('ai' or the pattern grid).
+ * @param {string}      [state.activeTab]  'template' | 'ai'.
+ * @return {'prompt'|'ai'|'templates'} 'prompt' until a type is picked, then the
+ *   active tab's content ('ai' or the template grid).
  */
 export function getSelectChartPanel({ selectedType, activeTab }) {
 	if (!selectedType) {
 		return 'prompt';
 	}
-	return activeTab === 'ai' ? 'ai' : 'patterns';
+	return activeTab === 'ai' ? 'ai' : 'templates';
 }
 
 /**

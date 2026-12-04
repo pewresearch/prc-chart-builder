@@ -20,9 +20,12 @@ export const CHART_ELEMENT_POPOVER_PLACEMENT = {
 
 /**
  * Flip, then shift, for the other chart popovers that anchor to a control.
- * Resize is off because Popover ignores shift when resize is on.
+ * Resize is off because Popover ignores shift when resize is on. Resize is also
+ * what caps the content height and makes it scroll, so the class brings that
+ * back in edit.scss. Without it a tall panel cannot be scrolled.
  */
 export const anchoredChartPopoverProps = {
+	className: 'prc-chart-anchored-popover',
 	flip: true,
 	shift: true,
 	resize: false,

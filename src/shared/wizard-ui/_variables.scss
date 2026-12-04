@@ -40,8 +40,8 @@ $wizard-accent-soft: color-mix(
 	--wp-components-color-gray-800: #{$wizard-gray-very-dark};
 }
 
-// Compact/modal template grid: cap height so the picker scrolls and preview
-// lazy-loading has a stable scrollport (see use-pattern-preview-visibility).
+// Compact/modal template grid: cap height so the picker scrolls instead of
+// the modal.
 $wizard-pattern-picker-max-height: min(65vh, 560px);
 
 @mixin pattern-picker-scrollport {

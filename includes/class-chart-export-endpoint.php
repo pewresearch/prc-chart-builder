@@ -278,6 +278,7 @@ class Chart_Export_Endpoint {
 			<meta name="viewport" content="width=device-width, initial-scale=1">
 			<meta name="robots" content="noindex, nofollow">
 			<?php wp_head(); ?>
+			<?php // phpcs:disable WordPressVIPMinimum.UserExperience.AdminBarRemoval.HidingDetected -- Screenshot frame only. The toolbar is never shown to a user here. ?>
 			<style>
 				*, *::before, *::after { box-sizing: border-box; }
 				html, body { margin: 0; padding: 0; background: #ffffff; }
@@ -286,6 +287,7 @@ class Chart_Export_Endpoint {
 				.<?php echo esc_html( self::FRAME_CLASS ); ?> { margin: 0 auto; background: #ffffff; }
 				.<?php echo esc_html( self::BODY_CLASS ); ?> .wp-chart-builder-view-buttons { display: none !important; }
 			</style>
+			<?php // phpcs:enable WordPressVIPMinimum.UserExperience.AdminBarRemoval.HidingDetected ?>
 		</head>
 		<body class="<?php echo esc_attr( self::BODY_CLASS ); ?>">
 			<?php

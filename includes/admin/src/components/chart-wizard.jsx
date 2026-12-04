@@ -4,9 +4,9 @@
 /**
  * ChartWizard — the container-agnostic Add-New-Chart flow (PRC-527).
  *
- * Holds all wizard state + step routing. Full flow: Type → Pattern → Data →
+ * Holds all wizard state + step routing. Full flow: Type → Template → Data →
  * Configure → Create. Inline mode (classic controller placeholder) stops after
- * template selection and inserts the pattern content immediately.
+ * template selection and inserts the template content immediately.
  * It renders no shell of its own — CreateNewChartModal hosts it at
  * `layout="compact"` for synced-chart insert and the classic controller
  * placeholder. Chart CPT creation uses ChartCptWizardShell instead.
@@ -21,10 +21,8 @@ import { __ } from '@wordpress/i18n';
 /**
  * Internal Dependencies
  */
-import SelectChartStep, {
-	WizardEditorShell,
-} from '../../../../src/shared/select-chart-step/select-chart-step';
-import useChartPatterns from '../../../../src/shared/select-chart-step/use-chart-patterns';
+import SelectChartStep from '../../../../src/shared/select-chart-step/select-chart-step';
+import useChartTemplates from '../../../../src/shared/select-chart-step/use-chart-templates';
 import {
 	buildChartEditUrl,
 	CHART_FLOW_CREATE,
@@ -93,7 +91,7 @@ export default function ChartWizard({
 	onTitleChange,
 }) {
 	const [selectedType, setSelectedType] = useState(null);
-	const [selectedPattern, setSelectedPattern] = useState(null);
+	const [selectedTemplate, setSelectedTemplate] = useState(null);
 	const wizardScreens = useMemo(() => getWizardScreens(), []);
 	const [activeScreenSlug, setActiveScreenSlug] = useState(null);
 	const [wizardStep, setWizardStep] = useState('select');
@@ -105,23 +103,30 @@ export default function ChartWizard({
 	const [showTemplateResetWarning, setShowTemplateResetWarning] =
 		useState(false);
 
-	// Tab state for Step 2 — 'pattern' or 'ai'. Only shown when aiEnabled.
+	// Tab state for Step 2 — 'template' or 'ai'. Only shown when aiEnabled.
 	const aiEnabled = !!window?.prcChartBuilderLibrary?.aiEnabled;
-	const [activeTab, setActiveTab] = useState('pattern');
+	const [activeTab, setActiveTab] = useState('template');
 	const isInlineMode = mode === 'inline';
 
-	const { patterns, patternsLoading, patternsError } =
-		useChartPatterns(selectedType);
+	const {
+		templates,
+		templatesLoading,
+		templatesError,
+		researchAreas,
+		researchArea,
+		setResearchArea,
+		typeTotal,
+	} = useChartTemplates(selectedType);
 
-	const commitSelectedPattern = useCallback((pattern) => {
-		if (!pattern) {
+	const commitSelectedTemplate = useCallback((template) => {
+		if (!template) {
 			return;
 		}
-		const patternBlocks = parse(pattern.content, {
+		const templateBlocks = parse(template.content, {
 			__unstableSkipMigrationLogs: true,
 		});
-		const tableBlock = extractTableBlock(patternBlocks);
-		const baseAttributes = extractChartAttributes(patternBlocks);
+		const tableBlock = extractTableBlock(templateBlocks);
+		const baseAttributes = extractChartAttributes(templateBlocks);
 		setTableBlocks(tableBlock ? [tableBlock] : []);
 		// Seed the live preview immediately on entering the Data step (rather
 		// than deferring to "Next") so the chart shows alongside the table.
@@ -172,14 +177,14 @@ export default function ChartWizard({
 
 	const handleSelectType = useCallback((term) => {
 		setSelectedType(term);
-		setSelectedPattern(null);
-		setActiveTab('pattern');
+		setSelectedTemplate(null);
+		setActiveTab('template');
 	}, []);
 
-	const handleSelectPattern = useCallback(
-		async (pattern) => {
+	const handleSelectTemplate = useCallback(
+		async (template) => {
 			if (!isInlineMode) {
-				setSelectedPattern(pattern);
+				setSelectedTemplate(template);
 				return;
 			}
 
@@ -187,14 +192,14 @@ export default function ChartWizard({
 			setCreateError(null);
 
 			try {
-				const patternBlocks = parse(pattern.content, {
+				const templateBlocks = parse(template.content, {
 					__unstableSkipMigrationLogs: true,
 				});
-				const baseAttributes = extractChartAttributes(patternBlocks);
+				const baseAttributes = extractChartAttributes(templateBlocks);
 				const postTitle = getChartPostTitle(baseAttributes);
 
 				await handleChartCreated(null, {
-					content: pattern.content,
+					content: template.content,
 					title: postTitle,
 				});
 			} catch (err) {
@@ -210,26 +215,26 @@ export default function ChartWizard({
 
 	const handleBackToTypes = useCallback(() => {
 		setSelectedType(null);
-		setSelectedPattern(null);
-		setActiveTab('pattern');
+		setSelectedTemplate(null);
+		setActiveTab('template');
 		setActiveScreenSlug(null);
 	}, []);
 
-	const resetToPatterns = useCallback(() => {
-		setSelectedPattern(null);
+	const resetToTemplates = useCallback(() => {
+		setSelectedTemplate(null);
 		setWizardStep('select');
 		setChartAttributes(null);
 		setCreateError(null);
 	}, []);
 
-	const handleBackToPatterns = useCallback(() => {
+	const handleBackToTemplates = useCallback(() => {
 		setShowTemplateResetWarning(true);
 	}, []);
 
 	const confirmTemplateReset = useCallback(() => {
 		setShowTemplateResetWarning(false);
-		resetToPatterns();
-	}, [resetToPatterns]);
+		resetToTemplates();
+	}, [resetToTemplates]);
 
 	const handleDataNext = useCallback(() => {
 		// Flush the latest table edits into the preview attributes in case a
@@ -254,7 +259,7 @@ export default function ChartWizard({
 	}, []);
 
 	const handleConfigureCreate = useCallback(async () => {
-		if (!selectedPattern || !chartAttributes) {
+		if (!selectedTemplate || !chartAttributes) {
 			return;
 		}
 
@@ -262,10 +267,10 @@ export default function ChartWizard({
 		setCreateError(null);
 
 		try {
-			const patternBlocks = parse(selectedPattern.content, {
+			const templateBlocks = parse(selectedTemplate.content, {
 				__unstableSkipMigrationLogs: true,
 			});
-			const assembled = assembleChartBlocks(patternBlocks, {
+			const assembled = assembleChartBlocks(templateBlocks, {
 				tableBlock: tableBlocks[0],
 				chartAttributes,
 			});
@@ -293,7 +298,7 @@ export default function ChartWizard({
 			setIsCreating(false);
 		}
 	}, [
-		selectedPattern,
+		selectedTemplate,
 		chartAttributes,
 		tableBlocks,
 		mode,
@@ -302,20 +307,20 @@ export default function ChartWizard({
 
 	/**
 	 * Called by AICreateStep when the user accepts the generated content.
-	 * Synthesize a pattern-like object and advance to the Data step.
+	 * Synthesize a template-like object and advance to the Data step.
 	 */
 	const handleAIAccept = useCallback(
 		({ content, csvText }) => {
-			const pattern = {
+			const template = {
 				name: '__ai_generated__',
 				title: __('AI Generated', 'prc-chart-builder'),
 				content,
 				csvText: csvText || '',
 			};
-			setSelectedPattern(pattern);
-			commitSelectedPattern(pattern);
+			setSelectedTemplate(template);
+			commitSelectedTemplate(template);
 		},
-		[commitSelectedPattern]
+		[commitSelectedTemplate]
 	);
 
 	const renderAI = useCallback(
@@ -340,7 +345,7 @@ export default function ChartWizard({
 	// Full-layout chrome: top step progress + bottom action bar own navigation
 	// (steps suppress their inline buttons at `full`).
 	const isFull = wizardLayout === 'full';
-	const activeStep = getActiveWizardStep({ selectedPattern, wizardStep });
+	const activeStep = getActiveWizardStep({ selectedTemplate, wizardStep });
 
 	// Contextual title for the host header (e.g. the Modal title bar).
 	const wizardTitle = useMemo(() => {
@@ -350,12 +355,12 @@ export default function ChartWizard({
 		if (activeStep === 1 && selectedType) {
 			return activeTab === 'ai'
 				? `${selectedType.label} — ${__('Chart Wizard (Experimental)', 'prc-chart-builder')}`
-				: `${selectedType.label} — ${__('Choose a Pattern', 'prc-chart-builder')}`;
+				: `${selectedType.label} — ${__('Choose a Template', 'prc-chart-builder')}`;
 		}
-		if (selectedPattern && wizardStep === 'configure') {
+		if (selectedTemplate && wizardStep === 'configure') {
 			return __('Configure & Preview', 'prc-chart-builder');
 		}
-		if (selectedPattern && wizardStep === 'data') {
+		if (selectedTemplate && wizardStep === 'data') {
 			return __('Add Chart Data', 'prc-chart-builder');
 		}
 		return isInlineMode
@@ -364,7 +369,7 @@ export default function ChartWizard({
 	}, [
 		activeScreen,
 		selectedType,
-		selectedPattern,
+		selectedTemplate,
 		activeTab,
 		wizardStep,
 		isInlineMode,
@@ -383,22 +388,22 @@ export default function ChartWizard({
 			actionBack = handleBackToTypes;
 			actionBackLabel = __('Chart types', 'prc-chart-builder');
 		}
-		if (selectedPattern && !isInlineMode) {
+		if (selectedTemplate && !isInlineMode) {
 			actionPrimary = {
 				label: getContinueToNextStepLabel(
 					activeStep,
 					CREATE_WIZARD_STEPS
 				),
-				onClick: () => commitSelectedPattern(selectedPattern),
+				onClick: () => commitSelectedTemplate(selectedTemplate),
 			};
 		}
 		// On the type grid the host header provides the "Back to Library" exit.
 	} else if (activeStep === 2) {
-		actionBack = handleBackToPatterns;
+		actionBack = handleBackToTemplates;
 		actionPrimary = {
 			label: getContinueToNextStepLabel(activeStep, CREATE_WIZARD_STEPS),
 			onClick: handleDataNext,
-			disabled: !canReachCreateWizardStep(2, selectedPattern),
+			disabled: !canReachCreateWizardStep(2, selectedTemplate),
 		};
 	} else if (activeStep === 3) {
 		actionBack = handleConfigureBack;
@@ -416,143 +421,147 @@ export default function ChartWizard({
 	}
 
 	return (
-		<WizardEditorShell>
-			<div className="prc-chart-wizard" data-layout={wizardLayout}>
-				{showTemplateResetWarning && (
-					<TemplateResetWarning
-						onCancel={() => setShowTemplateResetWarning(false)}
-						onConfirm={confirmTemplateReset}
+		<div className="prc-chart-wizard" data-layout={wizardLayout}>
+			{showTemplateResetWarning && (
+				<TemplateResetWarning
+					onCancel={() => setShowTemplateResetWarning(false)}
+					onConfirm={confirmTemplateReset}
+				/>
+			)}
+			{isFull && (
+				<>
+					<WizardStepProgress
+						activeStep={activeStep}
+						steps={CREATE_WIZARD_STEPS}
 					/>
-				)}
-				{isFull && (
-					<>
-						<WizardStepProgress
-							activeStep={activeStep}
-							steps={CREATE_WIZARD_STEPS}
-						/>
-						<WizardStepExplainer
-							activeStep={activeStep}
-							steps={CREATE_WIZARD_STEPS}
-						/>
-					</>
-				)}
+					<WizardStepExplainer
+						activeStep={activeStep}
+						steps={CREATE_WIZARD_STEPS}
+					/>
+				</>
+			)}
 
-				{patternsError &&
-					showTemplateOnlyPicker &&
-					!selectedPattern && (
-						<Notice
-							status="error"
-							isDismissible={false}
-							className="prc-chart-modal__pattern-error"
-						>
-							{__(
-								"Couldn't load the pattern library. Saved patterns won't appear until this is resolved — see the browser console for the underlying error.",
-								'prc-chart-builder'
-							)}
-						</Notice>
+			{templatesError && showTemplateOnlyPicker && !selectedTemplate && (
+				<Notice
+					status="error"
+					isDismissible={false}
+					className="prc-chart-modal__pattern-error"
+				>
+					{__(
+						"Couldn't load the template library. Saved templates won't appear until this is resolved — see the browser console for the underlying error.",
+						'prc-chart-builder'
 					)}
+				</Notice>
+			)}
 
-				{createError && showTemplateOnlyPicker && (
-					<Notice status="error" isDismissible={false}>
-						{createError}
-					</Notice>
-				)}
+			{createError && showTemplateOnlyPicker && (
+				<Notice status="error" isDismissible={false}>
+					{createError}
+				</Notice>
+			)}
 
-				{ActiveScreen && (
-					<ActiveScreen
-						onBack={handleBackToTypes}
-						postId={null}
-						onChartCreated={openCreatedChart}
-					/>
-				)}
+			{ActiveScreen && (
+				<ActiveScreen
+					onBack={handleBackToTypes}
+					postId={null}
+					onChartCreated={openCreatedChart}
+				/>
+			)}
 
-				{showTemplateOnlyPicker && isCreating && (
-					<Flex justify="center" style={{ padding: '32px' }}>
-						<Spinner />
-					</Flex>
-				)}
+			{showTemplateOnlyPicker && isCreating && (
+				<Flex justify="center" style={{ padding: '32px' }}>
+					<Spinner />
+				</Flex>
+			)}
 
-				{showTemplateOnlyPicker && !isCreating && !selectedPattern && (
-					<SelectChartStep
-						layout={wizardLayout}
-						selectedType={selectedType}
-						onSelectType={handleSelectType}
-						patterns={patterns}
-						patternsLoading={patternsLoading}
-						onSelectPattern={handleSelectPattern}
-						selectedPattern={selectedPattern}
-						onBackToTypes={handleBackToTypes}
-					/>
-				)}
+			{showTemplateOnlyPicker && !isCreating && !selectedTemplate && (
+				<SelectChartStep
+					layout={wizardLayout}
+					selectedType={selectedType}
+					onSelectType={handleSelectType}
+					templates={templates}
+					templatesLoading={templatesLoading}
+					researchAreas={researchAreas}
+					researchArea={researchArea}
+					onChangeResearchArea={setResearchArea}
+					typeTotal={typeTotal}
+					onSelectTemplate={handleSelectTemplate}
+					selectedTemplate={selectedTemplate}
+					onBackToTypes={handleBackToTypes}
+				/>
+			)}
 
-				{!isInlineMode && activeStep === 1 && !activeScreen && (
-					<SelectChartStep
-						layout={wizardLayout}
-						selectedType={selectedType}
-						onSelectType={handleSelectType}
-						screens={wizardScreens}
-						onOpenScreen={setActiveScreenSlug}
-						patterns={patterns}
-						patternsLoading={patternsLoading}
-						onSelectPattern={handleSelectPattern}
-						selectedPattern={selectedPattern}
-						onBackToTypes={handleBackToTypes}
-						aiEnabled={aiEnabled}
-						activeTab={activeTab}
-						onChangeTab={setActiveTab}
-						onAIAccept={handleAIAccept}
-						renderAI={renderAI}
-						primaryAction={actionPrimary}
-					/>
-				)}
+			{!isInlineMode && activeStep === 1 && !activeScreen && (
+				<SelectChartStep
+					layout={wizardLayout}
+					selectedType={selectedType}
+					onSelectType={handleSelectType}
+					screens={wizardScreens}
+					onOpenScreen={setActiveScreenSlug}
+					templates={templates}
+					templatesLoading={templatesLoading}
+					researchAreas={researchAreas}
+					researchArea={researchArea}
+					onChangeResearchArea={setResearchArea}
+					typeTotal={typeTotal}
+					onSelectTemplate={handleSelectTemplate}
+					selectedTemplate={selectedTemplate}
+					onBackToTypes={handleBackToTypes}
+					aiEnabled={aiEnabled}
+					activeTab={activeTab}
+					onChangeTab={setActiveTab}
+					onAIAccept={handleAIAccept}
+					renderAI={renderAI}
+					primaryAction={actionPrimary}
+				/>
+			)}
 
-				{selectedType && selectedPattern && wizardStep === 'data' && (
-					<DataStep
-						tableBlocks={tableBlocks}
-						onTableChange={setTableBlocks}
-						onBack={handleBackToPatterns}
-						onNext={handleDataNext}
-						layout={wizardLayout}
+			{selectedType && selectedTemplate && wizardStep === 'data' && (
+				<DataStep
+					tableBlocks={tableBlocks}
+					onTableChange={setTableBlocks}
+					onBack={handleBackToTemplates}
+					onNext={handleDataNext}
+					layout={wizardLayout}
+					chartAttributes={chartAttributes}
+					onChartAttributesChange={setChartAttributes}
+					previewKey={previewKey}
+				/>
+			)}
+
+			{selectedType &&
+				selectedTemplate &&
+				wizardStep === 'configure' &&
+				chartAttributes && (
+					<ConfigurePreviewStep
 						chartAttributes={chartAttributes}
 						onChartAttributesChange={setChartAttributes}
 						previewKey={previewKey}
+						onBack={handleConfigureBack}
+						onCreate={handleConfigureCreate}
+						isCreating={isCreating}
+						createError={createError}
+						mode={mode}
+						layout={wizardLayout}
 					/>
 				)}
 
-				{selectedType &&
-					selectedPattern &&
-					wizardStep === 'configure' &&
-					chartAttributes && (
-						<ConfigurePreviewStep
-							chartAttributes={chartAttributes}
-							onChartAttributesChange={setChartAttributes}
-							previewKey={previewKey}
-							onBack={handleConfigureBack}
-							onCreate={handleConfigureCreate}
-							isCreating={isCreating}
-							createError={createError}
-							mode={mode}
-							layout={wizardLayout}
-						/>
+			{isFull && (
+				<>
+					{createError && activeStep === 3 && (
+						<Notice status="error" isDismissible={false}>
+							{createError}
+						</Notice>
 					)}
-
-				{isFull && (
-					<>
-						{createError && activeStep === 3 && (
-							<Notice status="error" isDismissible={false}>
-								{createError}
-							</Notice>
-						)}
-						<WizardActionBar
-							activeStep={activeStep}
-							steps={CREATE_WIZARD_STEPS}
-							onBack={actionBack}
-							backLabel={actionBackLabel}
-							primary={actionPrimary}
-						/>
-					</>
-				)}
-			</div>
-		</WizardEditorShell>
+					<WizardActionBar
+						activeStep={activeStep}
+						steps={CREATE_WIZARD_STEPS}
+						onBack={actionBack}
+						backLabel={actionBackLabel}
+						primary={actionPrimary}
+					/>
+				</>
+			)}
+		</div>
 	);
 }

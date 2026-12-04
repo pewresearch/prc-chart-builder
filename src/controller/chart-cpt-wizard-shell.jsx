@@ -54,7 +54,7 @@ import CsvDataInput from '../shared/data-step/csv-data-input';
 import SeriesRemapNotice from '../chart/edit/series-remap-notice';
 import { previewSeriesAttributes } from '../chart/utils/series-preview';
 import SelectChartStep from '../shared/select-chart-step/select-chart-step';
-import useChartPatterns from '../shared/select-chart-step/use-chart-patterns';
+import useChartTemplates from '../shared/select-chart-step/use-chart-templates';
 import { applyUploadedBarChartHeight } from '../shared/utils/bar-chart-height';
 import { bindBarChartHeightToCsvImport } from '../shared/utils/bind-bar-chart-height-to-csv-import';
 import { csvToTableAttributes } from '../shared/utils/csv';
@@ -91,6 +91,8 @@ import useWizardSplit from '../shared/wizard-chrome/use-wizard-split';
 import { WizardChartActionsContext } from '../shared/wizard-chrome/wizard-chart-actions-context';
 import { getWizardScreens } from '../shared/wizard-screens';
 import controllerStore from './store';
+import { getWizardSidebar, isChartTemplatePostType } from './chart-post-types';
+import ConnectedTemplatePreviewPanel from './template-preview/connected-template-preview-panel';
 import useKeepCaretInsideBlock from './use-keep-caret-inside-block';
 import { applyControllerTemplateContent } from './utils/apply-controller-template';
 import { applyChartContent } from './utils/apply-chart-content';
@@ -258,8 +260,8 @@ export default function ChartCptWizardShell({
 	const [selectedType, setSelectedType] = useState(() =>
 		termFromChartType(chartType)
 	);
-	const [selectedPattern, setSelectedPattern] = useState(null);
-	const [activeTab, setActiveTab] = useState('pattern');
+	const [selectedTemplate, setSelectedTemplate] = useState(null);
+	const [activeTab, setActiveTab] = useState('template');
 	const wizardScreens = useMemo(() => getWizardScreens(), []);
 	const [activeScreenSlug, setActiveScreenSlug] = useState(null);
 	const ActiveScreen = wizardScreens.find(
@@ -273,9 +275,10 @@ export default function ChartCptWizardShell({
 		useDispatch(editPostStore);
 	const { editPost } = useDispatch(editorStore);
 	const { createInfoNotice } = useDispatch(noticesStore);
-	const { postId, currentTitle } = useSelect(
+	const { postId, postType, currentTitle } = useSelect(
 		(select) => ({
 			postId: select(editorStore).getCurrentPostId(),
+			postType: select(editorStore).getCurrentPostType(),
 			currentTitle: select(editorStore).getEditedPostAttribute('title'),
 		}),
 		[]
@@ -284,6 +287,9 @@ export default function ChartCptWizardShell({
 	const addAnnotationHandlerRef = useRef(null);
 	const curatedControlsRef = useKeepCaretInsideBlock();
 	const wizardRef = useRef(null);
+	const previewPaneRef = useRef(null);
+	const getPreviewPane = useCallback(() => previewPaneRef.current, []);
+	const isTemplate = isChartTemplatePostType(postType);
 
 	useEffect(() => {
 		return relayAnglePickerDrag(wizardRef.current?.ownerDocument);
@@ -304,8 +310,15 @@ export default function ChartCptWizardShell({
 		[]
 	);
 
-	const { patterns, patternsLoading, patternsError } =
-		useChartPatterns(selectedType);
+	const {
+		templates,
+		templatesLoading,
+		templatesError,
+		researchAreas,
+		researchArea,
+		setResearchArea,
+		typeTotal,
+	} = useChartTemplates(selectedType);
 
 	useEffect(() => {
 		if (shouldLandOnRefine()) {
@@ -325,9 +338,14 @@ export default function ChartCptWizardShell({
 	}, [activeStep, onEnterDataStep, onEnterDesignMode, onEnterPreviewStep]);
 
 	useEffect(() => {
-		if (shouldShowBlockInspector(activeStep, isDesignMode)) {
+		const showBlockInspector = shouldShowBlockInspector(
+			activeStep,
+			isDesignMode
+		);
+		const sidebar = getWizardSidebar({ postType, showBlockInspector });
+		if (showBlockInspector) {
 			selectBlock(chartClientId || clientId);
-			openGeneralSidebar('edit-post/block');
+			openGeneralSidebar(sidebar);
 			return;
 		}
 
@@ -342,10 +360,15 @@ export default function ChartCptWizardShell({
 			selectBlock(clientId);
 		}
 
-		closeGeneralSidebar();
+		if (sidebar) {
+			openGeneralSidebar(sidebar);
+		} else {
+			closeGeneralSidebar();
+		}
 	}, [
 		activeStep,
 		isDesignMode,
+		postType,
 		chartClientId,
 		clientId,
 		closeGeneralSidebar,
@@ -394,17 +417,17 @@ export default function ChartCptWizardShell({
 
 	const handleSelectType = useCallback((term) => {
 		setSelectedType(term);
-		setSelectedPattern(null);
-		setActiveTab('pattern');
+		setSelectedTemplate(null);
+		setActiveTab('template');
 	}, []);
 
-	const handleSelectPattern = useCallback(
-		(pattern) => {
-			if (!pattern?.content) {
+	const handleSelectTemplate = useCallback(
+		(template) => {
+			if (!template?.content) {
 				return;
 			}
 			const applied = applyControllerTemplateContent({
-				content: pattern.content,
+				content: template.content,
 				clientId,
 				controllerId,
 				setAttributes,
@@ -412,7 +435,7 @@ export default function ChartCptWizardShell({
 				preserveAttributes: ['id', 'lock'],
 			});
 			if (applied) {
-				setSelectedPattern(pattern);
+				setSelectedTemplate(template);
 				setIsDesignMode(false);
 			}
 		},
@@ -433,7 +456,7 @@ export default function ChartCptWizardShell({
 			});
 			if (applied) {
 				setActiveScreenSlug(null);
-				setSelectedPattern(null);
+				setSelectedTemplate(null);
 				setIsDesignMode(true);
 				setActiveStep(3);
 			}
@@ -451,8 +474,8 @@ export default function ChartCptWizardShell({
 
 	const handleBackToTypes = useCallback(() => {
 		setSelectedType(null);
-		setSelectedPattern(null);
-		setActiveTab('pattern');
+		setSelectedTemplate(null);
+		setActiveTab('template');
 	}, []);
 
 	const chartAttributesRef = useRef(chartAttributes);
@@ -744,14 +767,14 @@ export default function ChartCptWizardShell({
 				<div className="prc-chart-cpt-wizard__body">
 					{key === 'select' && (
 						<div className="prc-chart-cpt-wizard__select">
-							{patternsError && (
+							{templatesError && (
 								<Notice
 									status="error"
 									isDismissible={false}
 									className="prc-chart-modal__pattern-error"
 								>
 									{__(
-										"Couldn't load the pattern library. Saved patterns won't appear until this is resolved — see the browser console for the underlying error.",
+										"Couldn't load the template library. Saved templates won't appear until this is resolved — see the browser console for the underlying error.",
 										'prc-chart-builder'
 									)}
 								</Notice>
@@ -769,10 +792,14 @@ export default function ChartCptWizardShell({
 									onSelectType={handleSelectType}
 									screens={wizardScreens}
 									onOpenScreen={setActiveScreenSlug}
-									patterns={patterns}
-									patternsLoading={patternsLoading}
-									onSelectPattern={handleSelectPattern}
-									selectedPattern={selectedPattern}
+									templates={templates}
+									templatesLoading={templatesLoading}
+									researchAreas={researchAreas}
+									researchArea={researchArea}
+									onChangeResearchArea={setResearchArea}
+									typeTotal={typeTotal}
+									onSelectTemplate={handleSelectTemplate}
+									selectedTemplate={selectedTemplate}
 									onBackToTypes={handleBackToTypes}
 									aiEnabled={false}
 									activeTab={activeTab}
@@ -912,13 +939,21 @@ export default function ChartCptWizardShell({
 								className="prc-chart-modal__configure-controls"
 								data-collapsed-label={splitStartLabel}
 							>
-								<WorkflowPanel
-									chartClientId={chartClientId}
-									onUnavailable={() => {
-										setExposeControllerNoteToolbar(true);
-										selectBlock(clientId);
-									}}
-								/>
+								{isTemplate ? (
+									<ConnectedTemplatePreviewPanel
+										getPreviewPane={getPreviewPane}
+									/>
+								) : (
+									<WorkflowPanel
+										chartClientId={chartClientId}
+										onUnavailable={() => {
+											setExposeControllerNoteToolbar(
+												true
+											);
+											selectBlock(clientId);
+										}}
+									/>
+								)}
 								<PreviewToolbar
 									viewport={presentationViewport}
 									onViewportChange={
@@ -939,6 +974,7 @@ export default function ChartCptWizardShell({
 								data-collapsed-label={chartPreviewLabel}
 							>
 								<div
+									ref={previewPaneRef}
 									className={`prc-chart-modal__preview-pane editor-styles-wrapper${paneAppearance.className}`}
 									data-preview-viewport={presentationViewport}
 									// Sizes the chart card inside the pane, not the

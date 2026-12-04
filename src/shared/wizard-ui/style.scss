@@ -247,14 +247,6 @@
 			background: $wizard-surface;
 		}
 
-		.block-editor-block-preview__container {
-			height: 100%;
-		}
-
-		.block-editor-block-preview__content {
-			position: absolute;
-		}
-
 		// Match chart-type card selection (border + soft accent fill).
 		.dataviews-view-grid__card.is-selected {
 			.dataviews-view-grid__media {
@@ -287,29 +279,31 @@
 		border-radius: 2px;
 		overflow: hidden;
 		pointer-events: none;
-
-		&.is-placeholder {
-			background: linear-gradient(
-				110deg,
-				$wizard-border 8%,
-				$wizard-surface-subtle 18%,
-				$wizard-border 33%
-			);
-			background-size: 200% 100%;
-			animation: prc-chart-wizard-pattern-shimmer 1.2s linear infinite;
-		}
-
-		.dataviews-view-grid & {
-			.block-editor-block-preview__container {
-				height: 100%;
-			}
-		}
 	}
 
-	@keyframes prc-chart-wizard-pattern-shimmer {
-		to {
-			background-position-x: -200%;
-		}
+	&__template-preview-image {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: contain;
+	}
+
+	&__research-area-filter {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+		margin: 0 0 12px;
+	}
+
+	&__research-area-select {
+		width: 200px;
+		max-width: 100%;
+	}
+
+	&__research-area-empty {
+		margin: 0;
+		color: $wizard-gray;
+		font-size: $wizard-font-size-small;
 	}
 
 	&__pattern-info {

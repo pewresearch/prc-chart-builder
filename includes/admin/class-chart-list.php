@@ -79,7 +79,7 @@ class Chart_List {
 	}
 
 	/**
-	 * Keep only All Charts, Add New, and Settings on the Charts submenu flyout.
+	 * Keep only All Charts, Add New, Templates, and Settings on the Charts submenu flyout.
 	 *
 	 * When the shell rewrites All Charts to the DataViews page slug, that slug
 	 * is kept. When DataViews is disabled for chart, the classic
@@ -101,6 +101,8 @@ class Chart_List {
 			// (rewrite never swaps edit.php?post_type=chart → PAGE_SLUG).
 			self::CHARTS_PARENT,
 			'post-new.php?post_type=' . Content_Type::$post_type,
+			Chart_Template_List::PAGE_SLUG,
+			'edit.php?post_type=' . Chart_Template_Post_Type::POST_TYPE,
 			Theme_Admin::ADMIN_PAGE_SLUG,
 		);
 
@@ -121,7 +123,7 @@ class Chart_List {
 			$seen[ $item[2] ]  = true;
 			$rewritten[ $key ] = $item;
 		}
-		$submenu[ self::CHARTS_PARENT ] = $rewritten;
+		$submenu[ self::CHARTS_PARENT ] = $rewritten; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- WordPress has no API to remove submenu items in bulk; the menu hook must rewrite $submenu.
 	}
 
 	/**
@@ -196,7 +198,7 @@ class Chart_List {
 			return $row;
 		}
 
-		$static_urls = Chart_Static_Images::resolve_static_image_urls( (int) $post->ID );
+		$static_urls          = Chart_Static_Images::resolve_static_image_urls( (int) $post->ID );
 		$row['featuredImage'] = (string) ( $static_urls['thumbnailUrl'] ?? '' );
 
 		$chart_type_slug  = '';
@@ -275,7 +277,7 @@ class Chart_List {
 		}
 
 		if ( ! empty( $tax_query ) ) {
-			$query_args['tax_query'] = $tax_query;
+			$query_args['tax_query'] = $tax_query; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- Admin list filter on the chart type taxonomy; a paginated query for one screen.
 		}
 
 		return $query_args;

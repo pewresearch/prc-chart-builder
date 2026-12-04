@@ -6,17 +6,16 @@
  * the canvas under the wizard. A paragraph there is the native block editor.
  */
 
-export const CHART_POST_TYPE = 'chart';
+import { CHART_POST_TYPE, isChartPostType } from './chart-post-types';
+
+export { CHART_POST_TYPE };
 
 /**
- * Controller is the chart post's block. core/block stays so Create pattern
- * can replace it: PatternConvertButton checks canInsertBlockType('core/block')
- * on the Controller's parent, which is this root.
+ * The Controller is the chart post's only root block. core/block is left out
+ * so the editor does not offer Create pattern on a chart: chart layouts live
+ * in chart templates, not in core patterns.
  */
-export const CHART_CPT_ROOT_BLOCKS = [
-	'prc-chart-builder/controller',
-	'core/block',
-];
+export const CHART_CPT_ROOT_BLOCKS = ['prc-chart-builder/controller'];
 
 /**
  * @param {Object}                args
@@ -32,7 +31,7 @@ export function canInsertBlockOnChartPost({
 	rootClientId,
 	postType,
 }) {
-	if (!canInsert || postType !== CHART_POST_TYPE) {
+	if (!canInsert || !isChartPostType(postType)) {
 		return canInsert;
 	}
 	// Nested lists keep the editor allowlist, including freeform inners.

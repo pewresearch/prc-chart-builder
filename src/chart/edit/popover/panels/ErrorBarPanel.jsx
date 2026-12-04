@@ -18,7 +18,7 @@ import {
 } from '@wordpress/components';
 
 import { useErrorBarCustomizations } from '../hooks/useErrorBarCustomizations';
-import { generateElementKey } from '../utils';
+import { formatDisplayValue, generateElementKey } from '../utils';
 import ChartPanelColorSettings from '../../chart-panel-color-settings';
 
 /**
@@ -52,10 +52,7 @@ export function ErrorBarPanel({
 		handleReset,
 	} = useErrorBarCustomizations(elementKey, currentCustomizations, onUpdate);
 
-	const displayX =
-		dataPoint.x instanceof Date
-			? dataPoint.x.toLocaleDateString()
-			: String(dataPoint.x);
+	const displayX = formatDisplayValue(dataPoint.x);
 
 	return (
 		<VStack spacing={4}>

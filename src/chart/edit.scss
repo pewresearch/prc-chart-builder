@@ -22,6 +22,17 @@ $swatch-edge: color-mix(
 	}
 }
 
+// Anchored popovers keep the Popover's own resize off so shift can work, which
+// also drops its max-height and overflow. Without a cap here, a tall panel
+// (the series color picker lists every selected palette) runs past the screen
+// and cannot be scrolled.
+.prc-chart-anchored-popover .components-popover__content {
+	max-height: calc(100vh - 16px);
+	max-height: calc(100dvh - 16px);
+	overflow-y: auto;
+	overscroll-behavior: contain;
+}
+
 .prc-chart-series-remap-notice {
 	&__grid {
 		display: flex;
@@ -133,8 +144,6 @@ $swatch-edge: color-mix(
 		min-width: min(300px, calc(100vw - 16px));
 		min-width: min(300px, calc(100dvw - 16px));
 		max-width: 100%;
-		max-height: calc(100dvh - 16px);
-		overflow-y: auto;
 	}
 
 	&__panel {

@@ -9,6 +9,8 @@ import { store as editorStore } from '@wordpress/editor';
 import { __ } from '@wordpress/i18n';
 import { external } from '@wordpress/icons';
 
+import { isChartTemplatePostType } from '../../controller/chart-post-types';
+
 import {
 	assembleChartViewLink,
 	shouldSaveChartForPreview,
@@ -31,7 +33,7 @@ export default function ChartViewLink() {
 			editor.getCurrentPostType()
 		);
 		const viewable = postType?.viewable ?? false;
-		if (!viewable) {
+		if (!viewable || isChartTemplatePostType(editor.getCurrentPostType())) {
 			return { isViewable: false };
 		}
 		return {

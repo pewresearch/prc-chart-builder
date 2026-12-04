@@ -6,13 +6,12 @@
 export {
 	default,
 	default as SelectChartStep,
-	WizardEditorShell,
-	PreviewField,
 	ChartTypeCard,
 	ChartTypePicker,
-	PatternPicker,
+	TemplatePicker,
 	Step2TabBar,
 	serializeVariationTemplate,
 	slugToTemplateKey,
 } from '../../../../src/shared/select-chart-step/select-chart-step';
-export { default as useChartPatterns } from '../../../../src/shared/select-chart-step/use-chart-patterns';
+export { default as useChartTemplates } from '../../../../src/shared/select-chart-step/use-chart-templates';
+export { default as PreviewField } from '../../../../src/shared/select-chart-step/template-preview-field';

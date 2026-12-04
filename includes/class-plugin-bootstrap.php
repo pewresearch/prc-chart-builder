@@ -142,6 +142,7 @@ class Plugin_Bootstrap {
 		$this->include( 'settings/class-theme-rest-controller.php' );
 		$this->include( 'trait-chart-block-defaults.php' );
 		$this->include( 'class-content-type.php' );
+		$this->include( 'class-chart-template-post-type.php' );
 		$this->include( 'class-synced-chart-auto-publish.php' );
 		$this->include( 'class-block-utils.php' );
 		$this->include( 'scroll-overflow.php' );
@@ -162,8 +163,13 @@ class Plugin_Bootstrap {
 		$this->include( 'class-training.php' );
 		$this->include( 'admin/class-admin.php' );
 		$this->include( 'admin/class-chart-list.php' );
-		$this->include( 'class-chart-patterns.php' );
-		$this->include( 'class-chart-patterns-endpoint.php' );
+		$this->include( 'admin/class-chart-template-list.php' );
+		$this->include( 'class-chart-templates-endpoint.php' );
+		$this->include( 'class-chart-template-preview.php' );
+		$this->include( 'class-chart-template-migrator.php' );
+		if ( defined( 'WP_CLI' ) && WP_CLI ) {
+			$this->include( 'cli/class-chart-templates-cli.php' );
+		}
 		$this->include( 'inspector-sidebar-panel/class-inspector-sidebar-panel.php' );
 		$this->include( 'class-chart-export-endpoint.php' );
 		$this->include( 'screenshot-providers/class-screenshot-capture-spec.php' );
@@ -202,6 +208,7 @@ class Plugin_Bootstrap {
 		new Screenshot_Settings( $this->get_loader() );
 		new Theme_Admin( $this->get_loader() );
 		new Content_Type( $this->get_loader() );
+		new Chart_Template_Post_Type( $this->get_loader() );
 		new Charts_Rest_Field( $this->get_loader() );
 		new Synced_Chart_Auto_Publish( $this->get_loader() );
 		new SEO( $this->get_loader() );
@@ -216,8 +223,9 @@ class Plugin_Bootstrap {
 		new Training( $this->get_loader() );
 		new Admin( $this->get_loader() );
 		new Chart_List( $this->get_loader() );
-		new Chart_Patterns( $this->get_loader() );
-		new Chart_Patterns_Endpoint( $this->get_loader() );
+		new Chart_Template_List( $this->get_loader() );
+		new Chart_Templates_Endpoint( $this->get_loader() );
+		new Chart_Template_Preview( $this->get_loader() );
 		new Inspector_Sidebar_Panel( $this->get_loader() );
 		new Chart_Export_Endpoint( $this->get_loader() );
 		if ( class_exists( __NAMESPACE__ . '\Screenshot_Service' ) && class_exists( __NAMESPACE__ . '\PNG_Export' ) ) {

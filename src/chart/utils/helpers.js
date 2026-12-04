@@ -143,8 +143,8 @@ const ISO_DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
  * before 2026 ignored every stored time domain, so pairs persisted by old
  * charts ([0, 100] defaults, [2000, 2020] template years) must keep
  * inferring from data. The editor persists explicit time domains as ISO
- * `YYYY-MM-DD` strings, parsed as LOCAL time to avoid the UTC-midnight
- * year drift of `new Date('2000-01-01')`.
+ * `YYYY-MM-DD` strings, read as a chart Date (a UTC calendar
+ * day), so no viewer or author zone moves the year.
  *
  * @param {unknown} value Stored domain bound.
  * @return {Date|null} Date when explicitly author-set, otherwise null.
@@ -157,17 +157,7 @@ function toExplicitTimeDomainDate(value) {
 		if (Number.isFinite(Number(value))) {
 			return null;
 		}
-		const isoMatch = ISO_DATE_PATTERN.exec(value.trim());
-		if (isoMatch) {
-			const date = new Date(
-				Number(isoMatch[1]),
-				Number(isoMatch[2]) - 1,
-				Number(isoMatch[3])
-			);
-			return Number.isNaN(date.getTime()) ? null : date;
-		}
-		const date = new Date(value);
-		return Number.isNaN(date.getTime()) ? null : date;
+		return authoringCalendarDate(value);
 	}
 	return null;
 }
@@ -202,7 +192,7 @@ export function isAutoAxisDomainForScale(domain, scale) {
  */
 export function timeDomainBoundToYear(value) {
 	if (value instanceof Date && !Number.isNaN(value.getTime())) {
-		return value.getFullYear();
+		return value.getUTCFullYear();
 	}
 	if (typeof value === 'number' && Number.isFinite(value)) {
 		return value;
@@ -214,7 +204,7 @@ export function timeDomainBoundToYear(value) {
 		}
 		const date = toExplicitTimeDomainDate(value);
 		if (date) {
-			return date.getFullYear();
+			return date.getUTCFullYear();
 		}
 	}
 	return undefined;
@@ -360,10 +350,8 @@ export function getInferredAxisDomainFromData(chartAttributes, axis) {
 					) {
 						return asNumber;
 					}
-					const date = new Date(value);
-					return Number.isNaN(date.getTime())
-						? NaN
-						: date.getFullYear();
+					const day = authoringCalendarDate(value);
+					return day ? day.getUTCFullYear() : NaN;
 				}
 				return Number(value);
 			})
@@ -450,6 +438,162 @@ export const formatOptionalNum = (num) => {
 	return Number.isNaN(parsed) ? null : parsed;
 };
 
+const AUTHORING_TIME_ZONE = 'America/New_York';
+
+export const ISO_INSTANT_PATTERN =
+	/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})$/i;
+const ISO_ZONELESS_PATTERN =
+	/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2}))?(?:\.\d{1,9})?$/;
+const ISO_YEAR_MONTH_PATTERN = /^(\d{4})(?:-(\d{2}))?$/;
+const TRAILING_ZONE_PATTERN = /(?:\bGMT|\bUTC|Z|[+-]\d{2}:?\d{2})$/i;
+
+const authoringWallClockFormatter = new Intl.DateTimeFormat('en-US', {
+	timeZone: AUTHORING_TIME_ZONE,
+	hourCycle: 'h23',
+	year: 'numeric',
+	month: 'numeric',
+	day: 'numeric',
+	hour: 'numeric',
+	minute: 'numeric',
+	second: 'numeric',
+});
+
+/**
+ * A chart Date for the given calendar day: midnight UTC on that day. The chart
+ * library holds every date this way, so no viewer or author zone can move it.
+ * `setUTCFullYear` keeps years 0–99 out of 1900–1999.
+ *
+ * @param {number} year       Full year.
+ * @param {number} monthIndex Month, 0–11.
+ * @param {number} day        Day of month.
+ * @return {Date} Chart Date.
+ */
+const calendarUtcDate = (year, monthIndex, day) => {
+	const date = new Date(0);
+	date.setUTCFullYear(year, monthIndex, day);
+	return date;
+};
+
+const authoringWallClock = (instant) => {
+	const parts = {};
+	for (const part of authoringWallClockFormatter.formatToParts(instant)) {
+		if (part.type !== 'literal') {
+			parts[part.type] = Number(part.value);
+		}
+	}
+	return parts;
+};
+
+const authoringZoneOffsetMs = (instantMs) => {
+	const parts = authoringWallClock(new Date(instantMs));
+	const wallClock = new Date(0);
+	wallClock.setUTCFullYear(parts.year, parts.month - 1, parts.day);
+	wallClock.setUTCHours(parts.hour, parts.minute, parts.second, 0);
+	return wallClock.getTime() - instantMs;
+};
+
+/**
+ * The instant of midnight in the authoring zone on a chart Date's calendar
+ * day. The chart reader reads stored instants on this zone's wall clock, so a
+ * day saved this way shows the same day to every viewer. Mirrors
+ * `chartDateToInstantInZone` in charting-utilities/chartDates.ts; the chart
+ * builder cannot import that module (a test keeps the two in step).
+ *
+ * @param {Date} calendarDate Chart Date whose UTC calendar day is saved.
+ * @return {Date} Eastern midnight of that day.
+ */
+const authoringDayInstant = (calendarDate) => {
+	// The chart Date already holds the day as UTC midnight, so its time is the
+	// wall clock as milliseconds.
+	const wallClockMs = calendarDate.getTime();
+	const guess = wallClockMs - authoringZoneOffsetMs(wallClockMs);
+	return new Date(wallClockMs - authoringZoneOffsetMs(guess));
+};
+
+/**
+ * The calendar day a stored or typed date means, as a chart Date. Mirrors
+ * `parseChartDate` in charting-utilities/chartDates.ts, so the editor and the
+ * published chart agree on the day whatever zone the author's browser runs in.
+ *
+ * - Date: already a chart Date.
+ * - `YYYY-MM-DD`, `YYYY-MM`, `YYYY`: that day (bare days have no zone).
+ * - ISO instant: its day on the authoring zone's wall clock.
+ * - Zone-less ISO date-time: its written day.
+ * - Other strings: native parsing. A zone-less string is local, so its local
+ *   fields are the written day. A string that names a zone is an instant.
+ *
+ * @param {Date|string} value Stored or typed date.
+ * @return {Date|null} Chart Date at midnight UTC, or null when unreadable.
+ */
+export const authoringCalendarDate = (value) => {
+	if (value instanceof Date) {
+		return Number.isNaN(value.getTime())
+			? null
+			: calendarUtcDate(
+					value.getUTCFullYear(),
+					value.getUTCMonth(),
+					value.getUTCDate()
+				);
+	}
+	if (typeof value !== 'string') {
+		return null;
+	}
+	const str = value.trim();
+	const isoDay = ISO_DATE_PATTERN.exec(str);
+	if (isoDay) {
+		return calendarUtcDate(
+			Number(isoDay[1]),
+			Number(isoDay[2]) - 1,
+			Number(isoDay[3])
+		);
+	}
+	if (ISO_INSTANT_PATTERN.test(str)) {
+		const instant = new Date(str);
+		if (Number.isNaN(instant.getTime())) {
+			return null;
+		}
+		const wallClock = authoringWallClock(instant);
+		return calendarUtcDate(
+			wallClock.year,
+			wallClock.month - 1,
+			wallClock.day
+		);
+	}
+	const zoneless = ISO_ZONELESS_PATTERN.exec(str);
+	if (zoneless) {
+		return calendarUtcDate(
+			Number(zoneless[1]),
+			Number(zoneless[2]) - 1,
+			Number(zoneless[3])
+		);
+	}
+	const yearMonth = ISO_YEAR_MONTH_PATTERN.exec(str);
+	if (yearMonth) {
+		return calendarUtcDate(
+			Number(yearMonth[1]),
+			Number(yearMonth[2] ?? 1) - 1,
+			1
+		);
+	}
+	const native = new Date(str);
+	if (Number.isNaN(native.getTime())) {
+		return null;
+	}
+	if (TRAILING_ZONE_PATTERN.test(str)) {
+		const wallClock = authoringWallClock(native);
+		return calendarUtcDate(
+			wallClock.year,
+			wallClock.month - 1,
+			wallClock.day
+		);
+	}
+	return calendarUtcDate(
+		native.getFullYear(),
+		native.getMonth(),
+		native.getDate()
+	);
+};
+
 /**
  * Parse a date string according to a specified format
  * @param {string} dateStr - The date string to parse
@@ -467,7 +611,7 @@ export const parseDateString = (dateStr, format) => {
 	const formatParsers = {
 		YYYY: (s) => {
 			const year = parseInt(s, 10);
-			return !isNaN(year) ? new Date(year, 0, 1) : null;
+			return !isNaN(year) ? calendarUtcDate(year, 0, 1) : null;
 		},
 		'YYYY-MM': (s) => {
 			const parts = s.split('-');
@@ -475,7 +619,7 @@ export const parseDateString = (dateStr, format) => {
 				const year = parseInt(parts[0], 10);
 				const month = parseInt(parts[1], 10) - 1;
 				return !isNaN(year) && !isNaN(month)
-					? new Date(year, month, 1)
+					? calendarUtcDate(year, month, 1)
 					: null;
 			}
 			return null;
@@ -487,7 +631,7 @@ export const parseDateString = (dateStr, format) => {
 				const month = parseInt(parts[1], 10) - 1;
 				const day = parseInt(parts[2], 10);
 				return !isNaN(year) && !isNaN(month) && !isNaN(day)
-					? new Date(year, month, day)
+					? calendarUtcDate(year, month, day)
 					: null;
 			}
 			return null;
@@ -498,7 +642,7 @@ export const parseDateString = (dateStr, format) => {
 				const month = parseInt(parts[0], 10) - 1;
 				const year = parseInt(parts[1], 10);
 				return !isNaN(year) && !isNaN(month)
-					? new Date(year, month, 1)
+					? calendarUtcDate(year, month, 1)
 					: null;
 			}
 			return null;
@@ -510,7 +654,7 @@ export const parseDateString = (dateStr, format) => {
 				const day = parseInt(parts[1], 10);
 				const year = parseInt(parts[2], 10);
 				return !isNaN(year) && !isNaN(month) && !isNaN(day)
-					? new Date(year, month, day)
+					? calendarUtcDate(year, month, day)
 					: null;
 			}
 			return null;
@@ -522,7 +666,7 @@ export const parseDateString = (dateStr, format) => {
 				const month = parseInt(parts[1], 10) - 1;
 				const year = parseInt(parts[2], 10);
 				return !isNaN(year) && !isNaN(month) && !isNaN(day)
-					? new Date(year, month, day)
+					? calendarUtcDate(year, month, day)
 					: null;
 			}
 			return null;
@@ -534,7 +678,7 @@ export const parseDateString = (dateStr, format) => {
 				const day = parseInt(parts[1], 10);
 				const year = parseInt(parts[2], 10);
 				return !isNaN(year) && !isNaN(month) && !isNaN(day)
-					? new Date(year, month, day)
+					? calendarUtcDate(year, month, day)
 					: null;
 			}
 			return null;
@@ -545,7 +689,7 @@ export const parseDateString = (dateStr, format) => {
 				const month = parseInt(parts[0], 10) - 1;
 				const year = parseInt(parts[1], 10);
 				return !isNaN(year) && !isNaN(month)
-					? new Date(year, month, 1)
+					? calendarUtcDate(year, month, 1)
 					: null;
 			}
 			return null;
@@ -557,7 +701,7 @@ export const parseDateString = (dateStr, format) => {
 				const month = parseInt(parts[1], 10) - 1;
 				const year = parseInt(parts[2], 10);
 				return !isNaN(year) && !isNaN(month) && !isNaN(day)
-					? new Date(year, month, day)
+					? calendarUtcDate(year, month, day)
 					: null;
 			}
 			return null;
@@ -568,14 +712,15 @@ export const parseDateString = (dateStr, format) => {
 	if (parser) {
 		const parsed = parser(str);
 		if (parsed && !isNaN(parsed.getTime())) {
-			return parsed;
+			return authoringDayInstant(parsed).toISOString();
 		}
 	}
 
-	// Fallback: try native Date parsing
-	const fallbackDate = new Date(str);
-	if (!isNaN(fallbackDate.getTime())) {
-		return fallbackDate;
+	// Input that does not match the selected format: read it as the day it
+	// names (never through the author's zone) and save that day.
+	const fallbackDay = authoringCalendarDate(str);
+	if (fallbackDay && !isNaN(fallbackDay.getTime())) {
+		return authoringDayInstant(fallbackDay).toISOString();
 	}
 
 	// If all parsing fails, return original string

@@ -40,8 +40,9 @@ class Content_Type {
 	 *
 	 * The post root is narrower than this list. chart-cpt-root-inserter.js
 	 * only allows the Controller there, so a click under the wizard cannot
-	 * start a paragraph. core/block stays allowed at the root so Create
-	 * pattern can replace the Controller.
+	 * start a paragraph. core/block stays in this list only so charts that
+	 * already embed a pattern stay valid. Remove it once
+	 * `wp prc chart-templates verify` reports no such charts.
 	 *
 	 * @var string[]
 	 */
@@ -49,8 +50,6 @@ class Content_Type {
 		'prc-chart-builder/controller',
 		'prc-chart-builder/chart',
 		'prc-block/table',
-		// Required for core "Create pattern" (PatternConvertButton checks
-		// canInsertBlockType( 'core/block' ) before showing the menu item).
 		'core/block',
 		'core/group',
 		'core/paragraph',
@@ -75,7 +74,7 @@ class Content_Type {
 		$loader->add_action( 'save_post_' . self::$post_type, Canonical_Parent::class, 'sanitize_meta_on_save', 10, 3 );
 		$loader->add_action( 'init', $this, 'register_chart_type_taxonomy' );
 		$loader->add_action( 'init', $this, 'register_export_endpoint' );
-		$loader->add_action( 'save_post_' . self::$post_type, $this, 'sync_chart_type_on_save', 10, 3 );
+		$loader->add_action( 'save_post_' . self::$post_type, self::class, 'sync_chart_type_on_save', 10, 3 );
 		$loader->add_filter( 'prc_platform_post_publish_pipeline_post_types', $this, 'opt_into_publish_pipeline' );
 		$loader->add_filter( 'oembed_response_data', $this, 'modify_oembed_response', 10, 4 );
 		$loader->add_filter( 'manage_' . self::$post_type . '_posts_columns', $this, 'add_design_slug_column' );
@@ -166,7 +165,9 @@ class Content_Type {
 	 * @param \WP_Post $post    The post object.
 	 * @param bool     $update  Whether this is an existing post being updated.
 	 */
-	public function sync_chart_type_on_save( $post_id, $post, $update ) {
+	public static function sync_chart_type_on_save( $post_id, $post, $update ) {
+		unset( $update );
+
 		// Skip autosaves, revisions, and trashed posts.
 		if ( wp_is_post_autosave( $post_id ) || wp_is_post_revision( $post_id ) ) {
 			return;
@@ -369,9 +370,8 @@ class Content_Type {
 			'publicly_queryable'  => true,
 			'rewrite'             => $rewrite,
 			'capability_type'     => 'post',
-			// Seed a Controller; lock move/remove on that block (not CPT
-			// template_lock) so "Create pattern" remains available — core hides
-			// that menu item when the post root cannot insert `core/block`.
+			// Seed a Controller; lock move/remove on that block, not the CPT
+			// template_lock.
 			'template'            => array(
 				array(
 					'prc-chart-builder/controller',
@@ -456,10 +456,10 @@ class Content_Type {
 					'properties'  => array(
 						'thumbnailUrl'   => array( 'type' => 'string' ),
 						'squareUrl'      => array( 'type' => 'string' ),
-						'chartType'        => array( 'type' => 'string' ),
-						'chartTypeLabel'   => array( 'type' => 'string' ),
-						'authorName'       => array( 'type' => 'string' ),
-						'designSlug'       => array( 'type' => 'string' ),
+						'chartType'      => array( 'type' => 'string' ),
+						'chartTypeLabel' => array( 'type' => 'string' ),
+						'authorName'     => array( 'type' => 'string' ),
+						'designSlug'     => array( 'type' => 'string' ),
 					),
 				),
 			)
@@ -482,7 +482,7 @@ class Content_Type {
 
 		$chart_type_slug  = '';
 		$chart_type_label = '';
-		$terms              = wp_get_post_terms( $post_id, self::$chart_type_taxonomy, array( 'fields' => 'all' ) );
+		$terms            = wp_get_post_terms( $post_id, self::$chart_type_taxonomy, array( 'fields' => 'all' ) );
 		if ( ! is_wp_error( $terms ) && ! empty( $terms ) ) {
 			$chart_type_slug  = (string) $terms[0]->slug;
 			$chart_type_label = (string) $terms[0]->name;
@@ -504,10 +504,10 @@ class Content_Type {
 		return array(
 			'thumbnailUrl'   => $static_urls['thumbnailUrl'],
 			'squareUrl'      => $static_urls['squareUrl'],
-			'chartType'        => $chart_type_slug,
-			'chartTypeLabel'   => $chart_type_label,
-			'authorName'       => $author_name,
-			'designSlug'       => (string) get_post_meta( $post_id, 'design_slug', true ),
+			'chartType'      => $chart_type_slug,
+			'chartTypeLabel' => $chart_type_label,
+			'authorName'     => $author_name,
+			'designSlug'     => (string) get_post_meta( $post_id, 'design_slug', true ),
 		);
 	}
 
@@ -520,10 +520,10 @@ class Content_Type {
 		return array(
 			'thumbnailUrl'   => '',
 			'squareUrl'      => '',
-			'chartType'        => '',
-			'chartTypeLabel'   => '',
-			'authorName'       => '',
-			'designSlug'       => '',
+			'chartType'      => '',
+			'chartTypeLabel' => '',
+			'authorName'     => '',
+			'designSlug'     => '',
 		);
 	}
 
@@ -705,7 +705,7 @@ class Content_Type {
 
 		// Add meta query to search design_slug field.
 		if ( ! isset( $args['meta_query'] ) ) {
-			$args['meta_query'] = array();
+			$args['meta_query'] = array(); // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- REST search for the design slug runs in the editor only, not on the front end.
 		}
 
 		$args['meta_query'][] = array(
@@ -748,7 +748,7 @@ class Content_Type {
 		}
 
 		if ( ! isset( $args['tax_query'] ) ) {
-			$args['tax_query'] = array();
+			$args['tax_query'] = array(); // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- Edit-context REST filter for the chart library; the front end never runs it.
 		}
 
 		$args['tax_query'][] = array(
@@ -771,6 +771,8 @@ class Content_Type {
 	 * @return mixed The modified data.
 	 */
 	public function modify_oembed_response( $data, $post, $width, $height ) {
+		unset( $width, $height );
+
 		// Doing a little bit of checking here to make sure we're only modifying the oEmbed response for the chart post type.
 		if ( ! is_object( $post ) || ! isset( $post->post_type ) || self::$post_type !== $post->post_type ) {
 			return $data;
@@ -782,6 +784,8 @@ class Content_Type {
 
 	/**
 	 * When a chart's metadata title is set or changed, store that text as the post title.
+	 *
+	 * Chart templates follow the same rule as charts.
 	 *
 	 * A save that leaves the chart title unchanged does not rewrite the post title,
 	 * so existing charts stay as they are until an editor changes the chart title.
@@ -801,7 +805,7 @@ class Content_Type {
 		unset( $unsanitized_postarr );
 
 		$post_type = isset( $data['post_type'] ) ? (string) $data['post_type'] : '';
-		if ( self::$post_type !== $post_type ) {
+		if ( ! in_array( $post_type, array( self::$post_type, Chart_Template_Post_Type::POST_TYPE ), true ) ) {
 			return $data;
 		}
 

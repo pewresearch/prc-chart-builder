@@ -11,8 +11,8 @@ import { addFilter } from '@wordpress/hooks';
 import { canInsertBlockOnChartPost } from './chart-cpt-root-inserter';
 
 /**
- * On a chart post, the root canvas may only receive Chart Builder blocks
- * (the Controller) and core/block. Other post types are left alone.
+ * On a chart post, the root canvas may only receive the Controller.
+ * Other post types are left alone.
  * Freeform inners stay insertable inside the Controller because they have
  * a root client id.
  */

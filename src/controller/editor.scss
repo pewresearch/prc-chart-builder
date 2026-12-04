@@ -30,7 +30,8 @@ body.prc-chart-builder-hide-block-toolbar {
 // paragraph and leaves the wizard. Remove that target, and hide the
 // root appender. Inner appenders are nested, so freeform charts and
 // Advanced Settings can still add their own blocks.
-body.post-type-chart {
+body.post-type-chart,
+body.post-type-chart_template {
 	&.editor-styles-wrapper::after {
 		content: none;
 		display: none;
@@ -602,6 +603,9 @@ body.post-type-chart {
 	> .wp-block-prc-chart-builder-controller:has(.prc-chart-cpt-wizard),
 .is-root-container.is-layout-constrained > .wp-block:has(.prc-chart-cpt-wizard),
 body.post-type-chart
+	.is-root-container.is-layout-constrained
+	> .wp-block-prc-chart-builder-controller,
+body.post-type-chart_template
 	.is-root-container.is-layout-constrained
 	> .wp-block-prc-chart-builder-controller {
 	max-width: 1240px !important;

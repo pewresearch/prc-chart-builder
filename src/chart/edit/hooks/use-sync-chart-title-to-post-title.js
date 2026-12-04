@@ -6,6 +6,11 @@ import { useEffect, useRef } from '@wordpress/element';
 import { store as editorStore } from '@wordpress/editor';
 
 /**
+ * Internal dependencies
+ */
+import { isChartPostType } from '../../../controller/chart-post-types';
+
+/**
  * Plain text for a chart metadata title.
  *
  * @param {string} raw Title markup from the chart block.
@@ -20,7 +25,7 @@ function plainChartTitle(raw) {
 }
 
 /**
- * On a chart post, copy a chart title the editor sets during this session
+ * On a chart or chart template post, copy a chart title the editor sets during this session
  * onto the post title. The title already stored when the editor opened is
  * left alone, so opening an existing chart does not rename it.
  *
@@ -29,7 +34,8 @@ function plainChartTitle(raw) {
 export function useSyncChartTitleToPostTitle(metadataTitle) {
 	const { editPost } = useDispatch(editorStore);
 	const isChartPost = useSelect(
-		(select) => select(editorStore)?.getCurrentPostType?.() === 'chart',
+		(select) =>
+			isChartPostType(select(editorStore)?.getCurrentPostType?.()),
 		[]
 	);
 	const seenTitle = useRef(null);

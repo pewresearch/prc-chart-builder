@@ -6,6 +6,14 @@
 
 import { generateSegmentKey, getRowDisplayText } from '@prc/charting-library';
 import { BAR_CHART_TYPES } from '../../utils/chart-types';
+import {
+	authoringCalendarDate,
+	ISO_INSTANT_PATTERN,
+} from '../../utils/helpers';
+
+// One fixed locale and zone: a chart date reads the same for every editor.
+const formatCalendarDay = (calendarDate) =>
+	calendarDate.toLocaleDateString('en-US', { timeZone: 'UTC' });
 
 export { generateSegmentKey };
 
@@ -114,7 +122,10 @@ export function generateElementKey(x, category, groupValue = null) {
  */
 export function formatDisplayValue(value) {
 	if (value instanceof Date) {
-		return value.toLocaleDateString();
+		return formatCalendarDay(value);
+	}
+	if (typeof value === 'string' && ISO_INSTANT_PATTERN.test(value)) {
+		return formatCalendarDay(authoringCalendarDate(value));
 	}
 	return String(value);
 }

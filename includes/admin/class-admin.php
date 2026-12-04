@@ -45,7 +45,7 @@ class Admin {
 	 * @return array
 	 */
 	public static function get_library_localized_data() {
-		$plugin_root = dirname( dirname( dirname( __FILE__ ) ) );
+		$plugin_root          = dirname( __DIR__, 2 );
 		$variation_images_url = plugins_url(
 			'assets/variation-images/',
 			$plugin_root . '/prc-chart-builder.php'
@@ -61,6 +61,9 @@ class Admin {
 			// stringifies top-level scalars (`true` → `"1"`).
 			'newChartCreationUi' => array(
 				'enabled' => Creation_UI_Settings::is_enabled(),
+			),
+			'templates'          => array(
+				'canManage' => current_user_can( Chart_Template_Post_Type::CAPABILITY ),
 			),
 		);
 	}

@@ -3,6 +3,11 @@
  */
 
 /**
+ * Internal Dependencies
+ */
+import { isChartPostType } from './chart-post-types';
+
+/**
  * Whether the localized library payload has the new creation UI enabled.
  *
  * Reads `newChartCreationUi.enabled` from the nested localization object so
@@ -27,11 +32,11 @@ export function isNewCreationUiEnabled(localizedData) {
  * Whether the controller should host the full chart CPT wizard.
  *
  * @param {Object}  args
- * @param {boolean} args.enabled             Site-level rollout flag.
- * @param {string}  args.postType            Current editor post type.
- * @param {boolean} args.isPreviewMode       Whether the editor is in preview mode.
- * @param {boolean} args.isNestedInFreeform  Whether a freeform controller ancestor exists.
- * @return {boolean} True when the live root chart CPT should host the wizard.
+ * @param {boolean} args.enabled            Site-level rollout flag.
+ * @param {string}  args.postType           Current editor post type.
+ * @param {boolean} args.isPreviewMode      Whether the editor is in preview mode.
+ * @param {boolean} args.isNestedInFreeform Whether a freeform controller ancestor exists.
+ * @return {boolean} True when the live root chart or template CPT should host the wizard.
  */
 export function shouldHostCptWizard({
 	enabled,
@@ -40,6 +45,9 @@ export function shouldHostCptWizard({
 	isNestedInFreeform,
 }) {
 	return (
-		enabled && postType === 'chart' && !isPreviewMode && !isNestedInFreeform
+		enabled &&
+		isChartPostType(postType) &&
+		!isPreviewMode &&
+		!isNestedInFreeform
 	);
 }

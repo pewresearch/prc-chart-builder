@@ -4,11 +4,7 @@ export { default as ConfigurePreviewStep } from './configure-preview-step';
 export { default as CreateNewChartModal } from './create-new-chart-modal';
 export { default as CuratedControls } from './curated-controls';
 export { default as DataStep } from './data-step';
-export {
-	SelectChartStep,
-	WizardEditorShell,
-	useChartPatterns,
-} from './select-chart-step';
+export { SelectChartStep, useChartTemplates } from './select-chart-step';
 export {
 	WizardActionBar,
 	WizardStepProgress,

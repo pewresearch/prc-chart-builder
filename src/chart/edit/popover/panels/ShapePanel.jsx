@@ -17,7 +17,7 @@ import {
 } from '@wordpress/components';
 
 import { useShapeCustomizations } from '../hooks';
-import { generateElementKey } from '../utils';
+import { formatDisplayValue, generateElementKey } from '../utils';
 import { TooltipPanelSection } from './TooltipPanelSection';
 import ChartPanelColorSettings from '../../chart-panel-color-settings';
 
@@ -58,11 +58,7 @@ export function ShapePanel({
 		handleReset,
 	} = useShapeCustomizations(shapeKey, currentCustomizations, onUpdate);
 
-	// Format the x value for display - handle Date objects
-	const displayX =
-		dataPoint.x instanceof Date
-			? dataPoint.x.toLocaleDateString()
-			: String(dataPoint.x);
+	const displayX = formatDisplayValue(dataPoint.x);
 
 	return (
 		<VStack spacing={4}>

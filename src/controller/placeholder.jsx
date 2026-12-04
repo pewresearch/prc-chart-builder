@@ -15,7 +15,7 @@ import { chartBar } from '@wordpress/icons';
  * Internal Dependencies
  */
 import CreateNewChartModal from '../../includes/admin/src/components/create-new-chart-modal.jsx';
-import { prefetchChartPatternsLibrary } from '../shared/select-chart-step/use-chart-patterns';
+import { prefetchChartTemplatesLibrary } from '../shared/select-chart-step/use-chart-templates';
 import { applyControllerTemplateContent } from './utils/apply-controller-template';
 import '../../includes/admin/src/editor.scss';
 
@@ -35,7 +35,7 @@ export default function Placeholder({ clientId, setAttributes }) {
 	const blockProps = useBlockProps();
 
 	useEffect(() => {
-		prefetchChartPatternsLibrary();
+		prefetchChartTemplatesLibrary();
 	}, []);
 
 	const handleOpenCreate = useCallback(() => setIsCreateOpen(true), []);
