@@ -1,24 +1,25 @@
 <?php
 /**
- * Integration with prc-markdown-for-agents plugin.
+ * Content for Agents integration.
  *
  * Registers chart builder block markdown callbacks so that charts render as
  * a metadata header + data table instead of the SVG and interactive widget
- * HTML that results from standard block rendering.
+ * HTML that results from standard block rendering. Refreshes articles'
+ * Markdown when a chart they embed changes.
  *
  * @package PRC\Platform\Chart_Builder
  */
 
 namespace PRC\Platform\Chart_Builder;
 
-use PRC\Platform\Markdown_For_Agents\Block_Markdown_Registry;
+use Content_For_Agents\Block_Markdown_Registry;
 
 /**
- * Connects prc-chart-builder with prc-markdown-for-agents.
+ * Connects prc-chart-builder with Content for Agents.
  *
  * @package PRC\Platform\Chart_Builder
  */
-class Markdown_For_Agents_Integration {
+class Content_For_Agents_Integration {
 
 	/**
 	 * Constructor.
@@ -27,16 +28,19 @@ class Markdown_For_Agents_Integration {
 	 */
 	public function __construct( $loader ) {
 		$loader->add_action(
-			'prc_markdown_for_agents_register_block_callbacks',
+			'content_for_agents_register_block_callbacks',
 			$this,
 			'register_block_callbacks'
 		);
+		$loader->add_action( 'save_post_' . Content_Type::$post_type, $this, 'chart_saved', 100, 2 );
+		$loader->add_action( 'wp_trash_post', $this, 'chart_removed' );
+		$loader->add_action( 'before_delete_post', $this, 'chart_removed' );
 	}
 
 	/**
 	 * Register markdown callbacks for chart builder blocks.
 	 *
-	 * @hook prc_markdown_for_agents_register_block_callbacks
+	 * @hook content_for_agents_register_block_callbacks
 	 */
 	public function register_block_callbacks() {
 		if ( ! class_exists( Block_Markdown_Registry::class ) ) {
@@ -106,7 +110,8 @@ class Markdown_For_Agents_Integration {
 			if ( $thumbnail_id ) {
 				$png_url = wp_get_attachment_url( $thumbnail_id );
 				if ( $png_url ) {
-					$title = get_the_title( $chart_post ) ?: 'Chart';
+					$title = get_the_title( $chart_post );
+					$title = '' !== $title ? $title : 'Chart';
 					return sprintf( '![%s](%s)', wp_strip_all_tags( $title ), esc_url( $png_url ) );
 				}
 			}
@@ -376,5 +381,52 @@ class Markdown_For_Agents_Integration {
 		}
 
 		return implode( "\n", $lines );
+	}
+
+	/**
+	 * Purge articles listed in the chart's usage index.
+	 *
+	 * @hook save_post_chart 100
+	 *
+	 * @param int      $post_id Saved post ID.
+	 * @param \WP_Post $post    Saved post.
+	 */
+	public function chart_saved( int $post_id, \WP_Post $post ): void {
+		if ( wp_is_post_revision( $post_id ) || wp_is_post_autosave( $post_id ) ) {
+			return;
+		}
+		$this->purge_chart_articles( $post->ID );
+	}
+
+	/**
+	 * Purge articles while the chart's usage index still exists.
+	 *
+	 * @hook wp_trash_post
+	 * @hook before_delete_post
+	 *
+	 * @param int $post_id Post ID.
+	 */
+	public function chart_removed( int $post_id ): void {
+		if ( get_post_type( $post_id ) === Content_Type::$post_type ) {
+			$this->purge_chart_articles( $post_id );
+		}
+	}
+
+	/**
+	 * Ask the base plugin to purge the articles that embed a chart.
+	 *
+	 * @param int $chart_id Chart post ID.
+	 */
+	private function purge_chart_articles( int $chart_id ): void {
+		// This plugin can load before the base plugin defines its constant, so check when a chart changes.
+		if ( ! defined( 'CONTENT_FOR_AGENTS_FILE' ) || ! class_exists( Synced_Chart::class ) ) {
+			return;
+		}
+
+		$ids = array_values( array_unique( array_filter( array_map( 'intval', Synced_Chart::get_chart_usage_post_ids( $chart_id ) ) ) ) );
+		if ( $ids ) {
+			// The base plugin batches related-document purges through VIP Cron Control.
+			do_action( 'content_for_agents_purge_related_documents', array( 'post__in' => $ids ) );
+		}
 	}
 }

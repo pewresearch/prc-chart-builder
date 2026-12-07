@@ -152,9 +152,10 @@ class Plugin_Bootstrap {
 		$this->include( 'class-block-migration.php' );
 		$this->include( 'class-wp-cli-commands.php' );
 		$this->include( 'class-distributor.php' );
-		$this->include( 'class-markdown-for-agents-integration.php' );
+		$this->include( 'class-content-for-agents-integration.php' );
 		$this->include( 'class-email-newsletter-integration.php' );
 		$this->include( 'class-attachments-report-integration.php' );
+		$this->include( 'class-editor-plugin-exclusions.php' );
 		$this->include( 'class-chart-static-images.php' );
 		$this->include( 'class-charts-rest-field.php' );
 		$this->include( 'class-apple-news-integration.php' );
@@ -214,9 +215,10 @@ class Plugin_Bootstrap {
 		new SEO( $this->get_loader() );
 		new Block_Migration( $this->get_loader() );
 		new Distributor( $this->get_loader() );
-		new Markdown_For_Agents_Integration( $this->get_loader() );
+		new Content_For_Agents_Integration( $this->get_loader() );
 		new Email_Newsletter_Integration( $this->get_loader() );
 		new Attachments_Report_Integration();
+		new Editor_Plugin_Exclusions();
 		new Apple_News_Integration( $this->get_loader() );
 		new JSON_LD( $this->get_loader() );
 		new Print_Engine_Integration( $this->get_loader() );
