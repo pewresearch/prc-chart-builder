@@ -16,6 +16,7 @@ import PieControls from '../../chart/edit/pie-controls';
 import PlotBandControls from '../../chart/edit/plot-band-controls';
 import RegressionControls from '../../chart/edit/regression-controls';
 import SankeyControls from '../../chart/edit/sankey-controls';
+import MarimekkoControls from '../../chart/edit/marimekko-controls';
 import SmallMultiplesControls from '../../chart/edit/small-multiples-controls';
 import TreemapControls from '../../chart/edit/treemap-controls';
 import WaffleControls from '../../chart/edit/waffle-controls';
@@ -53,8 +54,9 @@ export default function ChartTypeTab({ chartAttributes, setAttributes }) {
 		LINE_CHART_TYPES
 	);
 	const showBarControls =
-		chartTypeMatches(chartAttributes, BAR_CHART_TYPES) &&
-		chartType !== 'diverging-bar';
+		(chartTypeMatches(chartAttributes, BAR_CHART_TYPES) &&
+			chartType !== 'diverging-bar') ||
+		chartType === 'marimekko';
 	const showPieControls = chartTypeMatches(chartAttributes, ['pie']);
 	const showNodeControls =
 		NODE_CHART_TYPES.includes(chartType) || showLineControls;
@@ -94,6 +96,9 @@ export default function ChartTypeTab({ chartAttributes, setAttributes }) {
 				<HeatMapTableControls {...controlProps} />
 			)}
 			{chartType === 'sankey' && <SankeyControls {...controlProps} />}
+			{chartType === 'marimekko' && (
+				<MarimekkoControls {...controlProps} />
+			)}
 			{showNodeControls && (
 				<NodeControls
 					{...controlProps}

@@ -31,8 +31,10 @@ function BarControls({ attributes, setAttributes }) {
 	const layout = getCurrentValue('layout') || {};
 	const { type: chartType } = layout;
 	const effectiveType = effectiveChartTypeForControls(attributes);
+	const isMarimekko = chartType === 'marimekko';
 	const offersRectStroke =
 		BAR_CHART_TYPES.includes(chartType) ||
+		isMarimekko ||
 		(chartType === 'small-multiples' && effectiveType === 'bar');
 	const legacyHasStroke = Boolean(attributes.io?.elementHasStroke);
 	const hasRectStroke = Boolean(
@@ -128,24 +130,26 @@ function BarControls({ attributes, setAttributes }) {
 							/>
 						</VStack>
 					)}
-					<VStack spacing={2}>
-						<NumberControl
-							label={__('Individual Bar Padding')}
-							withInputField
-							min={0}
-							max={10}
-							step={0.05}
-							value={parseFloat(
-								getCurrentValue('bar', 'barPadding') || 0,
-								10
-							)}
-							onChange={(value) => {
-								updateAttributeForDevice('bar', {
-									barPadding: formatNum(value, 'float'),
-								});
-							}}
-						/>
-					</VStack>
+					{!isMarimekko && (
+						<VStack spacing={2}>
+							<NumberControl
+								label={__('Individual Bar Padding')}
+								withInputField
+								min={0}
+								max={10}
+								step={0.05}
+								value={parseFloat(
+									getCurrentValue('bar', 'barPadding') || 0,
+									10
+								)}
+								onChange={(value) => {
+									updateAttributeForDevice('bar', {
+										barPadding: formatNum(value, 'float'),
+									});
+								}}
+							/>
+						</VStack>
+					)}
 					{offersRectStroke && (
 						<>
 							<ToggleControl

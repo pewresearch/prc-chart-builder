@@ -897,6 +897,7 @@ export const generateDefaultAltText = (chartType, metaTitle) => {
 		'stacked-area': 'stacked area',
 		scatter: 'scatter',
 		pie: 'pie',
+		marimekko: 'marimekko',
 		waffle: 'waffle',
 		hemicycle: 'hemicycle',
 		'dot-plot': 'dot plot',

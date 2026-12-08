@@ -91,6 +91,13 @@ export function getChartTypeTabMeta(attributes = {}) {
 		return { id: 'sankey', label: __('Sankey', 'prc-chart-builder') };
 	}
 
+	if (chartType === 'marimekko') {
+		return {
+			id: 'marimekko',
+			label: __('Marimekko', 'prc-chart-builder'),
+		};
+	}
+
 	if (
 		NODE_CHART_TYPES.includes(chartType) ||
 		REGRESSION_CHART_TYPES.includes(chartType)

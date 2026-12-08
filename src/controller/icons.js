@@ -219,6 +219,12 @@ export const treemapIcon = (
 	</SVG>
 );
 
+export const marimekkoIcon = (
+	<SVG xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+		<Path d="M2 3h8v8H2V3zm0 9h8v9H2v-9zm9-9h6v13h-6V3zm0 14h6v4h-6v-4zm7-14h4v5h-4V3zm0 6h4v12h-4V9z" />
+	</SVG>
+);
+
 export const sankeyIcon = (
 	<SVG xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512">
 		<Path d="M308.4 64l235.6 0 0 64-212.4 0-87.1 72.6-8.9 7.4-235.6 0 0-64 212.4 0 87.1-72.6 8.9-7.4zM144 320l-144 0 0-64 544 0 0 64-320 0 48 64 272 0 0 64-304 0-9.6-12.8-86.4-115.2z" />

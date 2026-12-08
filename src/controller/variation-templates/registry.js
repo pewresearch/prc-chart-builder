@@ -22,6 +22,7 @@ import mapUsaCbsaTemplate from './map-usa-cbsa';
 import mapUsaHexTemplate from './map-usa-hex';
 import mapWorldTemplate from './map-world';
 import mapWorldOrthographicTemplate from './map-world-orthographic';
+import marimekkoTemplate from './marimekko';
 import pieTemplate from './pie';
 import sankeyTemplate from './sankey';
 import scatterTemplate from './scatter';
@@ -61,6 +62,7 @@ export const VARIATION_TEMPLATES = {
 	mapUsaHexTemplate,
 	mapWorldTemplate,
 	mapWorldOrthographicTemplate,
+	marimekkoTemplate,
 	pieTemplate,
 	sankeyTemplate,
 	scatterTemplate,

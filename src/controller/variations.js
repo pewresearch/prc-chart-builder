@@ -14,6 +14,7 @@ import {
 	heatMapTableIcon,
 	hemicycleIcon,
 	lineIcon,
+	marimekkoIcon,
 	pieIcon,
 	sankeyIcon,
 	scatterIcon,
@@ -48,6 +49,7 @@ import mapUsaHexTemplate from './variation-templates/map-usa-hex';
 import mapUsaTemplate from './variation-templates/map-usa';
 import mapWorldOrthographicTemplate from './variation-templates/map-world-orthographic';
 import mapWorldTemplate from './variation-templates/map-world';
+import marimekkoTemplate from './variation-templates/marimekko';
 import pieTemplate from './variation-templates/pie';
 import sankeyTemplate from './variation-templates/sankey';
 import scatterTemplate from './variation-templates/scatter';
@@ -241,6 +243,24 @@ const variations = [
 		icon: sankeyIcon,
 		attributes: { chartType: 'sankey' },
 		innerBlocks: sankeyTemplate,
+		scope: ['transform'],
+	},
+	{
+		name: 'cbMarimekko',
+		title: __('Marimekko'),
+		keywords: [
+			__('chart'),
+			__('marimekko'),
+			__('mosaic'),
+			__('mekko'),
+			__('variable width'),
+		],
+		description: __(
+			'Create a Marimekko chart with column widths and segment heights that both carry data.'
+		),
+		icon: marimekkoIcon,
+		attributes: { chartType: 'marimekko' },
+		innerBlocks: marimekkoTemplate,
 		scope: ['transform'],
 	},
 	{
@@ -458,6 +478,7 @@ export const VARIATION_TO_LAYOUT_TYPE = {
 	cbSmallMultiples: 'small-multiples',
 	cbTreemap: 'treemap',
 	cbSankey: 'sankey',
+	cbMarimekko: 'marimekko',
 	cbWaffle: 'waffle',
 	cbHeatMapTable: 'heat-map-table',
 	cbHemicycle: 'hemicycle',

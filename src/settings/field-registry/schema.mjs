@@ -140,6 +140,7 @@ export const EDITOR_SCHEMA = {
 				'map-europe',
 				'treemap',
 				'sankey',
+				'marimekko',
 				'radar',
 				'small-multiples',
 				'waffle',
@@ -1415,6 +1416,24 @@ export const EDITOR_SCHEMA = {
 		},
 	},
 	dotPlot: {
+		arrowHeadLength: {
+			type: 'number',
+			themeable: true,
+			description:
+				'Length of the arrowhead (px). Applies to the arrow connector style.',
+		},
+		arrowHeadWidth: {
+			type: 'number',
+			themeable: true,
+			description:
+				'Width of the open arrowhead, from one stroke end to the other (px). Applies to the arrow connector style.',
+		},
+		arrowShowStartNode: {
+			type: 'boolean',
+			themeable: true,
+			description:
+				'Draw a dot at the start of each arrow. Off by default, so only the arrow draws. The arrowhead end never gets a dot. Applies to the arrow connector style.',
+		},
 		'connectingLine.stroke': {
 			type: 'color',
 			themeable: true,
@@ -1439,6 +1458,13 @@ export const EDITOR_SCHEMA = {
 			type: 'boolean',
 			themeable: true,
 			description: 'Draw a connecting line between dot pairs.',
+		},
+		connectorStyle: {
+			type: 'enum',
+			themeable: true,
+			enum: ['line', 'arrow', 'arrow-closed'],
+			description:
+				'Connector between dots. "line" joins the lowest and highest values. "arrow" points from the first series to the last with an open head. "arrow-closed" does the same with a filled head.',
 		},
 	},
 	errorBars: {
@@ -2471,6 +2497,33 @@ export const EDITOR_SCHEMA = {
 			type: 'number',
 			themeable: true,
 			description: 'Minimum width for each data cell (px).',
+		},
+	},
+	marimekko: {
+		widthKey: {
+			type: 'string',
+			themeable: false,
+			description:
+				'Table column whose value sets each column width. Null sizes each column by the sum of its series values.',
+		},
+		columnGap: {
+			type: 'number',
+			themeable: true,
+			description:
+				'Gap between neighbouring columns, across the column-width axis (px).',
+		},
+		segmentGap: {
+			type: 'number',
+			themeable: true,
+			description:
+				'Gap between neighbouring segments within a column (px).',
+		},
+		stackMode: {
+			type: 'enum',
+			enum: ['percent', 'value'],
+			themeable: true,
+			description:
+				'`percent` stretches every column to the full height (classic marimekko). `value` draws heights from the values on the dependent axis (bar mekko).',
 		},
 	},
 	sankey: {

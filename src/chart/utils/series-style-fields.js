@@ -66,7 +66,7 @@ const MAP_FIELDS = unionFamilies(
 	'labels'
 ).filter((field) => field !== 'strokeDasharray');
 
-// Pie arcs, waffle cells, sankey nodes, and treemap leaves take stroke color and width only.
+// Pie arcs, waffle cells, sankey nodes, treemap leaves, and marimekko segments take stroke color and width only.
 const SHAPE_FIELDS = unionFamilies(
 	'identityFill',
 	'filledMark',
@@ -80,6 +80,7 @@ const FIELDS_BY_CHART_TYPE = {
 	pie: LABELED_SHAPE_FIELDS,
 	sankey: LABELED_SHAPE_FIELDS,
 	treemap: LABELED_SHAPE_FIELDS,
+	marimekko: LABELED_SHAPE_FIELDS,
 	waffle: SHAPE_FIELDS,
 	hemicycle: LABELED_SHAPE_FIELDS,
 	...Object.fromEntries(BAR_CHART_TYPES.map((type) => [type, BAR_FIELDS])),

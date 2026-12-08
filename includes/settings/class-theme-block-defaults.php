@@ -52,6 +52,7 @@ class Theme_Block_Defaults {
 		'netValues',
 		'treemap',
 		'sankey',
+		'marimekko',
 		'waffle',
 		'hemicycle',
 		'heatMapTable',

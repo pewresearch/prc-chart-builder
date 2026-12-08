@@ -46,6 +46,12 @@ function LabelControls({ attributes, setAttributes, curated = false }) {
 		layout: layoutObj,
 		smallMultiples: attributes.smallMultiples,
 	});
+	const isBarLabelChart = [
+		'bar',
+		'diverging-bar',
+		'stacked-bar',
+		'exploded-bar',
+	].includes(chartType);
 	const positionDisabled = POSITION_DISABLED_CHART_TYPES.includes(layoutType);
 	// Content attribute - NOT viewport-aware
 	const currentIo = attributes.io || {};
@@ -646,79 +652,77 @@ function LabelControls({ attributes, setAttributes, curated = false }) {
 								</Help>
 							</PanelDescription>
 						</VStack>
-						{('bar' === chartType ||
-							'diverging-bar' === chartType ||
-							'stacked-bar' === chartType ||
-							'exploded-bar' === chartType) && (
-							<>
-								<VStack spacing={2}>
-									<ToggleGroupControl
-										__nextHasNoMarginBottom
-										isBlock
-										value={getCurrentValue(
-											'labels',
-											'labelPositionBar'
+						{isBarLabelChart && (
+							<VStack spacing={2}>
+								<ToggleGroupControl
+									__nextHasNoMarginBottom
+									isBlock
+									value={getCurrentValue(
+										'labels',
+										'labelPositionBar'
+									)}
+									label="Bar Label Position"
+									onChange={(type) => {
+										updateAttributeForDevice('labels', {
+											labelPositionBar: type,
+										});
+									}}
+								>
+									<ToggleGroupControlOption
+										label="Inside"
+										value="inside"
+									/>
+									<ToggleGroupControlOption
+										label="Center"
+										value="center"
+									/>
+									<ToggleGroupControlOption
+										label="Outside"
+										value="outside"
+									/>
+								</ToggleGroupControl>
+								<PanelDescription>
+									<Help>
+										{__(
+											'Select the position of the label relative to the bar.'
 										)}
-										label="Bar Label Position"
-										onChange={(type) => {
-											updateAttributeForDevice('labels', {
-												labelPositionBar: type,
-											});
-										}}
-									>
-										<ToggleGroupControlOption
-											label="Inside"
-											value="inside"
-										/>
-										<ToggleGroupControlOption
-											label="Center"
-											value="center"
-										/>
-										<ToggleGroupControlOption
-											label="Outside"
-											value="outside"
-										/>
-									</ToggleGroupControl>
-									<PanelDescription>
-										<Help>
-											{__(
-												'Select the position of the label relative to the bar.'
-											)}
-										</Help>
-									</PanelDescription>
-								</VStack>
-								<VStack spacing={2}>
-									<NumberControl
-										label={__('Label Cutoff')}
-										value={getCurrentValue(
-											'labels',
-											'labelCutoff'
-										)}
-										disabled={
-											'outside' ===
+									</Help>
+								</PanelDescription>
+							</VStack>
+						)}
+						{(isBarLabelChart || 'marimekko' === chartType) && (
+							<VStack spacing={2}>
+								<NumberControl
+									label={__('Label Cutoff')}
+									value={getCurrentValue(
+										'labels',
+										'labelCutoff'
+									)}
+									disabled={
+										isBarLabelChart &&
+										'outside' ===
 											getCurrentValue(
 												'labels',
 												'labelPositionBar'
 											)
-										}
-										onChange={(value) =>
-											updateAttributeForDevice('labels', {
-												labelCutoff: formatNum(
-													value,
-													'integer'
-												),
-											})
-										}
-									/>
-									<PanelDescription>
-										<Help>
-											{__(
-												'Hide labels that are smaller than this value. Use the device preview to set a different cutoff for mobile or tablet.'
-											)}
-										</Help>
-									</PanelDescription>
-								</VStack>
-							</>
+									}
+									onChange={(value) =>
+										updateAttributeForDevice('labels', {
+											labelCutoff: formatNum(
+												value,
+												'integer'
+											),
+										})
+									}
+								/>
+								<PanelDescription>
+									<Help>
+										{__(
+											'Hide labels that are smaller than this value. Use the device preview to set a different cutoff for mobile or tablet.'
+										)}
+									</Help>
+								</PanelDescription>
+							</VStack>
 						)}
 						<VStack spacing={2}>
 							<SelectControl

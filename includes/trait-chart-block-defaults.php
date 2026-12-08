@@ -485,6 +485,31 @@ trait Chart_Block_Defaults {
 				'labels'   => array( 'active' => true ),
 				'io'       => $shared_io,
 			),
+			'marimekko'        => array(
+				'layout'     => array(
+					'type'        => 'marimekko',
+					'orientation' => 'vertical',
+					'width'       => 640,
+					'height'      => 420,
+				),
+				'metadata'   => $shared_metadata,
+				'tooltip'    => array(
+					'active' => true,
+					'format' => '{{row}}, {{column}}: {{value}}',
+				),
+				'labels'     => array(
+					'active' => true,
+					'color'  => 'contrast',
+				),
+				'legend'     => array(
+					'active'      => true,
+					'markerStyle' => 'rect',
+				),
+				'dataRender' => array(
+					'sortOrder' => 'none',
+				),
+				'io'         => $shared_io,
+			),
 			'waffle'           => array(
 				'layout'     => array(
 					'type'   => 'waffle',

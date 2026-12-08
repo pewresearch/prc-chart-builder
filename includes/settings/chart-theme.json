@@ -274,6 +274,10 @@
 		},
 		"dotPlot": {
 			"connectPoints": true,
+			"connectorStyle": "line",
+			"arrowHeadLength": 10,
+			"arrowHeadWidth": 10,
+			"arrowShowStartNode": false,
 			"connectingLine": {
 				"stroke": "#E6E7E8",
 				"strokeWidth": 6,
@@ -478,6 +482,12 @@
 			"sourceKey": "x",
 			"targetKey": "target",
 			"valueKey": "value"
+		},
+		"marimekko": {
+			"widthKey": null,
+			"stackMode": "percent",
+			"columnGap": 2,
+			"segmentGap": 2
 		},
 		"waffle": {
 			"cellShape": "square",

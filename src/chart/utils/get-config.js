@@ -269,6 +269,7 @@ const getConfig = (
 		tooltip,
 		treemap,
 		sankey,
+		marimekko,
 		waffle,
 		heatMapTable,
 		hemicycle,
@@ -919,6 +920,10 @@ const getConfig = (
 		sankey: {
 			...baseConfig.sankey,
 			...sankey,
+		},
+		marimekko: {
+			...baseConfig.marimekko,
+			...marimekko,
 		},
 		waffle: {
 			...baseConfig.waffle,

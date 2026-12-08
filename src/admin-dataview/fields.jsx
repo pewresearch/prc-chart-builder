@@ -21,6 +21,7 @@ const CHART_TYPE_ICON_MAP = {
 	'map-usa-hex': globe,
 	'map-world': globe,
 	'map-world-orthographic': globe,
+	marimekko: chartBar,
 	pie: chartBar,
 	sankey: trendingUp,
 	scatter: trendingUp,

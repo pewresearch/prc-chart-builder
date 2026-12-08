@@ -90,6 +90,7 @@ const CHART_TYPE_TO_LAYOUT_TYPE = {
 	'small-multiples': 'small-multiples',
 	treemap: 'treemap',
 	sankey: 'sankey',
+	marimekko: 'marimekko',
 	waffle: 'waffle',
 	'waffle-portion': 'small-multiples',
 	'heat-map-table': 'heat-map-table',

@@ -384,6 +384,10 @@ return array(
 				'type' => 'object',
 				'default' => array(
 					'connectPoints' => true,
+					'connectorStyle' => 'line',
+					'arrowHeadLength' => 10,
+					'arrowHeadWidth' => 10,
+					'arrowShowStartNode' => false,
 					'connectingLine' => array(
 						'stroke' => '#E6E7E8',
 						'strokeWidth' => 6,
@@ -647,6 +651,15 @@ return array(
 					'sourceKey' => 'x',
 					'targetKey' => 'target',
 					'valueKey' => 'value'
+				)
+			),
+			'marimekko' => array(
+				'type' => 'object',
+				'default' => array(
+					'widthKey' => null,
+					'stackMode' => 'percent',
+					'columnGap' => 2,
+					'segmentGap' => 2
 				)
 			),
 			'waffle' => array(

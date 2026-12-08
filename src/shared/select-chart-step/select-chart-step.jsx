@@ -54,6 +54,7 @@ const CHART_TYPE_ICON_MAP = {
 	'map-usa-hex': globe,
 	'map-world': globe,
 	'map-world-orthographic': globe,
+	marimekko: chartBar,
 	pie: chartBar,
 	sankey: trendingUp,
 	scatter: trendingUp,
@@ -147,6 +148,10 @@ function getChartTypeDescriptionMap() {
 		),
 		'map-world-orthographic': __(
 			'Use a world globe map for a spherical view of country-level patterns.',
+			'prc-chart-builder'
+		),
+		marimekko: __(
+			'Use a marimekko to show how groups of different sizes divide into parts, with column width for group size and segment height for share.',
 			'prc-chart-builder'
 		),
 		pie: __(

@@ -24,6 +24,7 @@ export const ALL_CHART_TYPES = [
 	'hemicycle',
 	'treemap',
 	'sankey',
+	'marimekko',
 	'map-usa',
 	'map-usa-counties',
 	'map-usa-cbsa',
@@ -147,6 +148,7 @@ export const SORTABLE_CHART_TYPES = [
 	'pie',
 	'hemicycle',
 	'treemap',
+	'marimekko',
 ];
 
 /**
@@ -232,6 +234,7 @@ export const ORIENTABLE_BAR_CHART_TYPES = [
 	'bar',
 	'stacked-bar',
 	'diverging-bar',
+	'marimekko',
 ];
 
 /** Charts that always draw their independent axis vertically (y) */

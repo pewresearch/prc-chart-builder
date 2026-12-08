@@ -111,6 +111,7 @@ class Content_Type {
 		'map-usa-hex'            => 'USA Hex Map',
 		'map-world'              => 'World Map',
 		'map-world-orthographic' => 'World Globe Map',
+		'marimekko'              => 'Marimekko',
 		'pie'                    => 'Pie',
 		'sankey'                 => 'Sankey',
 		'scatter'                => 'Scatter Plot',

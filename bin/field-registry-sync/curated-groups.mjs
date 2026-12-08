@@ -27,6 +27,7 @@ export const CURATED_CONFIG_GROUPS = [
 	'netValues',
 	'treemap',
 	'sankey',
+	'marimekko',
 	'waffle',
 	'hemicycle',
 	'heatMapTable',

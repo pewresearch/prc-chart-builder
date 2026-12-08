@@ -553,6 +553,18 @@
 					"type": "object",
 					"additionalProperties": false,
 					"properties": {
+						"arrowHeadLength": {
+							"type": "number",
+							"description": "Length of the arrowhead (px). Applies to the arrow connector style."
+						},
+						"arrowHeadWidth": {
+							"type": "number",
+							"description": "Width of the open arrowhead, from one stroke end to the other (px). Applies to the arrow connector style."
+						},
+						"arrowShowStartNode": {
+							"type": "boolean",
+							"description": "Draw a dot at the start of each arrow. Off by default, so only the arrow draws. The arrowhead end never gets a dot. Applies to the arrow connector style."
+						},
 						"connectingLine": {
 							"type": "object",
 							"additionalProperties": false,
@@ -574,6 +586,11 @@
 									"description": "Width of the connecting line (px)."
 								}
 							}
+						},
+						"connectorStyle": {
+							"type": "string",
+							"enum": ["line", "arrow", "arrow-closed"],
+							"description": "Connector between dots. \"line\" joins the lowest and highest values. \"arrow\" points from the first series to the last with an open head. \"arrow-closed\" does the same with a filled head."
 						},
 						"connectPoints": {
 							"type": "boolean",
@@ -1215,6 +1232,7 @@
 								"map-europe",
 								"treemap",
 								"sankey",
+								"marimekko",
 								"radar",
 								"small-multiples",
 								"waffle",
@@ -1549,6 +1567,29 @@
 						"zoomActive": {
 							"type": "boolean",
 							"description": "Enable pan/zoom interaction."
+						}
+					}
+				},
+				"marimekko": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"columnGap": {
+							"type": "number",
+							"description": "Gap between neighbouring columns, across the column-width axis (px)."
+						},
+						"segmentGap": {
+							"type": "number",
+							"description": "Gap between neighbouring segments within a column (px)."
+						},
+						"stackMode": {
+							"type": "string",
+							"enum": ["percent", "value"],
+							"description": "`percent` stretches every column to the full height (classic marimekko). `value` draws heights from the values on the dependent axis (bar mekko)."
+						},
+						"widthKey": {
+							"description": "Table column whose value sets each column width. Null sizes each column by the sum of its series values.",
+							"type": ["string", "null", "array", "object"]
 						}
 					}
 				},

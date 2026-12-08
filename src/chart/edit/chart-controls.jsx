@@ -30,6 +30,7 @@ import {
 	SUPPLEMENTAL_COLUMN_CHART_TYPES,
 	chartTypeMatches,
 	effectiveChartTypeForControls,
+	ORIENTABLE_BAR_CHART_TYPES,
 } from '../utils/chart-types';
 import { formatNum } from '../utils/helpers';
 import AnimationControls from './animation-controls';
@@ -54,6 +55,7 @@ import PieControls from './pie-controls';
 import PlotBandControls from './plot-band-controls';
 import RegressionControls from './regression-controls';
 import SankeyControls from './sankey-controls';
+import MarimekkoControls from './marimekko-controls';
 import SmallMultiplesControls from './small-multiples-controls';
 import TextFieldControls from './text-field-controls';
 import TooltipControls from './tooltip-controls';
@@ -93,7 +95,9 @@ function ControlSections(props) {
 		(showAxes && !NO_DEPENDENT_AXIS_CHART_TYPES.includes(chartType)) ||
 		chartType === 'heat-map-table';
 	const showLineControls = chartTypeMatches(attributes, LINE_CHART_TYPES);
-	const showBarControls = chartTypeMatches(attributes, BAR_CHART_TYPES);
+	const showBarControls =
+		chartTypeMatches(attributes, BAR_CHART_TYPES) ||
+		'marimekko' === chartType;
 	const showPieControls = chartTypeMatches(attributes, ['pie']);
 	const showNodeControls =
 		NODE_CHART_TYPES.includes(chartType) || showLineControls;
@@ -136,6 +140,7 @@ function ControlSections(props) {
 				<HeatMapTableControls {...props} />
 			)}
 			{'sankey' === chartType && <SankeyControls {...props} />}
+			{'marimekko' === chartType && <MarimekkoControls {...props} />}
 			{showNodeControls && (
 				<NodeControls
 					{...props}
@@ -269,14 +274,10 @@ function ChartControls({
 						/>
 					)}
 					{!limitControls &&
-						('bar' === chartType ||
-							'stacked-bar' === chartType ||
-							'diverging-bar' === chartType) && (
+						ORIENTABLE_BAR_CHART_TYPES.includes(chartType) && (
 							<SelectControl
 								__next40pxDefaultSize
-								label={__(
-									'Chart Orientation (Bar charts only)'
-								)}
+								label={__('Chart Orientation')}
 								value={orientation}
 								options={[
 									{
