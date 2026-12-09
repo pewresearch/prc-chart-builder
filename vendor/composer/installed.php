@@ -3,7 +3,7 @@
         'name' => 'prc/chart-builder',
         'pretty_version' => 'dev-trunk',
         'version' => 'dev-trunk',
-        'reference' => 'd7279614ed8f35fb8479c877a7cd091dacbaf4d5',
+        'reference' => '9f07e85d2a31ea39f8bfa4a4098ed98eef1f68dc',
         'type' => 'wordpress-plugin',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -49,7 +49,7 @@
         'prc/chart-builder' => array(
             'pretty_version' => 'dev-trunk',
             'version' => 'dev-trunk',
-            'reference' => 'd7279614ed8f35fb8479c877a7cd091dacbaf4d5',
+            'reference' => '9f07e85d2a31ea39f8bfa4a4098ed98eef1f68dc',
             'type' => 'wordpress-plugin',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),

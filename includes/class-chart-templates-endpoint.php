@@ -23,7 +23,7 @@ class Chart_Templates_Endpoint {
 	 *
 	 * @var string
 	 */
-	public const TRANSIENT_KEY = 'prc_chart_builder_template_index_v1';
+	public const TRANSIENT_KEY = 'prc_chart_builder_template_index_v2';
 
 	/**
 	 * Fully-qualified REST route for documentation and tests.
@@ -66,6 +66,13 @@ class Chart_Templates_Endpoint {
 	 * @var int
 	 */
 	private const MAX_TEMPLATES = 500;
+
+	/**
+	 * Page size used when loading every published template for sorting.
+	 *
+	 * @var int
+	 */
+	private const FETCH_BATCH_SIZE = 200;
 
 	/**
 	 * Hook the endpoint and cache invalidation.
@@ -137,20 +144,17 @@ class Chart_Templates_Endpoint {
 	 * @return array{templates: array<int, array<string, mixed>>, counts: array<string, int>, researchAreas: array<int, array{slug: string, name: string}>, version: string}
 	 */
 	public function build_index(): array {
-		$query = new \WP_Query(
-			array(
-				'post_type'      => Chart_Template_Post_Type::POST_TYPE,
-				'post_status'    => 'publish',
-				'posts_per_page' => self::MAX_TEMPLATES,
-				'orderby'        => array(
-					'menu_order' => 'ASC',
-					'title'      => 'ASC',
-				),
-				'no_found_rows'  => true,
+		$posts = $this->fetch_published_templates();
+		usort(
+			$posts,
+			static fn( WP_Post $a, WP_Post $b ) => self::compare_sort_keys(
+				(int) $a->menu_order,
+				get_the_title( $a ),
+				(int) $b->menu_order,
+				get_the_title( $b )
 			)
 		);
-
-		$posts = array_filter( $query->posts, static fn( $post ) => $post instanceof WP_Post );
+		$posts = array_slice( $posts, 0, self::MAX_TEMPLATES );
 		if ( empty( $posts ) ) {
 			return array(
 				'templates'     => array(),
@@ -201,6 +205,68 @@ class Chart_Templates_Endpoint {
 			'researchAreas' => $research_areas,
 			'version'       => $this->compute_version( $templates ),
 		);
+	}
+
+	/**
+	 * Load every published template so the sort sees the whole library before the cap applies.
+	 *
+	 * @return WP_Post[]
+	 */
+	private function fetch_published_templates(): array {
+		$posts = array();
+		$paged = 1;
+		$batch = self::FETCH_BATCH_SIZE;
+
+		while ( self::FETCH_BATCH_SIZE === $batch ) {
+			$query = new \WP_Query(
+				array(
+					'post_type'      => Chart_Template_Post_Type::POST_TYPE,
+					'post_status'    => 'publish',
+					'posts_per_page' => self::FETCH_BATCH_SIZE,
+					'paged'          => $paged,
+					'orderby'        => 'ID',
+					'order'          => 'ASC',
+					'no_found_rows'  => true,
+				)
+			);
+
+			$batch = count( $query->posts );
+			foreach ( $query->posts as $post ) {
+				if ( $post instanceof WP_Post ) {
+					$posts[] = $post;
+				}
+			}
+			++$paged;
+		}
+
+		return $posts;
+	}
+
+	/**
+	 * Compare two templates for wizard display order.
+	 *
+	 * Positive menu_order sorts first ascending (1, 2, 3…), then 0/unset,
+	 * then negative menu_order descending (-1, -2, -5…), with title as tiebreak.
+	 *
+	 * @param int    $order_a Menu order of the first template.
+	 * @param string $title_a Title of the first template.
+	 * @param int    $order_b Menu order of the second template.
+	 * @param string $title_b Title of the second template.
+	 * @return int
+	 */
+	public static function compare_sort_keys( int $order_a, string $title_a, int $order_b, string $title_b ): int {
+		$bucket_a = $order_a > 0 ? 0 : ( 0 === $order_a ? 1 : 2 );
+		$bucket_b = $order_b > 0 ? 0 : ( 0 === $order_b ? 1 : 2 );
+
+		if ( $bucket_a !== $bucket_b ) {
+			return $bucket_a <=> $bucket_b;
+		}
+
+		if ( $order_a !== $order_b ) {
+			return 0 === $bucket_a ? $order_a <=> $order_b : $order_b <=> $order_a;
+		}
+
+		return strnatcasecmp( $title_a, $title_b );
 	}
 
 	/**
