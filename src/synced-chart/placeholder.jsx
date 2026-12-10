@@ -3,6 +3,11 @@
  */
 import { useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
+import { createBlock } from '@wordpress/blocks';
+import {
+	store as blockEditorStore,
+	useBlockEditContext,
+} from '@wordpress/block-editor';
 import { Button } from '@wordpress/components';
 import { useDispatch } from '@wordpress/data';
 import { store as coreStore } from '@wordpress/core-data';
@@ -12,7 +17,7 @@ import { SyncedEntityPlaceholder } from '@prc/components';
 /**
  * Internal Dependencies
  */
-import ChartSearch from './chart-search';
+import ChartPicker from './chart-picker';
 import { createAndOpenChartDraft } from './create-chart-draft';
 
 /**
@@ -27,10 +32,29 @@ import { createAndOpenChartDraft } from './create-chart-draft';
 export default function Placeholder(props) {
 	const { setAttributes, isNew, isResolving } = props;
 	const [status, setStatus] = useState('idle');
+	const [selectedWorkspaceId, setSelectedWorkspaceId] = useState(0);
+	const { clientId } = useBlockEditContext();
+	const { replaceBlocks } = useDispatch(blockEditorStore);
 	const { saveEntityRecord } = useDispatch(coreStore);
 	const { createSuccessNotice, createErrorNotice } =
 		useDispatch(noticesStore);
 	const isCreating = status === 'creating';
+
+	function handleSelectMultiple(ids) {
+		if (!ids || ids.length === 0) {
+			return;
+		}
+		if (ids.length === 1) {
+			setAttributes({ ref: ids[0] });
+			return;
+		}
+		replaceBlocks(
+			clientId,
+			ids.map((ref) =>
+				createBlock('prc-chart-builder/synced-chart', { ref })
+			)
+		);
+	}
 
 	function handleCreateChart() {
 		if (isCreating) {
@@ -41,9 +65,20 @@ export default function Placeholder(props) {
 			saveEntityRecord,
 			setAttributes,
 			notices: { createSuccessNotice, createErrorNotice },
+			workspaceId: selectedWorkspaceId,
 		}).catch(() => {
 			setStatus('idle');
 		});
+	}
+
+	let createButtonText = __('Create New Chart', 'prc-chart-builder');
+	if (isCreating) {
+		createButtonText = __('Creating chart…', 'prc-chart-builder');
+	} else if (selectedWorkspaceId > 0) {
+		createButtonText = __(
+			'Create New Chart in Workspace',
+			'prc-chart-builder'
+		);
 	}
 
 	return (
@@ -62,7 +97,11 @@ export default function Placeholder(props) {
 			createButtonLabel={__('Create New Chart', 'prc-chart-builder')}
 			renderSearch={() => (
 				<>
-					<ChartSearch setAttributes={setAttributes} />
+					<ChartPicker
+						setAttributes={setAttributes}
+						onSelectMultiple={handleSelectMultiple}
+						onWorkspaceChange={setSelectedWorkspaceId}
+					/>
 					<div style={{ marginTop: '1em' }}>
 						<Button
 							variant="primary"
@@ -71,9 +110,7 @@ export default function Placeholder(props) {
 							disabled={isCreating}
 							onClick={handleCreateChart}
 						>
-							{isCreating
-								? __('Creating chart…', 'prc-chart-builder')
-								: __('Create New Chart', 'prc-chart-builder')}
+							{createButtonText}
 						</Button>
 					</div>
 				</>

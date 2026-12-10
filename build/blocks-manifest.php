@@ -963,6 +963,38 @@ return array(
 		'editorStyle' => 'file:./index.css',
 		'viewScriptModule' => 'file:./view.js'
 	),
+	'chart-index' => array(
+		'$schema' => 'https://schemas.wp.org/trunk/block.json',
+		'apiVersion' => 3,
+		'name' => 'prc-chart-builder/chart-index',
+		'version' => '1.0.0',
+		'title' => 'Workspace Chart Index',
+		'category' => 'media',
+		'icon' => 'chart-area',
+		'description' => 'Renders all charts from a workspace with heading anchors.',
+		'textdomain' => 'prc-chart-builder',
+		'attributes' => array(
+			'workspaceId' => array(
+				'type' => 'number',
+				'default' => 0
+			),
+			'showHeadings' => array(
+				'type' => 'boolean',
+				'default' => true
+			)
+		),
+		'supports' => array(
+			'html' => false,
+			'align' => array(
+				'wide',
+				'full'
+			)
+		),
+		'editorScript' => 'file:./index.js',
+		'viewScriptModule' => 'file:./view.js',
+		'style' => 'file:./style-index.css',
+		'render' => 'file:./render.php'
+	),
 	'chart-usage-links' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
 		'apiVersion' => 3,

@@ -4,11 +4,12 @@
  */
 import { getGroupColorDomain } from '@prc/charting-library';
 
-import { POINT_CHART_TYPES, VALUE_SCALE_CHART_TYPES } from './chart-types';
 import {
-	getAvailableLegendCategories,
-	isBubbleMapLegendMode,
-} from './get-available-legend-categories';
+	isSymbolMapStyle,
+	POINT_CHART_TYPES,
+	VALUE_SCALE_CHART_TYPES,
+} from './chart-types';
+import { getAvailableLegendCategories } from './get-available-legend-categories';
 
 const CELL_NAMED_CHART_TYPES = [
 	'pie',
@@ -48,7 +49,7 @@ function namesSeriesByValue(attributes) {
 	}
 	const dataRender = attributes.dataRender ?? {};
 	const grouped = Boolean(dataRender.groupBreaksCategory);
-	if (isBubbleMapLegendMode(chartType, dataRender.mapStyle)) {
+	if (isSymbolMapStyle(chartType, dataRender.mapStyle)) {
 		return grouped;
 	}
 	if (

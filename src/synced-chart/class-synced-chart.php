@@ -582,5 +582,15 @@ class Synced_Chart {
 			'prcChartBuilderLibrary',
 			Admin::get_library_localized_data()
 		);
+
+		wp_add_inline_script(
+			$block_type->editor_script_handles[0],
+			'window.prcChartBuilderWorkspaces = ' . wp_json_encode(
+				array(
+					'available' => class_exists( '\PRC\Platform\Publish_Workflows\Workspaces' ),
+				)
+			) . ';',
+			'before'
+		);
 	}
 }

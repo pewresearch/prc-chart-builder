@@ -4,13 +4,13 @@ import {
 } from '@prc/charting-library';
 import {
 	effectiveChartTypeForControls,
+	isSymbolMapStyle,
 	VALUE_SCALE_CHART_TYPES,
 } from './chart-types';
 import {
 	getAvailableLegendCategories,
 	getOrdinalValueColumns,
 	getOrdinalValueDomain,
-	isBubbleMapLegendMode,
 } from './get-available-legend-categories';
 import { mergeLegendCategoryOrder } from './merge-legend-category-order';
 
@@ -107,7 +107,7 @@ function collectSeriesColorKeys(attributes, followLegendOrder) {
 		return ['All panels'];
 	}
 
-	if (isBubbleMapLegendMode(chartType, dataRender.mapStyle)) {
+	if (isSymbolMapStyle(chartType, dataRender.mapStyle)) {
 		return getAvailableLegendCategories({
 			chartType,
 			chartFamily: io.chartFamily,

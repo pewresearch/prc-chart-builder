@@ -7,7 +7,7 @@ import { Modal } from '@wordpress/components';
 /**
  * Internal Dependencies
  */
-import ChartSearch from './chart-search';
+import ChartPicker from './chart-picker';
 
 export default function ReplaceChartModal({
 	chartRef,
@@ -20,7 +20,7 @@ export default function ReplaceChartModal({
 			onRequestClose={onClose}
 			size="medium"
 		>
-			<ChartSearch
+			<ChartPicker
 				setAttributes={setAttributes}
 				entityId={chartRef}
 				onSelect={onClose}

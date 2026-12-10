@@ -31,6 +31,7 @@ import {
 	LINE_CHART_TYPES,
 	VALUE_SCALE_CHART_TYPES,
 	effectiveChartTypeForControls,
+	isSymbolMapStyle,
 } from '../utils/chart-types';
 import {
 	getAvailableLegendCategories,
@@ -70,6 +71,8 @@ function LegendControls({ attributes, setAttributes, curated = false }) {
 	const { chartFamily } = io;
 	const { mapScale, mapStyle } = dataRender;
 	const isBubbleMode = isBubbleMapLegendMode(chartType, mapStyle);
+	const isSymbolMode = isSymbolMapStyle(chartType, mapStyle);
+	const isSpikeMode = isSymbolMode && !isBubbleMode;
 	const isLineFamilyChart = LINE_CHART_TYPES.includes(effectiveType);
 
 	const availableLegendCategories = useMemo(
@@ -160,7 +163,7 @@ function LegendControls({ attributes, setAttributes, curated = false }) {
 		isLineFamilyChart &&
 		'small-multiples' !== chartType &&
 		'direct' === legendVariation;
-	const showsOnlyLayout = curated && !isBubbleMode && isDirectLabeling;
+	const showsOnlyLayout = curated && !isSymbolMode && isDirectLabeling;
 
 	const markerStyle = getCurrentValue('legend', 'markerStyle') || 'rect';
 	// Line markers are strokes, so only square and circle markers take a fill.
@@ -168,7 +171,7 @@ function LegendControls({ attributes, setAttributes, curated = false }) {
 		? ['rect', 'circle'].includes(markerStyle)
 		: 'none' !== markerStyle && 'label' !== markerStyle;
 
-	const legendLayoutControl = !isBubbleMode && (
+	const legendLayoutControl = !isSymbolMode && (
 		<VStack spacing={2}>
 			<ToggleGroupControl
 				isBlock
@@ -538,7 +541,44 @@ function LegendControls({ attributes, setAttributes, curated = false }) {
 										</PanelDescription>
 									</VStack>
 								)}
-								{!isBubbleMode &&
+								{isSpikeMode && (
+									<VStack spacing={2}>
+										<FormTokenField
+											label={__('Reference values')}
+											value={
+												getCurrentValue(
+													'legend',
+													'spikeLegend'
+												)?.refValues || []
+											}
+											onChange={(values) => {
+												const cleaned = values
+													.map((v) => parseFloat(v))
+													.filter(
+														(v) =>
+															!isNaN(v) && v > 0
+													)
+													.sort((a, b) => a - b);
+												updateAttributeForDevice(
+													'legend',
+													{
+														spikeLegend: {
+															refValues: cleaned,
+														},
+													}
+												);
+											}}
+										/>
+										<PanelDescription>
+											<Help>
+												{__(
+													'Leave empty to auto-compute three reference values (25%, 50%, 100% of max).'
+												)}
+											</Help>
+										</PanelDescription>
+									</VStack>
+								)}
+								{!isSymbolMode &&
 									shouldShowLegendOrder &&
 									legendOrderOptions.length > 0 && (
 										<VStack spacing={2}>
@@ -583,7 +623,7 @@ function LegendControls({ attributes, setAttributes, curated = false }) {
 										</VStack>
 									)}
 								{!curated && legendLayoutControl}
-								{!isBubbleMode && (
+								{!isSymbolMode && (
 									<VStack spacing={2}>
 										<SelectControl
 											label={__('Orientation')}
@@ -620,7 +660,7 @@ function LegendControls({ attributes, setAttributes, curated = false }) {
 										/>
 									</VStack>
 								)}
-								{!isBubbleMode && (
+								{!isSymbolMode && (
 									<VStack spacing={2}>
 										<SelectControl
 											label={__('Marker Style')}
@@ -661,7 +701,7 @@ function LegendControls({ attributes, setAttributes, curated = false }) {
 										/>
 									</VStack>
 								)}
-								{!isBubbleMode && showsMarkerFill && (
+								{!isSymbolMode && showsMarkerFill && (
 									<VStack spacing={2}>
 										<ToggleGroupControl
 											__nextHasNoMarginBottom
@@ -893,7 +933,7 @@ function LegendControls({ attributes, setAttributes, curated = false }) {
 										</VStack>
 									</>
 								)}
-								{!isBubbleMode &&
+								{!isSymbolMode &&
 									'map' === chartFamily &&
 									'threshold' === mapScale && (
 										<VStack spacing={2}>

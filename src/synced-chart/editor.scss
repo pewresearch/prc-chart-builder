@@ -37,3 +37,68 @@ $chart_highlight_color: #b8236d;
 		font-size: 13px;
 	}
 }
+
+.prc-synced-chart-workspace-list {
+	&__items {
+		margin: 0.75em 0 0;
+		max-height: 320px;
+		overflow-y: auto;
+		list-style: none;
+		padding: 0;
+	}
+
+	&__row {
+		display: flex;
+		align-items: center;
+		gap: 0.5em;
+
+		& + & {
+			margin-top: 5px;
+		}
+	}
+
+	&__check {
+		flex: 1 1 auto;
+		min-width: 0;
+	}
+
+	&__badges {
+		display: inline-flex;
+		flex-wrap: wrap;
+		gap: 0.25em;
+	}
+
+	&__item.components-button {
+		display: flex;
+		flex: 1 1 auto;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.5em;
+		width: 100%;
+		height: auto;
+		padding: 0.5em;
+		text-align: left;
+		white-space: normal;
+	}
+
+	&__title {
+		flex: 1 1 auto;
+	}
+
+	&__badge {
+		font-size: 11px;
+		padding: 2px 6px;
+		border-radius: 2px;
+		background: #f0f0f0;
+
+		&.is-in-post {
+			background: #e6f2ff;
+			color: #1e4f8c;
+		}
+	}
+
+	&__empty {
+		margin: 0.75em 0 0;
+		color: #757575;
+	}
+}

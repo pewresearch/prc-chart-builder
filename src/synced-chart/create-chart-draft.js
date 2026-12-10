@@ -3,6 +3,7 @@
  */
 import { createBlock, serialize } from '@wordpress/blocks';
 import { __ } from '@wordpress/i18n';
+import apiFetch from '@wordpress/api-fetch';
 
 /**
  * Internal Dependencies
@@ -72,17 +73,39 @@ function openBlankTab(url = '') {
  * @param {Function} args.saveEntityRecord
  * @param {Function} args.setAttributes
  * @param {Object}   args.notices
+ * @param {number}   [args.workspaceId]
  * @return {Promise<number>} New chart post id.
  */
 export async function createAndOpenChartDraft({
 	saveEntityRecord,
 	setAttributes,
 	notices,
+	workspaceId = 0,
 }) {
 	const newTab = openBlankTab();
 
 	try {
 		const id = await createChartDraft(saveEntityRecord);
+		if (workspaceId > 0) {
+			try {
+				await apiFetch({
+					path: `/prc-publish-workflows/v1/workspaces/${workspaceId}/items`,
+					method: 'POST',
+					data: {
+						type: 'post',
+						objectId: id,
+					},
+				});
+			} catch {
+				notices.createErrorNotice(
+					__(
+						'Chart created, but could not be added to the selected workspace.',
+						'prc-chart-builder'
+					),
+					{ type: 'snackbar' }
+				);
+			}
+		}
 		const editUrl = buildChartEditUrl(id);
 		setAttributes({ ref: id });
 		if (newTab && !newTab.closed) {

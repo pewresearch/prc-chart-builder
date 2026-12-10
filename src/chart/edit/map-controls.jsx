@@ -23,12 +23,16 @@ import { MAP_REGION_PRESETS } from '@prc/charting-library';
 /**
  * Internal dependencies
  */
-import { BUBBLE_MAP_CHART_TYPES } from '../utils/chart-types';
+import {
+	BUBBLE_MAP_CHART_TYPES,
+	SPIKE_MAP_CHART_TYPES,
+} from '../utils/chart-types';
 import { formatNum } from '../utils/helpers';
 import { useFocusedPanel } from './hooks/inspector-focus-context';
 import { useViewportAttributes } from './hooks/use-viewport-attributes';
 import { StyledLabel, Help } from './control-ui';
 import ChartPanelColorSettings from './chart-panel-color-settings';
+import MapStyleControls from './map-style-controls';
 
 // Map projection presets — single source of truth lives in
 // `@prc/charting-utilities` (MAP_REGION_PRESETS).
@@ -48,6 +52,11 @@ function MapControls({ attributes, setAttributes }) {
 	// dataRender is not viewport-aware — read directly from attributes
 	const dataRender = attributes.dataRender || {};
 	const isBubbleMode = dataRender.mapStyle === 'bubble';
+	const isSpikeMode = dataRender.mapStyle === 'spike';
+
+	const spike = getCurrentValue('map', 'spike') || {};
+	const updateSpike = (patch) =>
+		updateAttributeForDevice('map', { spike: { ...spike, ...patch } });
 
 	// Handler for preset selection
 	const handlePresetChange = (presetKey) => {
@@ -85,6 +94,12 @@ function MapControls({ attributes, setAttributes }) {
 			<PanelBody title={__('Map')} opened={isOpen} onToggle={onToggle}>
 				<VStack spacing={4}>
 					<VStack spacing={2}>
+						<MapStyleControls
+							chartType={chartType}
+							dataRender={dataRender}
+							io={attributes.io}
+							setAttributes={setAttributes}
+						/>
 						{'map-usa-counties' === chartType && (
 							<>
 								<ToggleControl
@@ -291,6 +306,72 @@ function MapControls({ attributes, setAttributes }) {
 												},
 											});
 										}}
+									/>
+								</VStack>
+							</>
+						)}
+					{/* Spike mode controls — visible when Map Style is set to Spike */}
+					{SPIKE_MAP_CHART_TYPES.includes(chartType) &&
+						isSpikeMode && (
+							<>
+								<VStack spacing={2}>
+									<Flex>
+										<FlexItem
+											style={{
+												width: '50%',
+												marginBottom: '0px',
+											}}
+										>
+											<NumberControl
+												label={__('Max Height (px)')}
+												value={spike.maxHeight ?? 60}
+												min={1}
+												onChange={(value) =>
+													updateSpike({
+														maxHeight:
+															parseFloat(value) ||
+															60,
+													})
+												}
+											/>
+										</FlexItem>
+										<FlexItem
+											style={{
+												width: '50%',
+												marginBottom: '0px',
+											}}
+										>
+											<NumberControl
+												label={__('Base Width (px)')}
+												value={spike.width ?? 7}
+												min={1}
+												onChange={(value) =>
+													updateSpike({
+														width:
+															parseFloat(value) ||
+															7,
+													})
+												}
+											/>
+										</FlexItem>
+									</Flex>
+									<Help>
+										{__(
+											'Linear scaled \u2014 spike height is proportional to value. The tallest spike takes the max height.'
+										)}
+									</Help>
+								</VStack>
+								<VStack spacing={2}>
+									<RangeControl
+										__next40pxDefaultSize
+										label={__('Opacity')}
+										value={spike.opacity ?? 0.3}
+										min={0}
+										max={1}
+										step={0.05}
+										onChange={(value) =>
+											updateSpike({ opacity: value })
+										}
 									/>
 								</VStack>
 							</>

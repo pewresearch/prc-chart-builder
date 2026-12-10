@@ -1,0 +1,38 @@
+.wp-block-prc-chart-builder-chart-index {
+	&__item + &__item {
+		margin-top: 2em;
+	}
+
+	&__heading-row {
+		display: flex;
+		align-items: center;
+		gap: 0.4em;
+		margin-bottom: 1em;
+	}
+
+	&__heading {
+		margin: 0;
+	}
+
+	&__link {
+		display: inline-flex;
+		align-items: center;
+		color: inherit;
+		opacity: 0.5;
+		text-decoration: none;
+
+		&:hover,
+		&:focus-visible {
+			opacity: 1;
+		}
+
+		&.is-copied {
+			color: #00a32a;
+			opacity: 1;
+		}
+	}
+
+	&__link-icon {
+		display: block;
+	}
+}

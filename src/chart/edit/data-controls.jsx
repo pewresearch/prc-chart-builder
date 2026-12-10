@@ -18,10 +18,10 @@ import { __ } from '@wordpress/i18n';
 import { canonicalRowValue } from '@prc/charting-library';
 
 import {
-	BUBBLE_MAP_CHART_TYPES,
 	effectiveChartTypeForControls,
 	GROUP_BREAKS_CHART_TYPES,
 	GROUPABLE_CHART_TYPES,
+	isSymbolMapStyle,
 	NO_SORT_KEY_CHART_TYPES,
 	POINT_CHART_TYPES,
 	SORTABLE_CHART_TYPES,
@@ -34,6 +34,7 @@ import { PanelDescription, StyledLabel } from './control-ui';
 import ExcludeRowsControl from './exclude-rows-control';
 import FocusedPanelBody from './focused-panel-body';
 import { useViewportAttributes } from './hooks/use-viewport-attributes';
+import MapStyleControls from './map-style-controls';
 import Sorter from './sorter';
 import ValueScaleControls from './value-scale-controls';
 
@@ -307,100 +308,16 @@ function DataControls({ attributes, setAttributes }) {
 								options={availableSelectableOptions}
 							/>
 						</VStack>
-						{BUBBLE_MAP_CHART_TYPES.includes(chartType) && (
-							<VStack spacing={2}>
-								<PanelDescription>
-									{__(
-										'Heat fills each shape by value. Bubble draws proportional circles at each feature\u2019s centroid \u2014 bubble controls appear in the Map panel.'
-									)}
-								</PanelDescription>
-								<SelectControl
-									__next40pxDefaultSize
-									label={__('Map Style')}
-									value={dataRender.mapStyle || 'choropleth'}
-									onChange={(value) =>
-										setAttributes({
-											dataRender: {
-												...dataRender,
-												mapStyle: value,
-											},
-										})
-									}
-									options={[
-										{
-											value: 'choropleth',
-											label: __('Choropleth'),
-										},
-										{
-											value: 'bubble',
-											label: __('Bubble'),
-										},
-									]}
-								/>
-							</VStack>
-						)}
-						{BUBBLE_MAP_CHART_TYPES.includes(chartType) &&
-							dataRender.mapStyle === 'bubble' && (
-								<VStack spacing={2}>
-									<SelectControl
-										__next40pxDefaultSize
-										label={__('Color Bubbles By Group')}
-										help={__(
-											'Select a column to group and color bubbles. Each unique value becomes a series in the color panel.'
-										)}
-										value={
-											dataRender.groupBreaksCategory || ''
-										}
-										onChange={(value) => {
-											const categoryValues =
-												value && chartData
-													? [
-															...new Set(
-																chartData
-																	.map(
-																		(d) =>
-																			d[
-																				value
-																			]
-																	)
-																	.filter(
-																		Boolean
-																	)
-															),
-														]
-													: [];
-											setAttributes({
-												dataRender: {
-													...dataRender,
-													groupBreaksCategory:
-														value || '',
-													groupBreaksActive: !!value,
-													groupBreaksCategoryValues:
-														categoryValues,
-												},
-											});
-										}}
-										options={[
-											{
-												value: '',
-												label: __(
-													'— None (one bubble color) —'
-												),
-											},
-											...availableCategories.map(
-												(category) => ({
-													label: category,
-													value: category,
-												})
-											),
-										]}
-									/>
-								</VStack>
+						<MapStyleControls
+							chartType={chartType}
+							dataRender={dataRender}
+							io={io}
+							setAttributes={setAttributes}
+							styleHelp={__(
+								'Heat fills each shape by value. Bubble draws proportional circles at each feature\u2019s centroid. Spike draws a triangle whose height is proportional to value \u2014 bubble and spike controls appear in the Map panel.'
 							)}
-						{!(
-							BUBBLE_MAP_CHART_TYPES.includes(chartType) &&
-							dataRender.mapStyle === 'bubble'
-						) && (
+						/>
+						{!isSymbolMapStyle(chartType, dataRender.mapStyle) && (
 							<ValueScaleControls
 								dataRender={dataRender}
 								setAttributes={setAttributes}

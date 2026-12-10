@@ -4,6 +4,7 @@ import {
 } from '@prc/charting-library';
 import {
 	BUBBLE_MAP_CHART_TYPES,
+	isSymbolMapStyle,
 	POINT_CHART_TYPES,
 	VALUE_SCALE_CHART_TYPES,
 } from './chart-types';
@@ -219,13 +220,15 @@ export function getAvailableLegendCategories({
 		return divergingCategories;
 	}
 
-	if (isBubbleMapLegendMode(chartType, dataRender.mapStyle)) {
+	if (isSymbolMapStyle(chartType, dataRender.mapStyle)) {
 		if (groupBreaksCategory) {
 			return getGroupColorDomain(chartData, groupBreaksCategory, {
 				groupOrder: groupBreaksCategoryValues,
 			});
 		}
-		return dataCategories?.[0] ? [String(dataCategories[0])] : [];
+		// With no mapped column picked, the renderer paints the first data
+		// column (see `getConfig`), so the color row keys by that column.
+		return defaultCategories[0] ? [String(defaultCategories[0])] : [];
 	}
 
 	if (usesValueScaleColorDomain(chartType, chartFamily)) {

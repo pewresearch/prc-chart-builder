@@ -13,7 +13,10 @@ import { __ } from '@wordpress/i18n';
 import SeriesRemapNotice from '../../chart/edit/series-remap-notice';
 import SeriesStyleList from '../../chart/edit/series-style-list';
 import SmallMultiplesPanelColors from '../../chart/edit/small-multiples-panel-colors';
-import { effectiveChartTypeForControls } from '../../chart/utils/chart-types';
+import {
+	effectiveChartTypeForControls,
+	isSymbolMapStyle,
+} from '../../chart/utils/chart-types';
 import {
 	getSeriesColorKeys,
 	getSeriesColorSlotKeys,
@@ -200,7 +203,10 @@ export default function CuratedColorControls({
 					attributes.layout?.type
 				}
 				mapScale={
-					attributes.dataRender?.mapStyle === 'bubble'
+					isSymbolMapStyle(
+						attributes.layout?.type,
+						attributes.dataRender?.mapStyle
+					)
 						? undefined
 						: attributes.dataRender?.mapScale
 				}

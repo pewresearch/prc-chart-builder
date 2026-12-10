@@ -69,6 +69,33 @@ export const BUBBLE_MAP_CHART_TYPES = [
 ];
 
 /**
+ * Map chart types that support the spike render mode: a linearly scaled
+ * triangle at each feature's centroid. Flat maps only; the globe is excluded.
+ */
+export const SPIKE_MAP_CHART_TYPES = [
+	'map-usa',
+	'map-usa-counties',
+	'map-usa-cbsa',
+	'map-world',
+];
+
+/**
+ * Whether a map draws one mark per feature (bubble or spike) instead of
+ * filling shapes by value bin. Such a map's series are its group values, or
+ * the mapped category, and its legend is a size key.
+ *
+ * @param {string} chartType Block chart type.
+ * @param {string} mapStyle  `dataRender.mapStyle`.
+ * @return {boolean} Whether a proportional-symbol map style is active.
+ */
+export function isSymbolMapStyle(chartType, mapStyle) {
+	return (
+		(BUBBLE_MAP_CHART_TYPES.includes(chartType) && mapStyle === 'bubble') ||
+		(SPIKE_MAP_CHART_TYPES.includes(chartType) && mapStyle === 'spike')
+	);
+}
+
+/**
  * Charts with PRC-17 animation primitives and the Inspector Animation panel.
  * Add a type here when its charting-library component consumes `animated/*`
  * and `config.animation` — keep in sync with `animation-controls.jsx`
