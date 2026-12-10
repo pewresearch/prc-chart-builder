@@ -54,6 +54,10 @@ export function getChartTypeTabMeta(attributes = {}) {
 		return { id: 'dot-plot', label: __('Dot Plot', 'prc-chart-builder') };
 	}
 
+	if (chartType === 'bee-swarm') {
+		return { id: 'bee-swarm', label: __('Beeswarm', 'prc-chart-builder') };
+	}
+
 	if (chartType === 'scatter') {
 		return { id: 'scatter', label: __('Scatter', 'prc-chart-builder') };
 	}

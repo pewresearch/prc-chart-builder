@@ -5,6 +5,7 @@
 import { __experimentalVStack as VStack } from '@wordpress/components';
 
 import BarControls from '../../chart/edit/bar-controls';
+import BeeSwarmControls from '../../chart/edit/bee-swarm-controls';
 import DiffColumnControls from '../../chart/edit/diff-column-controls';
 import DivergingBarControls from '../../chart/edit/diverging-bar-control';
 import DotPlotControls from '../../chart/edit/dot-plot-controls';
@@ -83,6 +84,9 @@ export default function ChartTypeTab({ chartAttributes, setAttributes }) {
 				</>
 			)}
 			{chartType === 'dot-plot' && <DotPlotControls {...controlProps} />}
+			{chartType === 'bee-swarm' && (
+				<BeeSwarmControls {...controlProps} />
+			)}
 			{showPieControls && <PieControls {...controlProps} />}
 			{chartType === 'treemap' && <TreemapControls {...controlProps} />}
 			{(chartType === 'waffle' ||

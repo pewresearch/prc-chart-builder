@@ -1,5 +1,5 @@
 
-> @prc/chart-builder@3.31.1 build
+> @prc/chart-builder@3.32.0 build
 > wp-scripts build --webpack-copy-php --experimental-modules && wp-scripts build-blocks-manifest && wp-scripts build --source-path=includes/inspector-sidebar-panel/src/ --output-path=includes/inspector-sidebar-panel/build/ && npm run build:admin-dataview && node bin/sync-field-registry.mjs --check && wp-scripts build --config webpack.settings.config.js
 
 Browserslist: browsers data (caniuse-lite) is 8 months old. Please run:
@@ -22,7 +22,7 @@ assets by path [1m[32mchart-usage-links/[39m[22m 3.97 KiB
 Entrypoint [1mchart/index[39m[22m [1m[33m[big][39m[22m 461 KiB = [1m[32mchart/index.css[39m[22m 2.86 KiB [1m[32mchart/index.js[39m[22m 455 KiB [1m[32mchart/index-rtl.css[39m[22m 2.86 KiB [1m[32mchart/index.asset.php[39m[22m 409 bytes
 Entrypoint [1mchart-index/index[39m[22m 6.36 KiB = [1m[32mchart-index/style-index.css[39m[22m 676 bytes [1m[32mchart-index/style-index-rtl.css[39m[22m 676 bytes [1m[32mchart-index/index.js[39m[22m 4.84 KiB [1m[32mchart-index/index.asset.php[39m[22m 204 bytes
 Entrypoint [1mchart-usage-links/index[39m[22m 1.24 KiB = [1m[32mchart-usage-links/index.js[39m[22m 1.1 KiB [1m[32mchart-usage-links/index.asset.php[39m[22m 146 bytes
-Entrypoint [1mcontroller/index[39m[22m [1m[33m[big][39m[22m 1.65 MiB = 6 assets
+Entrypoint [1mcontroller/index[39m[22m [1m[33m[big][39m[22m 1.66 MiB = 6 assets
 Entrypoint [1msynced-chart/index[39m[22m 24.6 KiB = 6 assets
 orphan modules 8.65 MiB (javascript) 8.24 KiB (runtime) [1m[33m[orphan][39m[22m 4072 modules
 runtime modules 11.5 KiB 21 modules
@@ -35,7 +35,7 @@ built modules 152 KiB (css/mini-extract) 4.72 MiB (javascript) [1m[33m[built]
   [1m./src/chart/index.js + 187 modules[39m[22m 1.09 MiB [1m[31m[not cacheable][39m[22m [1m[33m[built][39m[22m [1m[33m[code generated][39m[22m
   [1m./src/chart-index/index.js + 10 modules[39m[22m 6.93 KiB [1m[31m[not cacheable][39m[22m [1m[33m[built][39m[22m [1m[33m[code generated][39m[22m
   [1m./src/chart-usage-links/index.js + 6 modules[39m[22m 1.65 KiB [1m[31m[not cacheable][39m[22m [1m[33m[built][39m[22m [1m[33m[code generated][39m[22m
-  [1m./src/controller/index.js + 933 modules[39m[22m 3.14 MiB [1m[31m[not cacheable][39m[22m [1m[33m[built][39m[22m [1m[33m[code generated][39m[22m
+  [1m./src/controller/index.js + 934 modules[39m[22m 3.14 MiB [1m[31m[not cacheable][39m[22m [1m[33m[built][39m[22m [1m[33m[code generated][39m[22m
   [1m./src/synced-chart/index.js + 32 modules[39m[22m 45 KiB [1m[31m[not cacheable][39m[22m [1m[33m[built][39m[22m [1m[33m[code generated][39m[22m
   [1mexternal "React"[39m[22m 42 bytes [1m[33m[built][39m[22m [1m[33m[code generated][39m[22m
 
@@ -119,7 +119,7 @@ Entrypoints:
       chart/index.js
       chart/index-rtl.css
       chart/index.asset.php
-  controller/index (1.65 MiB)
+  controller/index (1.66 MiB)
       controller/style-index.css
       controller/style-index-rtl.css
       controller/index.css
@@ -132,7 +132,7 @@ Entrypoints:
 You can limit the size of your bundles by using import() or require.ensure to lazy load some parts of your application.
 For more info visit https://webpack.js.org/guides/code-splitting/[39m[22m
 
-webpack 5.106.2 compiled with [1m[33m7 warnings[39m[22m in 31202 ms
+webpack 5.106.2 compiled with [1m[33m7 warnings[39m[22m in 18626 ms
 
 assets by path [1m[32mchart/[39m[22m 67.6 KiB
   asset [1m[32mchart/view.js[39m[22m 67.4 KiB [1m[32m[emitted][39m[22m [javascript module] [1m[32m[minimized][39m[22m (name: chart/view)
@@ -151,7 +151,7 @@ built modules 356 KiB [1m[33m[built][39m[22m
   [1m./src/chart/view.js + 26 modules[39m[22m 240 KiB [1m[31m[not cacheable][39m[22m [1m[33m[built][39m[22m [1m[33m[code generated][39m[22m
   [1m./src/chart-index/view.js[39m[22m 924 bytes [1m[33m[built][39m[22m [1m[33m[code generated][39m[22m
   [1m./src/controller/view.js + 14 modules[39m[22m 115 KiB [1m[31m[not cacheable][39m[22m [1m[33m[built][39m[22m [1m[33m[code generated][39m[22m
-webpack 5.106.2 compiled [1m[32msuccessfully[39m[22m in 11075 ms
+webpack 5.106.2 compiled [1m[32msuccessfully[39m[22m in 6202 ms
 Block metadata PHP file generated at: build/blocks-manifest.php
 Browserslist: browsers data (caniuse-lite) is 8 months old. Please run:
   npx update-browserslist-db@latest
@@ -167,9 +167,9 @@ runtime modules 663 bytes 3 modules
 built modules 16.6 KiB (javascript) 4.28 KiB (css/mini-extract) [1m[33m[built][39m[22m
   [1m./includes/inspector-sidebar-panel/src/index.js + 13 modules[39m[22m 16.6 KiB [1m[31m[not cacheable][39m[22m [1m[33m[built][39m[22m [1m[33m[code generated][39m[22m
   css ../../node_modules/css-loader/dist/cjs.js??ruleSet[1].rules[3].use[1]!../../node_modules/postcss-loader/dist/cjs.js??ruleSet[1].rules[3].use[2]!../../node_modules/sass-loader/dist/cjs.js??ruleSet[1].rules[3].use[3]![1m./includes/inspector-sidebar-panel/src/editor.scss[39m[22m 4.28 KiB [1m[33m[built][39m[22m [1m[33m[code generated][39m[22m
-webpack 5.106.2 compiled [1m[32msuccessfully[39m[22m in 1212 ms
+webpack 5.106.2 compiled [1m[32msuccessfully[39m[22m in 739 ms
 
-> @prc/chart-builder@3.31.1 build:admin-dataview
+> @prc/chart-builder@3.32.0 build:admin-dataview
 > wp-scripts build --config webpack.admin-dataview.config.js
 
 Browserslist: browsers data (caniuse-lite) is 8 months old. Please run:
@@ -187,7 +187,7 @@ runtime modules 2.51 KiB 3 modules
 built modules 9.73 KiB (javascript) 0 bytes (css/mini-extract) [1m[33m[built][39m[22m
   [1m./src/admin-dataview/index.jsx + 11 modules[39m[22m 9.73 KiB [1m[31m[not cacheable][39m[22m [1m[33m[built][39m[22m [1m[33m[code generated][39m[22m
   css ../../node_modules/css-loader/dist/cjs.js??ruleSet[1].rules[3].use[1]!../../node_modules/postcss-loader/dist/cjs.js??ruleSet[1].rules[3].use[2]!../../node_modules/sass-loader/dist/cjs.js??ruleSet[1].rules[3].use[3]![1m./src/admin-dataview/style.scss[39m[22m 0 bytes [1m[33m[built][39m[22m [1m[33m[code generated][39m[22m
-webpack 5.106.2 compiled [1m[32msuccessfully[39m[22m in 1497 ms
+webpack 5.106.2 compiled [1m[32msuccessfully[39m[22m in 789 ms
 Field registry sync OK (30 schema groups: layout, metadata, plotBands, independentAxis, dependentAxis, tooltip, legend, labels, shapes, bar, line, dotPlot, errorBars, explodedBar, pie, nodes, beeSwarm, regression, map, divergingBar, diffColumn, netValues, treemap, waffle, hemicycle, heatMapTable, marimekko, sankey, smallMultiples, annotations).
 Browserslist: browsers data (caniuse-lite) is 8 months old. Please run:
   npx update-browserslist-db@latest
@@ -213,4 +213,4 @@ runtime modules 3.07 KiB 5 modules
 built modules 249 KiB (javascript) 11 KiB (css/mini-extract) [1m[33m[built][39m[22m
   [1m./src/settings/index.js + 78 modules[39m[22m 249 KiB [1m[31m[not cacheable][39m[22m [1m[33m[built][39m[22m [1m[33m[code generated][39m[22m
   css ../../node_modules/css-loader/dist/cjs.js??ruleSet[1].rules[3].use[1]!../../node_modules/postcss-loader/dist/cjs.js??ruleSet[1].rules[3].use[2]!../../node_modules/sass-loader/dist/cjs.js??ruleSet[1].rules[3].use[3]![1m./src/settings/style.scss[39m[22m 11 KiB [1m[33m[built][39m[22m [1m[33m[code generated][39m[22m
-webpack 5.106.2 compiled [1m[32msuccessfully[39m[22m in 5637 ms
+webpack 5.106.2 compiled [1m[32msuccessfully[39m[22m in 3393 ms

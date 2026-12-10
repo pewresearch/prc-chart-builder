@@ -20,6 +20,7 @@ import {
 	GROUP_BREAKS_CHART_TYPES,
 	GROUPABLE_CHART_TYPES,
 	NO_SORT_KEY_CHART_TYPES,
+	POINT_CHART_TYPES,
 	SORTABLE_CHART_TYPES,
 	SUPPLEMENTAL_COLUMN_CHART_TYPES,
 	effectiveChartTypeForControls,
@@ -83,6 +84,7 @@ export default function DataTab({ chartAttributes, onChange, setAttributes }) {
 	const showNeutralColumn =
 		isDivergingBar && layout.orientation !== 'vertical';
 	const isSankey = chartType === 'sankey';
+	const isBeeSwarm = chartType === 'bee-swarm';
 	const sankey = chartAttributes.sankey ?? {};
 	const availableCategories = io.availableCategories ?? NO_CATEGORIES;
 
@@ -100,7 +102,7 @@ export default function DataTab({ chartAttributes, onChange, setAttributes }) {
 	// Mirror inspector Data panel: maps skip category sorters; diverging-bar
 	// uses positive / negative / neutral accessors instead of dataRender.categories.
 	const showCategorySorter =
-		chartFamily !== 'map' && !isDivergingBar && !isSankey;
+		chartFamily !== 'map' && !isDivergingBar && !isSankey && !isBeeSwarm;
 	const showDivergingAccessors = isDivergingBar;
 	const groupBreaksActive = Boolean(dataRender.groupBreaksActive);
 	const groupBreaksCategory = dataRender.groupBreaksCategory || '';
@@ -264,6 +266,96 @@ export default function DataTab({ chartAttributes, onChange, setAttributes }) {
 								parentObjectValue={dataRender}
 							/>
 						</>
+					)}
+					{isBeeSwarm && availableCategories.length > 0 && (
+						<SelectControl
+							__next40pxDefaultSize
+							label={__('Value column', 'prc-chart-builder')}
+							help={__(
+								'The column that places each dot along the axis.',
+								'prc-chart-builder'
+							)}
+							value={
+								dataRender.categories?.[0] ??
+								availableCategories[0]
+							}
+							options={availableCategories.map((category) => ({
+								label: category,
+								value: category,
+							}))}
+							// A bee swarm plots the first series, so the chosen
+							// column moves to the front and the rest keep their order.
+							onChange={(value) => {
+								const current = dataRender.categories?.length
+									? dataRender.categories
+									: availableCategories;
+								setAttributes({
+									dataRender: {
+										...dataRender,
+										categories: [
+											value,
+											...current.filter(
+												(category) => category !== value
+											),
+										],
+									},
+								});
+							}}
+							__nextHasNoMarginBottom
+						/>
+					)}
+					{POINT_CHART_TYPES.includes(chartType) && (
+						<SelectControl
+							__next40pxDefaultSize
+							label={__(
+								'Color points by group',
+								'prc-chart-builder'
+							)}
+							help={__(
+								'Select a column to group and color points. Each unique value becomes a color group in the legend.',
+								'prc-chart-builder'
+							)}
+							value={groupBreaksCategory}
+							options={[
+								{
+									value: '',
+									label: __(
+										'— None (color by series) —',
+										'prc-chart-builder'
+									),
+								},
+								...availableCategories.map((category) => ({
+									label: category,
+									value: category,
+								})),
+							]}
+							onChange={(value) => {
+								const chartData = io.chartData;
+								const categoryValues =
+									value && chartData
+										? [
+												...new Set(
+													chartData
+														.map(
+															(datum) =>
+																datum[value]
+														)
+														.filter(Boolean)
+												),
+											]
+										: [];
+								setAttributes({
+									dataRender: {
+										...dataRender,
+										groupBreaksCategory: value || '',
+										groupBreaksActive: !!value,
+										groupBreaksCategoryValues:
+											categoryValues,
+									},
+								});
+							}}
+							__nextHasNoMarginBottom
+						/>
 					)}
 					<ExcludeRowsControl
 						options={rowFilterSuggestions}
