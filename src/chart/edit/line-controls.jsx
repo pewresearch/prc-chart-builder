@@ -9,8 +9,8 @@ import {
 	TextControl,
 	ToggleControl,
 	__experimentalVStack as VStack,
+	__experimentalNumberControl as NumberControl,
 } from '@wordpress/components';
-import NumberControl from '../../shared/number-control';
 import { __ } from '@wordpress/i18n';
 /**
  * Internal dependencies
@@ -181,6 +181,7 @@ function LineControls({ attributes, setAttributes, curated = false }) {
 					)}
 					<VStack spacing={2}>
 						<NumberControl
+							isDragEnabled={false}
 							min={1}
 							label={__('Line width')}
 							value={getCurrentValue('line', 'strokeWidth')}
@@ -263,6 +264,7 @@ function LineControls({ attributes, setAttributes, curated = false }) {
 						)}
 						{areaShown && (
 							<NumberControl
+								isDragEnabled={false}
 								label={__('Fill Opacity')}
 								step={0.1}
 								value={getCurrentValue(

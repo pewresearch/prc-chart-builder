@@ -17,8 +17,8 @@ import {
 	PanelBody,
 	SelectControl,
 	ToggleControl,
+	__experimentalNumberControl as NumberControl,
 } from '@wordpress/components';
-import NumberControl from '../../../../shared/number-control';
 import {
 	getPatternEditorOption,
 	getPatternType,
@@ -293,6 +293,7 @@ export function SeriesPaintPanel({
 											getPatternType(style.pattern)
 										) && (
 											<NumberControl
+												isDragEnabled={false}
 												__next40pxDefaultSize
 												className="prc-chart-series-style-list__pattern-stroke-width"
 												label={__(
@@ -332,6 +333,7 @@ export function SeriesPaintPanel({
 
 						{show('strokeWidth') && (
 							<NumberControl
+								isDragEnabled={false}
 								__next40pxDefaultSize
 								className="prc-chart-series-style-list__stroke-width"
 								label={__('Stroke width', 'prc-chart-builder')}
@@ -346,6 +348,7 @@ export function SeriesPaintPanel({
 
 						{show('pointSize') && (
 							<NumberControl
+								isDragEnabled={false}
 								__next40pxDefaultSize
 								className="prc-chart-series-style-list__point-size"
 								label={__('Node size', 'prc-chart-builder')}
@@ -360,6 +363,7 @@ export function SeriesPaintPanel({
 
 						{show('pointStrokeWidth') && (
 							<NumberControl
+								isDragEnabled={false}
 								__next40pxDefaultSize
 								className="prc-chart-series-style-list__point-stroke-width"
 								label={__(
@@ -409,6 +413,7 @@ export function SeriesPaintPanel({
 
 						{show('pointFillOpacity') && (
 							<NumberControl
+								isDragEnabled={false}
 								__next40pxDefaultSize
 								className="prc-chart-series-style-list__point-fill-opacity"
 								label={__(
@@ -427,6 +432,7 @@ export function SeriesPaintPanel({
 
 						{show('opacity') && (
 							<NumberControl
+								isDragEnabled={false}
 								__next40pxDefaultSize
 								className="prc-chart-series-style-list__opacity"
 								label={__('Opacity', 'prc-chart-builder')}
@@ -442,6 +448,7 @@ export function SeriesPaintPanel({
 
 						{show('strokeOpacity') && (
 							<NumberControl
+								isDragEnabled={false}
 								__next40pxDefaultSize
 								className="prc-chart-series-style-list__stroke-opacity"
 								label={__(
@@ -539,6 +546,7 @@ export function SeriesPaintPanel({
 								/>
 
 								<NumberControl
+									isDragEnabled={false}
 									__next40pxDefaultSize
 									className="prc-chart-series-style-list__label-max-width"
 									label={__(

@@ -18,8 +18,8 @@ import {
 	__experimentalToggleGroupControl as ToggleGroupControl,
 	__experimentalToggleGroupControlOption as ToggleGroupControlOption,
 	__experimentalVStack as VStack,
+	__experimentalNumberControl as NumberControl,
 } from '@wordpress/components';
-import NumberControl from '../../shared/number-control';
 import { useEffect, useMemo } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 /**
@@ -300,6 +300,7 @@ function LegendControls({ attributes, setAttributes, curated = false }) {
 									<Flex>
 										<FlexItem>
 											<NumberControl
+												isDragEnabled={false}
 												label={__('Offset X')}
 												value={getCurrentValue(
 													'legend',
@@ -320,6 +321,7 @@ function LegendControls({ attributes, setAttributes, curated = false }) {
 										</FlexItem>
 										<FlexItem>
 											<NumberControl
+												isDragEnabled={false}
 												label={__('Offset Y')}
 												value={getCurrentValue(
 													'legend',

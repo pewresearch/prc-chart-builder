@@ -12,8 +12,8 @@ import {
 	__experimentalToggleGroupControl as ToggleGroupControl,
 	__experimentalToggleGroupControlOption as ToggleGroupControlOption,
 	__experimentalVStack as VStack,
+	__experimentalNumberControl as NumberControl,
 } from '@wordpress/components';
-import NumberControl from '../../../../shared/number-control';
 import { __ } from '@wordpress/i18n';
 
 import { formatNum } from '../../../utils/helpers';
@@ -73,6 +73,7 @@ export function LegendPanel({
 			</ToggleGroupControl>
 			<HStack spacing={2}>
 				<NumberControl
+					isDragEnabled={false}
 					label={__('Offset X', 'prc-chart-builder')}
 					value={legend.offsetX}
 					onChange={(value) =>
@@ -80,6 +81,7 @@ export function LegendPanel({
 					}
 				/>
 				<NumberControl
+					isDragEnabled={false}
 					label={__('Offset Y', 'prc-chart-builder')}
 					value={legend.offsetY}
 					onChange={(value) =>

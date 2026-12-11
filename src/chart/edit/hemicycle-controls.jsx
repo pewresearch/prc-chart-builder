@@ -6,8 +6,8 @@ import {
 	SelectControl,
 	ToggleControl,
 	__experimentalToolsPanel as ToolsPanel,
+	__experimentalNumberControl as NumberControl,
 } from '@wordpress/components';
-import NumberControl from '../../shared/number-control';
 import { __ } from '@wordpress/i18n';
 import { formatNum } from '../utils/helpers';
 import { WidePanelItem } from './control-ui';
@@ -62,6 +62,7 @@ function HemicycleControls({ attributes, setAttributes, clientId }) {
 						panelId={clientId}
 					>
 						<NumberControl
+							isDragEnabled={false}
 							label={__('Total Seats')}
 							help={__(
 								'Seats in the chamber. Leave empty to use the sum of party seats. Set higher than the sum to show vacant seats.'
@@ -90,6 +91,7 @@ function HemicycleControls({ attributes, setAttributes, clientId }) {
 						panelId={clientId}
 					>
 						<NumberControl
+							isDragEnabled={false}
 							label={__('Rows')}
 							help={__(
 								'Number of semicircle rows. Leave empty to fit rows to the seat count.'
@@ -118,6 +120,7 @@ function HemicycleControls({ attributes, setAttributes, clientId }) {
 						panelId={clientId}
 					>
 						<NumberControl
+							isDragEnabled={false}
 							label={__('Inner Radius')}
 							help={__(
 								'Size of the empty center as a fraction of the outer radius (0–0.9).'
@@ -161,6 +164,7 @@ function HemicycleControls({ attributes, setAttributes, clientId }) {
 						panelId={clientId}
 					>
 						<NumberControl
+							isDragEnabled={false}
 							label={__('Seat Gap')}
 							help={__(
 								'Space between seats as a fraction of seat size (0–0.9).'
@@ -222,6 +226,7 @@ function HemicycleControls({ attributes, setAttributes, clientId }) {
 							panelId={clientId}
 						>
 							<NumberControl
+								isDragEnabled={false}
 								label={__('Bar Height (px)')}
 								withInputField
 								min={4}
@@ -245,6 +250,7 @@ function HemicycleControls({ attributes, setAttributes, clientId }) {
 							panelId={clientId}
 						>
 							<NumberControl
+								isDragEnabled={false}
 								label={__('Space Above Bar (px)')}
 								withInputField
 								min={0}

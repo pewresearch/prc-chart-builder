@@ -7,8 +7,8 @@ import {
 	SelectControl,
 	ToggleControl,
 	__experimentalToolsPanel as ToolsPanel,
+	__experimentalNumberControl as NumberControl,
 } from '@wordpress/components';
-import NumberControl from '../../shared/number-control';
 import { __ } from '@wordpress/i18n';
 
 /**
@@ -87,6 +87,7 @@ function PieControls({ attributes, setAttributes, clientId }) {
 						{pie.hasPathStroke && (
 							<>
 								<NumberControl
+									isDragEnabled={false}
 									label={__('Stroke Width')}
 									withInputField
 									min={0}
@@ -119,6 +120,7 @@ function PieControls({ attributes, setAttributes, clientId }) {
 								panelId={clientId}
 							>
 								<NumberControl
+									isDragEnabled={false}
 									label={__('Explode Offset (pixels)')}
 									help={__(
 										'How far to push grouped slices outward from the center. Higher values create more separation between groups.'
@@ -160,6 +162,7 @@ function PieControls({ attributes, setAttributes, clientId }) {
 								{pie.showGroupArcs && (
 									<>
 										<NumberControl
+											isDragEnabled={false}
 											label={__('Arc Stroke Width')}
 											withInputField
 											min={0.5}

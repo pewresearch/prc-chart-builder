@@ -7,8 +7,8 @@ import {
 	RangeControl,
 	SelectControl,
 	__experimentalVStack as VStack,
+	__experimentalNumberControl as NumberControl,
 } from '@wordpress/components';
-import NumberControl from '../../shared/number-control';
 import { __ } from '@wordpress/i18n';
 
 /**
@@ -81,6 +81,7 @@ function SankeyControls({ attributes, setAttributes, curated = false }) {
 
 					<VStack spacing={2}>
 						<NumberControl
+							isDragEnabled={false}
 							label={__('Node Width (px)')}
 							help={__('Width of the rectangular node bars.')}
 							withInputField
@@ -98,6 +99,7 @@ function SankeyControls({ attributes, setAttributes, curated = false }) {
 
 					<VStack spacing={2}>
 						<NumberControl
+							isDragEnabled={false}
 							label={__('Node Padding (px)')}
 							help={__('Vertical spacing between nodes.')}
 							withInputField
@@ -115,6 +117,7 @@ function SankeyControls({ attributes, setAttributes, curated = false }) {
 
 					<VStack spacing={2}>
 						<NumberControl
+							isDragEnabled={false}
 							label={__('Border Radius (px)')}
 							help={__('Corner rounding for node rectangles.')}
 							withInputField

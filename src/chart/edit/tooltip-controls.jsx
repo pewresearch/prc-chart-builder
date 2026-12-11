@@ -17,8 +17,8 @@ import {
 	__experimentalToggleGroupControlOption as ToggleGroupControlOption,
 	ExternalLink,
 	__experimentalVStack as VStack,
+	__experimentalNumberControl as NumberControl,
 } from '@wordpress/components';
-import NumberControl from '../../shared/number-control';
 /**
  * Internal dependencies
  */
@@ -155,6 +155,7 @@ function TooltipControls({ attributes, setAttributes }) {
 						<Flex>
 							<FlexItem>
 								<NumberControl
+									isDragEnabled={false}
 									label={__('Offset X')}
 									value={getCurrentValue(
 										'tooltip',
@@ -172,6 +173,7 @@ function TooltipControls({ attributes, setAttributes }) {
 							</FlexItem>
 							<FlexItem>
 								<NumberControl
+									isDragEnabled={false}
 									label={__('Offset Y')}
 									value={getCurrentValue(
 										'tooltip',
@@ -200,6 +202,7 @@ function TooltipControls({ attributes, setAttributes }) {
 						<Flex>
 							<FlexItem>
 								<NumberControl
+									isDragEnabled={false}
 									label={__('Min Width')}
 									value={minWidth}
 									onChange={(value) =>
@@ -217,6 +220,7 @@ function TooltipControls({ attributes, setAttributes }) {
 							</FlexItem>
 							<FlexItem>
 								<NumberControl
+									isDragEnabled={false}
 									label={__('Max Width')}
 									value={maxWidth}
 									onChange={(value) =>
@@ -236,6 +240,7 @@ function TooltipControls({ attributes, setAttributes }) {
 						<Flex>
 							<FlexItem>
 								<NumberControl
+									isDragEnabled={false}
 									label={__('Min Height')}
 									value={minHeight}
 									onChange={(value) =>
@@ -253,6 +258,7 @@ function TooltipControls({ attributes, setAttributes }) {
 							</FlexItem>
 							<FlexItem>
 								<NumberControl
+									isDragEnabled={false}
 									label={__('Max Height')}
 									value={maxHeight}
 									onChange={(value) =>
@@ -443,6 +449,7 @@ function TooltipControls({ attributes, setAttributes }) {
 					</VStack>
 					<VStack spacing={2}>
 						<NumberControl
+							isDragEnabled={false}
 							label={__('Decimal Places')}
 							value={getCurrentValue('tooltip', 'toFixedDecimal')}
 							min={0}
@@ -464,6 +471,7 @@ function TooltipControls({ attributes, setAttributes }) {
 					</VStack>
 					<VStack spacing={2}>
 						<NumberControl
+							isDragEnabled={false}
 							label={__('Minimum Display Value')}
 							value={
 								getCurrentValue('tooltip', 'minDisplayValue') ??
@@ -551,6 +559,7 @@ function TooltipControls({ attributes, setAttributes }) {
 						/>
 						{deemphasizeSiblings && (
 							<NumberControl
+								isDragEnabled={false}
 								label={__('Opacity')}
 								value={getCurrentValue(
 									'tooltip',
@@ -614,6 +623,7 @@ function TooltipControls({ attributes, setAttributes }) {
 										]}
 									/>
 									<NumberControl
+										isDragEnabled={false}
 										label={__('Stroke Width')}
 										value={getCurrentValue(
 											'tooltip',

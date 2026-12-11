@@ -9,8 +9,8 @@ import {
 	ToggleControl,
 	__experimentalToolsPanel as ToolsPanel,
 	__experimentalVStack as VStack,
+	__experimentalNumberControl as NumberControl,
 } from '@wordpress/components';
-import NumberControl from '../../shared/number-control';
 import { useMemo } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 
@@ -203,6 +203,7 @@ function DotPlotControls({
 										)}
 									/>
 									<NumberControl
+										isDragEnabled={false}
 										min={1}
 										label={__('Arrowhead length')}
 										value={getCurrentValue(
@@ -222,6 +223,7 @@ function DotPlotControls({
 										}
 									/>
 									<NumberControl
+										isDragEnabled={false}
 										min={1}
 										label={__('Arrowhead width')}
 										value={getCurrentValue(
@@ -276,6 +278,7 @@ function DotPlotControls({
 									]}
 								/>
 								<NumberControl
+									isDragEnabled={false}
 									min={1}
 									label={__('Connecting line width')}
 									value={
@@ -492,6 +495,7 @@ function DotPlotControls({
 													]}
 												/>
 												<NumberControl
+													isDragEnabled={false}
 													min={1}
 													label={__('Stroke Width')}
 													value={

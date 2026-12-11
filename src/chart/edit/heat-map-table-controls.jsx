@@ -5,8 +5,8 @@ import {
 	PanelBody,
 	SelectControl,
 	__experimentalVStack as VStack,
+	__experimentalNumberControl as NumberControl,
 } from '@wordpress/components';
-import NumberControl from '../../shared/number-control';
 import { __ } from '@wordpress/i18n';
 
 import { formatNum } from '../utils/helpers';
@@ -41,6 +41,7 @@ function HeatMapTableControls({ attributes, setAttributes }) {
 				<VStack spacing={4}>
 					<VStack spacing={2}>
 						<NumberControl
+							isDragEnabled={false}
 							label={__('Cell Gap (px)')}
 							help={__('Space between cells.')}
 							withInputField
@@ -57,6 +58,7 @@ function HeatMapTableControls({ attributes, setAttributes }) {
 					</VStack>
 					<VStack spacing={2}>
 						<NumberControl
+							isDragEnabled={false}
 							label={__('Cell Radius (px)')}
 							help={__('Corner radius for each cell.')}
 							withInputField
@@ -89,6 +91,7 @@ function HeatMapTableControls({ attributes, setAttributes }) {
 					</VStack>
 					<VStack spacing={2}>
 						<NumberControl
+							isDragEnabled={false}
 							label={__('Minimum Cell Width (px)')}
 							withInputField
 							min={20}
@@ -105,6 +108,7 @@ function HeatMapTableControls({ attributes, setAttributes }) {
 					</VStack>
 					<VStack spacing={2}>
 						<NumberControl
+							isDragEnabled={false}
 							label={__('Minimum Cell Height (px)')}
 							withInputField
 							min={16}

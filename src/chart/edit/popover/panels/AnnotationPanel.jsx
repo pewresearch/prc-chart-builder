@@ -13,8 +13,8 @@ import {
 	SelectControl,
 	__experimentalText as Text,
 	__experimentalVStack as VStack,
+	__experimentalNumberControl as NumberControl,
 } from '@wordpress/components';
-import NumberControl from '../../../../shared/number-control';
 import { __ } from '@wordpress/i18n';
 
 import { formatNum } from '../../../utils/helpers';
@@ -163,6 +163,7 @@ export function AnnotationPanel({
 			{!isImage && (
 				<HStack spacing={2}>
 					<NumberControl
+						isDragEnabled={false}
 						label={__('X Position', 'prc-chart-builder')}
 						value={x}
 						onChange={(value) =>
@@ -170,6 +171,7 @@ export function AnnotationPanel({
 						}
 					/>
 					<NumberControl
+						isDragEnabled={false}
 						label={__('Y Position', 'prc-chart-builder')}
 						value={y}
 						onChange={(value) =>

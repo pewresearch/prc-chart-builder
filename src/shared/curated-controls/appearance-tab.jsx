@@ -10,8 +10,8 @@ import {
 	TextControl,
 	ToggleControl,
 	__experimentalVStack as VStack,
+	__experimentalNumberControl as NumberControl,
 } from '@wordpress/components';
-import NumberControl from '../number-control';
 import { useEffect, useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 
@@ -72,6 +72,7 @@ function TickLabelMaxWidthControl({ axisKey, axis, updateAttributeForDevice }) {
 				/>
 			</div>
 			<NumberControl
+				isDragEnabled={false}
 				hideLabelFromVision
 				label={__('Tick label max width', 'prc-chart-builder')}
 				value={axis.tickLabels?.maxWidth}
@@ -441,6 +442,7 @@ export default function AppearanceTab({ chartAttributes, setAttributes }) {
 							<Flex gap={4}>
 								<FlexItem>
 									<NumberControl
+										isDragEnabled={false}
 										label={__(
 											'Minimum',
 											'prc-chart-builder'
@@ -481,6 +483,7 @@ export default function AppearanceTab({ chartAttributes, setAttributes }) {
 								</FlexItem>
 								<FlexItem>
 									<NumberControl
+										isDragEnabled={false}
 										label={__(
 											'Maximum',
 											'prc-chart-builder'
@@ -531,6 +534,7 @@ export default function AppearanceTab({ chartAttributes, setAttributes }) {
 							{Boolean(independentAxis.active) && (
 								<>
 									<NumberControl
+										isDragEnabled={false}
 										label={__(
 											'Number of ticks',
 											'prc-chart-builder'
@@ -718,6 +722,7 @@ export default function AppearanceTab({ chartAttributes, setAttributes }) {
 								<Flex gap={4}>
 									<FlexItem>
 										<NumberControl
+											isDragEnabled={false}
 											label={__(
 												'Minimum',
 												'prc-chart-builder'
@@ -757,6 +762,7 @@ export default function AppearanceTab({ chartAttributes, setAttributes }) {
 									</FlexItem>
 									<FlexItem>
 										<NumberControl
+											isDragEnabled={false}
 											label={__(
 												'Maximum',
 												'prc-chart-builder'
@@ -806,6 +812,7 @@ export default function AppearanceTab({ chartAttributes, setAttributes }) {
 								{Boolean(dependentAxis.active) && (
 									<>
 										<NumberControl
+											isDragEnabled={false}
 											label={__(
 												'Number of ticks',
 												'prc-chart-builder'
@@ -941,6 +948,7 @@ export default function AppearanceTab({ chartAttributes, setAttributes }) {
 											__nextHasNoMarginBottom
 										/>
 										<NumberControl
+											isDragEnabled={false}
 											label={__(
 												'Abbreviated tick to set decimal place (when applicable)',
 												'prc-chart-builder'

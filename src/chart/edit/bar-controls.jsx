@@ -6,8 +6,8 @@ import {
 	PanelBody,
 	ToggleControl,
 	__experimentalVStack as VStack,
+	__experimentalNumberControl as NumberControl,
 } from '@wordpress/components';
-import NumberControl from '../../shared/number-control';
 import { __ } from '@wordpress/i18n';
 /**
  * Internal dependencies
@@ -109,6 +109,7 @@ function BarControls({ attributes, setAttributes }) {
 					{effectiveType === 'bar' && (
 						<VStack spacing={2}>
 							<NumberControl
+								isDragEnabled={false}
 								label={__('Bar Group Padding')}
 								withInputField
 								min={0}
@@ -133,6 +134,7 @@ function BarControls({ attributes, setAttributes }) {
 					{!isMarimekko && (
 						<VStack spacing={2}>
 							<NumberControl
+								isDragEnabled={false}
 								label={__('Individual Bar Padding')}
 								withInputField
 								min={0}
@@ -181,6 +183,7 @@ function BarControls({ attributes, setAttributes }) {
 										]}
 									/>
 									<NumberControl
+										isDragEnabled={false}
 										__next40pxDefaultSize
 										label={__(
 											'Bar stroke width',
@@ -210,6 +213,7 @@ function BarControls({ attributes, setAttributes }) {
 					{chartType === 'exploded-bar' && (
 						<VStack spacing={2}>
 							<NumberControl
+								isDragEnabled={false}
 								label={__('Exploded Bar Column Gap')}
 								withInputField
 								step={1}

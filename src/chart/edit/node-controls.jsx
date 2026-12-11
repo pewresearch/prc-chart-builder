@@ -7,8 +7,8 @@ import {
 	FlexItem,
 	PanelBody,
 	SelectControl,
+	__experimentalNumberControl as NumberControl,
 } from '@wordpress/components';
-import NumberControl from '../../shared/number-control';
 import { useMemo } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 /**
@@ -86,6 +86,7 @@ const NodeControls = ({ attributes, setAttributes, chartType }) => {
 							<Flex>
 								<FlexItem style={{ width: '50%' }}>
 									<NumberControl
+										isDragEnabled={false}
 										min={1}
 										label={__('Min radius (px)')}
 										value={
@@ -110,6 +111,7 @@ const NodeControls = ({ attributes, setAttributes, chartType }) => {
 								</FlexItem>
 								<FlexItem style={{ width: '50%' }}>
 									<NumberControl
+										isDragEnabled={false}
 										min={1}
 										label={__('Max radius (px)')}
 										value={
@@ -163,6 +165,7 @@ const NodeControls = ({ attributes, setAttributes, chartType }) => {
 					</>
 				)}
 				<NumberControl
+					isDragEnabled={false}
 					min={1}
 					label={
 						hasVariableSize
@@ -186,6 +189,7 @@ const NodeControls = ({ attributes, setAttributes, chartType }) => {
 					}}
 				/>
 				<NumberControl
+					isDragEnabled={false}
 					min={1}
 					label={__('Node Stroke Width')}
 					value={getCurrentValue('nodes', 'pointStrokeWidth')}
@@ -214,6 +218,7 @@ const NodeControls = ({ attributes, setAttributes, chartType }) => {
 					}}
 				/>
 				<NumberControl
+					isDragEnabled={false}
 					min={0}
 					max={1}
 					step={0.1}

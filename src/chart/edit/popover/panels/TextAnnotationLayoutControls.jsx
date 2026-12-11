@@ -11,8 +11,8 @@ import {
 	SelectControl,
 	__experimentalText as Text,
 	__experimentalVStack as VStack,
+	__experimentalNumberControl as NumberControl,
 } from '@wordpress/components';
-import NumberControl from '../../../../shared/number-control';
 import { __ } from '@wordpress/i18n';
 
 const TEXT_ANCHOR_OPTIONS = [
@@ -78,6 +78,7 @@ export function TextAnnotationLayoutControls({
 				onChange={(value) => onChange('verticalAnchor', value)}
 			/>
 			<NumberControl
+				isDragEnabled={false}
 				label={__('Rotation (degrees)', 'prc-chart-builder')}
 				value={rotation}
 				onChange={(value) => onChange('rotation', value)}
@@ -85,6 +86,7 @@ export function TextAnnotationLayoutControls({
 				max={360}
 			/>
 			<NumberControl
+				isDragEnabled={false}
 				label={__('Max Width', 'prc-chart-builder')}
 				value={maxWidth}
 				onChange={(value) => onChange('maxWidth', value)}
@@ -92,6 +94,7 @@ export function TextAnnotationLayoutControls({
 				help={maxWidthHelp}
 			/>
 			<NumberControl
+				isDragEnabled={false}
 				label={__('Opacity', 'prc-chart-builder')}
 				value={opacity}
 				onChange={(value) => onChange('opacity', value)}

@@ -13,8 +13,8 @@ import {
 	__experimentalToggleGroupControl as ToggleGroupControl,
 	__experimentalToggleGroupControlOption as ToggleGroupControlOption,
 	__experimentalVStack as VStack,
+	__experimentalNumberControl as NumberControl,
 } from '@wordpress/components';
-import NumberControl from '../../shared/number-control';
 import { __ } from '@wordpress/i18n';
 /**
  * Internal dependencies
@@ -112,6 +112,7 @@ function NetValueSideControls({
 
 			<VStack spacing={2}>
 				<NumberControl
+					isDragEnabled={false}
 					label={__('Offset from bar (px)')}
 					withInputField
 					min={0}
@@ -129,6 +130,7 @@ function NetValueSideControls({
 				<Flex>
 					<FlexItem>
 						<NumberControl
+							isDragEnabled={false}
 							label={__('Offset X')}
 							value={sideData.labelPositionDX ?? 0}
 							onChange={(value) =>
@@ -143,6 +145,7 @@ function NetValueSideControls({
 					</FlexItem>
 					<FlexItem>
 						<NumberControl
+							isDragEnabled={false}
 							label={__('Offset Y')}
 							value={sideData.labelPositionDY ?? 0}
 							onChange={(value) =>
@@ -198,6 +201,7 @@ function NetValueSideControls({
 
 			<VStack spacing={2}>
 				<NumberControl
+					isDragEnabled={false}
 					label={__('Decimal Places')}
 					value={sideData.toFixedDecimal ?? 0}
 					min={0}

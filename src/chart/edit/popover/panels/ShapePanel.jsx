@@ -13,8 +13,8 @@ import {
 	__experimentalText as Text,
 	Button,
 	RangeControl,
+	__experimentalNumberControl as NumberControl,
 } from '@wordpress/components';
-import NumberControl from '../../../../shared/number-control';
 
 import { useShapeCustomizations } from '../hooks';
 import { formatDisplayValue, generateElementKey } from '../utils';
@@ -105,6 +105,7 @@ export function ShapePanel({
 			/>
 
 			<NumberControl
+				isDragEnabled={false}
 				label={__('Stroke Width', 'prc-chart-builder')}
 				value={strokeWidth}
 				onChange={(val) =>

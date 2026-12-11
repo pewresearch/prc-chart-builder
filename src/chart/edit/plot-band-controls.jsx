@@ -38,8 +38,8 @@ import {
 	__experimentalSpacer as Spacer,
 	ToggleControl,
 	__experimentalVStack as VStack,
+	__experimentalNumberControl as NumberControl,
 } from '@wordpress/components';
-import NumberControl from '../../shared/number-control';
 import { useInstanceId } from '@wordpress/compose';
 import { dateI18n, getDate } from '@wordpress/date';
 import { __, sprintf } from '@wordpress/i18n';
@@ -145,7 +145,12 @@ function RangePicker({ label, value, onChange, scale }) {
 
 	if (scale !== 'time') {
 		return (
-			<NumberControl label={label} value={value} onChange={onChange} />
+			<NumberControl
+				isDragEnabled={false}
+				label={label}
+				value={value}
+				onChange={onChange}
+			/>
 		);
 	}
 
@@ -267,6 +272,7 @@ function PlotBandDrawerItem({
 						{__('Label Positioning', 'prc-chart-builder')}
 					</StyledLabel>
 					<NumberControl
+						isDragEnabled={false}
 						label={__('Rotation (degrees)')}
 						value={readPlotBandLabelRotation(label)}
 						onChange={(value) =>
@@ -293,6 +299,7 @@ function PlotBandDrawerItem({
 					<FlexBlock>
 						<FlexItem>
 							<NumberControl
+								isDragEnabled={false}
 								label={__('X Offset')}
 								value={label.dx}
 								onChange={(value) =>
@@ -304,6 +311,7 @@ function PlotBandDrawerItem({
 						</FlexItem>
 						<FlexItem>
 							<NumberControl
+								isDragEnabled={false}
 								label={__('Y Offset')}
 								value={label.dy}
 								onChange={(value) =>
@@ -380,6 +388,7 @@ function PlotBandDrawerItem({
 							/>
 							{patternSupportsStrokeWidth(patternType) && (
 								<NumberControl
+									isDragEnabled={false}
 									__next40pxDefaultSize
 									className="prc-chart-controls__plot-band-pattern-stroke-width"
 									label={__(
@@ -442,6 +451,7 @@ function PlotBandDrawerItem({
 						]}
 					/>
 					<NumberControl
+						isDragEnabled={false}
 						label={__('Band Opacity')}
 						value={band.fillOpacity}
 						onChange={(val) =>

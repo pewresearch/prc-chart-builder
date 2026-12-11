@@ -8,8 +8,8 @@ import {
 	TextControl,
 	ToggleControl,
 	__experimentalToolsPanel as ToolsPanel,
+	__experimentalNumberControl as NumberControl,
 } from '@wordpress/components';
-import NumberControl from '../../shared/number-control';
 import { __ } from '@wordpress/i18n';
 /**
  * Internal dependencies
@@ -70,6 +70,7 @@ function DiffColumnControls({ attributes, setAttributes, clientId }) {
 						panelId={clientId}
 					>
 						<NumberControl
+							isDragEnabled={false}
 							label={__('Column Width')}
 							withInputField
 							min={0}
@@ -98,6 +99,7 @@ function DiffColumnControls({ attributes, setAttributes, clientId }) {
 						panelId={clientId}
 					>
 						<NumberControl
+							isDragEnabled={false}
 							label={__('Column Gap')}
 							withInputField
 							step={1}
@@ -126,6 +128,7 @@ function DiffColumnControls({ attributes, setAttributes, clientId }) {
 						panelId={clientId}
 					>
 						<NumberControl
+							isDragEnabled={false}
 							label={__('Height Offset')}
 							withInputField
 							min={0}

@@ -5,8 +5,8 @@ import {
 	PanelBody,
 	SelectControl,
 	__experimentalToolsPanel as ToolsPanel,
+	__experimentalNumberControl as NumberControl,
 } from '@wordpress/components';
-import NumberControl from '../../shared/number-control';
 import { __ } from '@wordpress/i18n';
 import { formatNum } from '../utils/helpers';
 import { WidePanelItem } from './control-ui';
@@ -138,6 +138,7 @@ function WaffleControls({ attributes, setAttributes, clientId }) {
 						panelId={clientId}
 					>
 						<NumberControl
+							isDragEnabled={false}
 							label={__('Grid Columns')}
 							help={__(
 								'Number of cells across. With clamp/auto, the grid still fits the chart width.'
@@ -161,6 +162,7 @@ function WaffleControls({ attributes, setAttributes, clientId }) {
 						panelId={clientId}
 					>
 						<NumberControl
+							isDragEnabled={false}
 							label={__('Grid Rows')}
 							help={__('Number of cells tall.')}
 							withInputField
@@ -215,6 +217,7 @@ function WaffleControls({ attributes, setAttributes, clientId }) {
 							panelId={clientId}
 						>
 							<NumberControl
+								isDragEnabled={false}
 								label={__('Cell Size (px)')}
 								help={
 									cellSizeMode === 'clamp'
@@ -246,6 +249,7 @@ function WaffleControls({ attributes, setAttributes, clientId }) {
 						panelId={clientId}
 					>
 						<NumberControl
+							isDragEnabled={false}
 							label={__('Full Grid Represents (max)')}
 							help={
 								displayMode === 'portion'
@@ -302,6 +306,7 @@ function WaffleControls({ attributes, setAttributes, clientId }) {
 						panelId={clientId}
 					>
 						<NumberControl
+							isDragEnabled={false}
 							label={__('Cell Gap')}
 							help={__(
 								'Padding between cells as a fraction of cell size (0–0.5).'
@@ -325,6 +330,7 @@ function WaffleControls({ attributes, setAttributes, clientId }) {
 						panelId={clientId}
 					>
 						<NumberControl
+							isDragEnabled={false}
 							label={__('Cell Radius (px)')}
 							help={__('Corner radius for square cells.')}
 							withInputField

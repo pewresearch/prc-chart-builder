@@ -9,8 +9,8 @@ import {
 	RangeControl,
 	ToggleControl,
 	__experimentalToolsPanel as ToolsPanel,
+	__experimentalNumberControl as NumberControl,
 } from '@wordpress/components';
-import NumberControl from '../../shared/number-control';
 import { __ } from '@wordpress/i18n';
 /**
  * Internal dependencies
@@ -56,6 +56,7 @@ function DivergingBarControls({ attributes, setAttributes, clientId }) {
 					panelId={clientId}
 				>
 					<NumberControl
+						isDragEnabled={false}
 						label={__('Bar Padding')}
 						withInputField
 						min={0}
@@ -143,6 +144,7 @@ function DivergingBarControls({ attributes, setAttributes, clientId }) {
 								</StyledLabel>
 							</PanelDescription>
 							<NumberControl
+								isDragEnabled={false}
 								label={__('Offset X')}
 								value={neutralBar.offsetX}
 								disabled={!neutralBar.active}
@@ -175,6 +177,7 @@ function DivergingBarControls({ attributes, setAttributes, clientId }) {
 								<StyledLabel>Separator Positioning</StyledLabel>
 							</PanelDescription>
 							<NumberControl
+								isDragEnabled={false}
 								label={__('Offset X')}
 								value={neutralBar.separatorOffsetX}
 								disabled={!neutralBar.separator}
@@ -373,6 +376,7 @@ function SecondaryOverlayControls({ attributes, setAttributes, clientId }) {
 					panelId={`${clientId}-secondary`}
 				>
 					<NumberControl
+						isDragEnabled={false}
 						label={__('Stroke Width')}
 						value={secondary.strokeWidth ?? 0.5}
 						disabled={!secondaryActive}
@@ -472,6 +476,7 @@ function SecondaryOverlayControls({ attributes, setAttributes, clientId }) {
 									]}
 								/>
 								<NumberControl
+									isDragEnabled={false}
 									label={__('Stroke Width')}
 									value={catStyle.strokeWidth ?? ''}
 									min={0}

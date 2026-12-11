@@ -7,8 +7,8 @@ import {
 	__experimentalVStack as VStack,
 	Flex,
 	FlexItem,
+	__experimentalNumberControl as NumberControl,
 } from '@wordpress/components';
-import NumberControl from '../number-control';
 import { __ } from '@wordpress/i18n';
 
 import { formatOptionalInteger } from '../../chart/utils/helpers';
@@ -54,6 +54,7 @@ export default function TickLabelPositionControls({
 			<Flex gap={4}>
 				<FlexItem>
 					<NumberControl
+						isDragEnabled={false}
 						label={__('Offset X', 'prc-chart-builder')}
 						value={tickLabels.dx}
 						onChange={(value) =>
@@ -63,6 +64,7 @@ export default function TickLabelPositionControls({
 				</FlexItem>
 				<FlexItem>
 					<NumberControl
+						isDragEnabled={false}
 						label={__('Offset Y', 'prc-chart-builder')}
 						value={tickLabels.dy}
 						onChange={(value) =>

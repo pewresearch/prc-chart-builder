@@ -13,8 +13,8 @@ import {
 	__experimentalVStack as VStack,
 	__experimentalText as Text,
 	Button,
+	__experimentalNumberControl as NumberControl,
 } from '@wordpress/components';
-import NumberControl from '../../../../shared/number-control';
 
 import { useLabelCustomizations } from '../hooks';
 import { generateElementKey, POSITION_DISABLED_CHART_TYPES } from '../utils';
@@ -110,12 +110,14 @@ export function LabelPanel({
 					) : (
 						<HStack spacing={2}>
 							<NumberControl
+								isDragEnabled={false}
 								label={__('Offset X', 'prc-chart-builder')}
 								value={positionDx}
 								onChange={(v) => handlePositionChange('dx', v)}
 								step={1}
 							/>
 							<NumberControl
+								isDragEnabled={false}
 								label={__('Offset Y', 'prc-chart-builder')}
 								value={positionDy}
 								onChange={(v) => handlePositionChange('dy', v)}
@@ -153,6 +155,7 @@ export function LabelPanel({
 					/>
 
 					<NumberControl
+						isDragEnabled={false}
 						label={__('Max Width', 'prc-chart-builder')}
 						value={maxWidth}
 						onChange={(v) =>

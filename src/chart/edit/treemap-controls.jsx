@@ -8,8 +8,8 @@ import {
 	SelectControl,
 	ToggleControl,
 	__experimentalVStack as VStack,
+	__experimentalNumberControl as NumberControl,
 } from '@wordpress/components';
-import NumberControl from '../../shared/number-control';
 import { __ } from '@wordpress/i18n';
 
 /**
@@ -76,6 +76,7 @@ function TreemapControls({ attributes, setAttributes }) {
 
 					<VStack spacing={2}>
 						<NumberControl
+							isDragEnabled={false}
 							label={__('Inner Padding (px)')}
 							help={__(
 								'Spacing between sibling rectangles within a group.'
@@ -95,6 +96,7 @@ function TreemapControls({ attributes, setAttributes }) {
 
 					<VStack spacing={2}>
 						<NumberControl
+							isDragEnabled={false}
 							label={__('Outer Padding (px)')}
 							help={__('Spacing between parent and child nodes.')}
 							withInputField
@@ -117,6 +119,7 @@ function TreemapControls({ attributes, setAttributes }) {
 
 					<VStack spacing={2}>
 						<NumberControl
+							isDragEnabled={false}
 							label={__('Stroke Width (px)')}
 							help={__(
 								'Width of the border around each rectangle.'
@@ -136,6 +139,7 @@ function TreemapControls({ attributes, setAttributes }) {
 
 					<VStack spacing={2}>
 						<NumberControl
+							isDragEnabled={false}
 							label={__('Border Radius (px)')}
 							help={__('Corner rounding for treemap rectangles.')}
 							withInputField

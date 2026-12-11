@@ -14,8 +14,8 @@ import {
 	Button,
 	RangeControl,
 	TextControl,
+	__experimentalNumberControl as NumberControl,
 } from '@wordpress/components';
-import NumberControl from '../../../../shared/number-control';
 
 import { useErrorBarCustomizations } from '../hooks/useErrorBarCustomizations';
 import { formatDisplayValue, generateElementKey } from '../utils';
@@ -75,6 +75,7 @@ export function ErrorBarPanel({
 			/>
 
 			<NumberControl
+				isDragEnabled={false}
 				label={__('Stroke Width', 'prc-chart-builder')}
 				value={strokeWidth}
 				onChange={(val) =>

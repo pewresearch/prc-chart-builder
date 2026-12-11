@@ -13,8 +13,8 @@ import {
 	__experimentalText as Text,
 	Button,
 	RangeControl,
+	__experimentalNumberControl as NumberControl,
 } from '@wordpress/components';
-import NumberControl from '../../../../shared/number-control';
 
 import { useSegmentCustomizations } from '../hooks';
 import {
@@ -80,6 +80,7 @@ export function LineSegmentPanel({
 			/>
 
 			<NumberControl
+				isDragEnabled={false}
 				label={__('Line width', 'prc-chart-builder')}
 				value={strokeWidth}
 				onChange={(val) =>

@@ -1,8 +1,10 @@
 /**
  * WordPress dependencies
  */
-import { SelectControl } from '@wordpress/components';
-import NumberControl from '../../shared/number-control';
+import {
+	SelectControl,
+	__experimentalNumberControl as NumberControl,
+} from '@wordpress/components';
 import { useMemo } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 
@@ -61,6 +63,7 @@ function BeeSwarmControls({ attributes, setAttributes }) {
 			/>
 			{layoutMode === 'dodge' && (
 				<NumberControl
+					isDragEnabled={false}
 					label={__('Swarm spread')}
 					value={getCurrentValue('beeSwarm', 'swarmSpread') ?? 24}
 					min={0}
@@ -97,6 +100,7 @@ function BeeSwarmControls({ attributes, setAttributes }) {
 						)}
 					/>
 					<NumberControl
+						isDragEnabled={false}
 						label={__('Force strength')}
 						value={
 							getCurrentValue('beeSwarm', 'forceStrength') ?? 0.1

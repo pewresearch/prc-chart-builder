@@ -28,8 +28,8 @@ import {
 	SelectControl,
 	ToggleControl,
 	__experimentalVStack as VStack,
+	__experimentalNumberControl as NumberControl,
 } from '@wordpress/components';
-import NumberControl from '../../shared/number-control';
 import { __ } from '@wordpress/i18n';
 import { chevronDown, chevronUp, copy, plus, trash } from '@wordpress/icons';
 
@@ -236,6 +236,7 @@ function AnnotationDrawerItem({
 							<FlexBlock>
 								<FlexItem>
 									<NumberControl
+										isDragEnabled={false}
 										label={__('X Position')}
 										value={annotation.x}
 										onChange={(value) => {
@@ -249,6 +250,7 @@ function AnnotationDrawerItem({
 								</FlexItem>
 								<FlexItem>
 									<NumberControl
+										isDragEnabled={false}
 										label={__('Y Position')}
 										value={annotation.y}
 										onChange={(value) => {
@@ -422,6 +424,7 @@ function AnnotationDrawerItem({
 								}}
 							/>
 							<NumberControl
+								isDragEnabled={false}
 								label={__('Rotation (degrees)')}
 								value={annotation.rotation}
 								onChange={(value) => {
@@ -435,6 +438,7 @@ function AnnotationDrawerItem({
 								max={360}
 							/>
 							<NumberControl
+								isDragEnabled={false}
 								label={__('Max Width')}
 								value={annotation.maxWidth}
 								onChange={(value) => {
@@ -471,6 +475,7 @@ function AnnotationDrawerItem({
 								]}
 							/>
 							<NumberControl
+								isDragEnabled={false}
 								label={__('Opacity')}
 								value={annotation.opacity}
 								onChange={(val) => {

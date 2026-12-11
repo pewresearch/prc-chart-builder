@@ -11,8 +11,8 @@ import {
 	__experimentalHStack as HStack,
 	__experimentalVStack as VStack,
 	__experimentalText as Text,
+	__experimentalNumberControl as NumberControl,
 } from '@wordpress/components';
-import NumberControl from '../../../../shared/number-control';
 
 import { useTickLabelCustomizations } from '../hooks';
 import { TextStyleControls } from './TextStyleControls';
@@ -72,6 +72,7 @@ export function TickLabelPanel({
 
 			<HStack spacing={2}>
 				<NumberControl
+					isDragEnabled={false}
 					label={__('Offset X', 'prc-chart-builder')}
 					value={offsetX}
 					onChange={(v) =>
@@ -83,6 +84,7 @@ export function TickLabelPanel({
 					step={1}
 				/>
 				<NumberControl
+					isDragEnabled={false}
 					label={__('Offset Y', 'prc-chart-builder')}
 					value={offsetY}
 					onChange={(v) =>

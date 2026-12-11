@@ -5,8 +5,8 @@ import {
 	SelectControl,
 	ToggleControl,
 	__experimentalVStack as VStack,
+	__experimentalNumberControl as NumberControl,
 } from '@wordpress/components';
-import NumberControl from '../number-control';
 import { useMemo } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 
@@ -679,6 +679,7 @@ export default function DataTab({ chartAttributes, onChange, setAttributes }) {
 											__nextHasNoMarginBottom
 										/>
 										<NumberControl
+											isDragEnabled={false}
 											label={__(
 												'Break height',
 												'prc-chart-builder'

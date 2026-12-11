@@ -18,8 +18,8 @@ import {
 	AnglePickerControl,
 	__experimentalToggleGroupControl as ToggleGroupControl,
 	__experimentalToggleGroupControlOption as ToggleGroupControlOption,
+	__experimentalNumberControl as NumberControl,
 } from '@wordpress/components';
-import NumberControl from '../../shared/number-control';
 /**
  * Internal dependencies
  */
@@ -135,6 +135,7 @@ function IndependentAxisControls({ attributes, setAttributes }) {
 					}
 				/>
 				<NumberControl
+					isDragEnabled={false}
 					label={__('Label Padding')}
 					help={__(
 						'Determines the space between the label and the axis'
@@ -157,6 +158,7 @@ function IndependentAxisControls({ attributes, setAttributes }) {
 					}}
 				/>
 				<NumberControl
+					isDragEnabled={false}
 					label={__('Label Width')}
 					help={__(
 						'Determines the width of the label. Shorten to break label to multiple lines.'
@@ -277,6 +279,7 @@ function IndependentAxisControls({ attributes, setAttributes }) {
 				<Flex>
 					<FlexItem>
 						<NumberControl
+							isDragEnabled={false}
 							label={__('Minimum')}
 							value={domainBoundValue(0)}
 							placeholder={domainBoundPlaceholder(0)}
@@ -292,6 +295,7 @@ function IndependentAxisControls({ attributes, setAttributes }) {
 					</FlexItem>
 					<FlexItem>
 						<NumberControl
+							isDragEnabled={false}
 							label={__('Maximum')}
 							value={domainBoundValue(1)}
 							placeholder={domainBoundPlaceholder(1)}
@@ -326,6 +330,7 @@ function IndependentAxisControls({ attributes, setAttributes }) {
 					}
 				/>
 				<NumberControl
+					isDragEnabled={false}
 					label={__('Number of ticks')}
 					value={getCurrentValue('independentAxis', 'tickCount')}
 					disableUnits
@@ -389,6 +394,7 @@ function IndependentAxisControls({ attributes, setAttributes }) {
 							}
 						/>
 						<NumberControl
+							isDragEnabled={false}
 							label={__(
 								'Abbreviated tick to set decimal place (when applicable)'
 							)}
@@ -510,6 +516,7 @@ function IndependentAxisControls({ attributes, setAttributes }) {
 				<Flex>
 					<FlexItem>
 						<NumberControl
+							isDragEnabled={false}
 							label={__('Offset X')}
 							value={
 								getCurrentValue('independentAxis', 'tickLabels')
@@ -532,6 +539,7 @@ function IndependentAxisControls({ attributes, setAttributes }) {
 					</FlexItem>
 					<FlexItem>
 						<NumberControl
+							isDragEnabled={false}
 							label={__('Offset Y')}
 							value={
 								getCurrentValue('independentAxis', 'tickLabels')
@@ -572,6 +580,7 @@ function IndependentAxisControls({ attributes, setAttributes }) {
 					}}
 				/>
 				<NumberControl
+					isDragEnabled={false}
 					label={__('Tick Label Max Width')}
 					value={
 						getCurrentValue('independentAxis', 'tickLabels')
@@ -649,6 +658,7 @@ function IndependentAxisControls({ attributes, setAttributes }) {
 					updateAttributeForDevice={updateAttributeForDevice}
 				/>
 				<NumberControl
+					isDragEnabled={false}
 					label={__('Grid Opacity')}
 					value={
 						getCurrentValue('independentAxis', 'grid')

@@ -15,8 +15,8 @@ import {
 	TextControl,
 	ToggleControl,
 	__experimentalVStack as VStack,
+	__experimentalNumberControl as NumberControl,
 } from '@wordpress/components';
-import NumberControl from '../../../../shared/number-control';
 import { __ } from '@wordpress/i18n';
 
 import WizardControlTip from '../../../../shared/wizard-ui/wizard-control-tip';
@@ -157,6 +157,7 @@ function ImagePositionControls({ annotation, onUpdate, panelKeys, surface }) {
 		<HStack key="coordinates" spacing={2} alignment="stretch">
 			<FlexBlock>
 				<NumberControl
+					isDragEnabled={false}
 					label={__('X Position', 'prc-chart-builder')}
 					value={annotation?.x}
 					onChange={(value) =>
@@ -166,6 +167,7 @@ function ImagePositionControls({ annotation, onUpdate, panelKeys, surface }) {
 			</FlexBlock>
 			<FlexBlock>
 				<NumberControl
+					isDragEnabled={false}
 					label={__('Y Position', 'prc-chart-builder')}
 					value={annotation?.y}
 					onChange={(value) =>
@@ -266,6 +268,7 @@ export function ImageAnnotationFields({
 			<HStack spacing={2} alignment="stretch">
 				<FlexBlock>
 					<NumberControl
+						isDragEnabled={false}
 						label={__('Width', 'prc-chart-builder')}
 						value={width}
 						min={1}
@@ -282,6 +285,7 @@ export function ImageAnnotationFields({
 				</FlexBlock>
 				<FlexBlock>
 					<NumberControl
+						isDragEnabled={false}
 						label={__('Height', 'prc-chart-builder')}
 						value={height}
 						min={1}
@@ -330,6 +334,7 @@ export function ImageAnnotationFields({
 				}
 			/>
 			<NumberControl
+				isDragEnabled={false}
 				label={__('Opacity', 'prc-chart-builder')}
 				value={opacity}
 				min={0}

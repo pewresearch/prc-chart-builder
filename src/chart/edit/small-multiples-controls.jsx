@@ -6,8 +6,8 @@ import {
 	SelectControl,
 	ToggleControl,
 	__experimentalToolsPanel as ToolsPanel,
+	__experimentalNumberControl as NumberControl,
 } from '@wordpress/components';
-import NumberControl from '../../shared/number-control';
 import { __ } from '@wordpress/i18n';
 
 /**
@@ -87,6 +87,7 @@ function SmallMultiplesControls({ attributes, setAttributes, clientId }) {
 						panelId={clientId}
 					>
 						<NumberControl
+							isDragEnabled={false}
 							label={__('Columns')}
 							help={__(
 								'Desktop column count. Viewport overrides and narrow containers can restack to fewer columns.'
@@ -111,6 +112,7 @@ function SmallMultiplesControls({ attributes, setAttributes, clientId }) {
 						panelId={clientId}
 					>
 						<NumberControl
+							isDragEnabled={false}
 							label={__('Panel Height (px)')}
 							help={__(
 								'Height of each panel, title included. The chart grows by one panel height per row, so restacking on narrow screens keeps panels this tall.'
@@ -136,6 +138,7 @@ function SmallMultiplesControls({ attributes, setAttributes, clientId }) {
 						panelId={clientId}
 					>
 						<NumberControl
+							isDragEnabled={false}
 							label={__('Min Panel Width (px)')}
 							help={__(
 								'When the chart is too narrow for the requested columns, restack until each panel is at least this wide. Lower it (e.g. 80) to fit more columns on a 640px chart.'
@@ -161,6 +164,7 @@ function SmallMultiplesControls({ attributes, setAttributes, clientId }) {
 						panelId={clientId}
 					>
 						<NumberControl
+							isDragEnabled={false}
 							label={__('Horizontal gap (px)')}
 							help={__(
 								'Space between columns. Raise this when adjacent x-axes collide.'
@@ -180,6 +184,7 @@ function SmallMultiplesControls({ attributes, setAttributes, clientId }) {
 							}}
 						/>
 						<NumberControl
+							isDragEnabled={false}
 							label={__('Vertical gap (px)')}
 							help={__('Space between rows of panels.')}
 							withInputField

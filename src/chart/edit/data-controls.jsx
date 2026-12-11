@@ -10,8 +10,8 @@ import {
 	SelectControl,
 	ToggleControl,
 	__experimentalVStack as VStack,
+	__experimentalNumberControl as NumberControl,
 } from '@wordpress/components';
-import NumberControl from '../../shared/number-control';
 import { useMemo } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 
@@ -710,6 +710,7 @@ function DataControls({ attributes, setAttributes }) {
 												]}
 											/>
 											<NumberControl
+												isDragEnabled={false}
 												label={__('Break Height')}
 												withInputField
 												step={1}

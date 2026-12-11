@@ -15,8 +15,8 @@ import {
 	SelectControl,
 	__experimentalText as Text,
 	__experimentalVStack as VStack,
+	__experimentalNumberControl as NumberControl,
 } from '@wordpress/components';
-import NumberControl from '../../../../shared/number-control';
 import { __ } from '@wordpress/i18n';
 
 import { formatNum } from '../../../utils/helpers';
@@ -77,6 +77,7 @@ export function PlotBandLabelPanel({
 
 			<HStack spacing={2}>
 				<NumberControl
+					isDragEnabled={false}
 					label={__('X Offset', 'prc-chart-builder')}
 					value={labelStyle.dx ?? 0}
 					onChange={(value) =>
@@ -84,6 +85,7 @@ export function PlotBandLabelPanel({
 					}
 				/>
 				<NumberControl
+					isDragEnabled={false}
 					label={__('Y Offset', 'prc-chart-builder')}
 					value={labelStyle.dy ?? 0}
 					onChange={(value) =>

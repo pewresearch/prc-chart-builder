@@ -15,8 +15,8 @@ import {
 	__experimentalToggleGroupControl as ToggleGroupControl,
 	__experimentalToggleGroupControlOption as ToggleGroupControlOption,
 	__experimentalVStack as VStack,
+	__experimentalNumberControl as NumberControl,
 } from '@wordpress/components';
-import NumberControl from '../../shared/number-control';
 import { __ } from '@wordpress/i18n';
 /**
  * Internal dependencies
@@ -344,6 +344,7 @@ function LabelControls({ attributes, setAttributes, curated = false }) {
 									</VStack>
 									<VStack spacing={2}>
 										<NumberControl
+											isDragEnabled={false}
 											label={__('Label Min Area (px²)')}
 											help={__(
 												'Minimum rectangle area (in square pixels) required to show a label. Increase to hide labels on small rectangles.'
@@ -430,6 +431,7 @@ function LabelControls({ attributes, setAttributes, curated = false }) {
 							<Flex>
 								<FlexItem>
 									<NumberControl
+										isDragEnabled={false}
 										label={__('Offset X')}
 										value={getCurrentValue(
 											'labels',
@@ -448,6 +450,7 @@ function LabelControls({ attributes, setAttributes, curated = false }) {
 								</FlexItem>
 								<FlexItem>
 									<NumberControl
+										isDragEnabled={false}
 										label={__('Offset Y')}
 										value={getCurrentValue(
 											'labels',
@@ -550,6 +553,7 @@ function LabelControls({ attributes, setAttributes, curated = false }) {
 								</VStack>
 								<VStack spacing={2}>
 									<NumberControl
+										isDragEnabled={false}
 										label={__('Decimal Places')}
 										value={getCurrentValue(
 											'labels',
@@ -577,6 +581,7 @@ function LabelControls({ attributes, setAttributes, curated = false }) {
 								</VStack>
 								<VStack spacing={2}>
 									<NumberControl
+										isDragEnabled={false}
 										label={__('Minimum Display Value')}
 										value={
 											getCurrentValue(
@@ -693,6 +698,7 @@ function LabelControls({ attributes, setAttributes, curated = false }) {
 						{(isBarLabelChart || 'marimekko' === chartType) && (
 							<VStack spacing={2}>
 								<NumberControl
+									isDragEnabled={false}
 									label={__('Label Cutoff')}
 									value={getCurrentValue(
 										'labels',

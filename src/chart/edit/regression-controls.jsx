@@ -10,8 +10,8 @@ import {
 	ToggleControl,
 	__experimentalToolsPanel as ToolsPanel,
 	__experimentalToolsPanelItem as ToolsPanelItem,
+	__experimentalNumberControl as NumberControl,
 } from '@wordpress/components';
-import NumberControl from '../../shared/number-control';
 import { useMemo } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 
@@ -382,6 +382,7 @@ function RegressionControls({ attributes, setAttributes, clientId }) {
 						style={{ gridColumn: 'span 2' }}
 					>
 						<NumberControl
+							isDragEnabled={false}
 							min={1}
 							label={__('Line width')}
 							value={getCurrentValue('regression', 'strokeWidth')}

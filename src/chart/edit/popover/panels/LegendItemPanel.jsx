@@ -21,8 +21,8 @@ import {
 	__experimentalToggleGroupControl as ToggleGroupControl,
 	__experimentalToggleGroupControlOption as ToggleGroupControlOption,
 	__experimentalVStack as VStack,
+	__experimentalNumberControl as NumberControl,
 } from '@wordpress/components';
-import NumberControl from '../../../../shared/number-control';
 import { __ } from '@wordpress/i18n';
 import { resolveLegendTextAnchor } from '@prc/charting-library';
 
@@ -179,6 +179,7 @@ export function LegendItemPanel({
 					</Text>
 					<HStack spacing={2}>
 						<NumberControl
+							isDragEnabled={false}
 							label={__('Offset X', 'prc-chart-builder')}
 							value={offsetX}
 							onChange={(v) =>
@@ -190,6 +191,7 @@ export function LegendItemPanel({
 							step={1}
 						/>
 						<NumberControl
+							isDragEnabled={false}
 							label={__('Offset Y', 'prc-chart-builder')}
 							value={offsetY}
 							onChange={(v) =>
@@ -293,6 +295,7 @@ export function LegendItemPanel({
 
 			<Heading level={6}>{__('Paragraph', 'prc-chart-builder')}</Heading>
 			<NumberControl
+				isDragEnabled={false}
 				label={__('Line Height', 'prc-chart-builder')}
 				value={lineHeight}
 				onChange={(v) =>
@@ -310,6 +313,7 @@ export function LegendItemPanel({
 				)}
 			/>
 			<NumberControl
+				isDragEnabled={false}
 				label={__('Letter Spacing', 'prc-chart-builder')}
 				value={letterSpacing}
 				onChange={(v) =>

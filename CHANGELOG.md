@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.32.2
+
+### Patch Changes
+
+- 594eb7e: Disable drag-to-scrub on number fields in the chart builder so values stop changing after releasing the mouse outside the editor canvas.
+- c4ed0fa: Admin lists, data forms, and settings screens now run on DataViews 22.1, the version that ships with Gutenberg 24.5. Row and bulk actions in admin lists show text labels such as "Edit" and "Move to trash" instead of icons.
+- f744a69: The Contacts, Charts, Chart Templates, and Email (Campaigns, Transactional, Audiences) DataViews lists now declare their fields once in PHP through the shell's Entity Fields bridge. Labels, filter options, and sort settings come from PHP. Renders and value getters come from the chart and email field modules; Contacts needs no module. The duplicated gender, chart type, and send status options in the list boot data are gone.
+- Updated dependencies [c4ed0fa]
+    - @prc/components@1.3.5
+
 ## 3.17.5
 
 ### Patch Changes

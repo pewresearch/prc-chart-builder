@@ -5,8 +5,8 @@ import {
 	PanelBody,
 	SelectControl,
 	__experimentalVStack as VStack,
+	__experimentalNumberControl as NumberControl,
 } from '@wordpress/components';
-import NumberControl from '../../shared/number-control';
 import { __ } from '@wordpress/i18n';
 
 import { formatNum } from '../utils/helpers';
@@ -120,6 +120,7 @@ function MarimekkoControls({ attributes, setAttributes, curated = false }) {
 					</PanelDescription>
 
 					<NumberControl
+						isDragEnabled={false}
 						label={__('Column Gap (px)')}
 						help={__('Space between neighbouring columns.')}
 						withInputField
@@ -135,6 +136,7 @@ function MarimekkoControls({ attributes, setAttributes, curated = false }) {
 					/>
 
 					<NumberControl
+						isDragEnabled={false}
 						label={__('Segment Gap (px)')}
 						help={__('Space between the segments within a column.')}
 						withInputField

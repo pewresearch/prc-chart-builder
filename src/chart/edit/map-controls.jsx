@@ -11,8 +11,8 @@ import {
 	SelectControl,
 	ToggleControl,
 	__experimentalVStack as VStack,
+	__experimentalNumberControl as NumberControl,
 } from '@wordpress/components';
-import NumberControl from '../../shared/number-control';
 import { __ } from '@wordpress/i18n';
 
 /**
@@ -184,6 +184,7 @@ function MapControls({ attributes, setAttributes }) {
 							]}
 						/>
 						<NumberControl
+							isDragEnabled={false}
 							label={__('Stroke Width')}
 							value={getCurrentValue('map', 'pathStrokeWidth')}
 							onChange={(value) =>
@@ -212,6 +213,7 @@ function MapControls({ attributes, setAttributes }) {
 											}}
 										>
 											<NumberControl
+												isDragEnabled={false}
 												label={__('Min (px)')}
 												value={
 													getCurrentValue(
@@ -247,6 +249,7 @@ function MapControls({ attributes, setAttributes }) {
 											}}
 										>
 											<NumberControl
+												isDragEnabled={false}
 												label={__('Max (px)')}
 												value={
 													getCurrentValue(
@@ -323,6 +326,7 @@ function MapControls({ attributes, setAttributes }) {
 											}}
 										>
 											<NumberControl
+												isDragEnabled={false}
 												label={__('Max Height (px)')}
 												value={spike.maxHeight ?? 60}
 												min={1}
@@ -342,6 +346,7 @@ function MapControls({ attributes, setAttributes }) {
 											}}
 										>
 											<NumberControl
+												isDragEnabled={false}
 												label={__('Base Width (px)')}
 												value={spike.width ?? 7}
 												min={1}
@@ -415,6 +420,7 @@ function MapControls({ attributes, setAttributes }) {
 									)}
 								</p>
 								<NumberControl
+									isDragEnabled={false}
 									label={__('Center Longitude')}
 									value={getCurrentValue(
 										'map',
@@ -437,6 +443,7 @@ function MapControls({ attributes, setAttributes }) {
 									)}
 								/>
 								<NumberControl
+									isDragEnabled={false}
 									label={__('Center Latitude')}
 									value={getCurrentValue(
 										'map',
@@ -461,6 +468,7 @@ function MapControls({ attributes, setAttributes }) {
 							</VStack>
 							<VStack spacing={2}>
 								<NumberControl
+									isDragEnabled={false}
 									label={__('Rotate Lambda (Yaw)')}
 									value={getCurrentValue(
 										'map',
@@ -483,6 +491,7 @@ function MapControls({ attributes, setAttributes }) {
 									)}
 								/>
 								<NumberControl
+									isDragEnabled={false}
 									label={__('Rotate Phi (Pitch)')}
 									value={getCurrentValue('map', 'rotatePhi')}
 									onChange={(value) =>
@@ -502,6 +511,7 @@ function MapControls({ attributes, setAttributes }) {
 									)}
 								/>
 								<NumberControl
+									isDragEnabled={false}
 									label={__('Rotate Gamma (Roll)')}
 									value={getCurrentValue(
 										'map',
@@ -524,6 +534,7 @@ function MapControls({ attributes, setAttributes }) {
 							</VStack>
 							<VStack spacing={2}>
 								<NumberControl
+									isDragEnabled={false}
 									label={__('Custom Scale Multiplier')}
 									value={getCurrentValue(
 										'map',
@@ -633,6 +644,7 @@ function MapControls({ attributes, setAttributes }) {
 							/>
 							{(globe.autoSpin ?? false) && (
 								<NumberControl
+									isDragEnabled={false}
 									label={__('Spin Speed')}
 									value={globe.spinSpeed ?? 0.2}
 									onChange={(value) =>
@@ -691,7 +703,7 @@ function MapControls({ attributes, setAttributes }) {
 					{/* TODO: this doesn't quite work yet */}
 					{/* {'map-usa-block' === chartType && (
 					<VStack spacing={2}>
-						<NumberControl
+						<NumberControl isDragEnabled={false}
 							label={__('State Block Size')}
 							value={mapBlockRectSize}
 							onChange={(value) =>

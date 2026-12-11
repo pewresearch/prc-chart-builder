@@ -18,8 +18,8 @@ import {
 	__experimentalVStack as VStack,
 	__experimentalText as Text,
 	Button,
+	__experimentalNumberControl as NumberControl,
 } from '@wordpress/components';
-import NumberControl from '../../../../shared/number-control';
 
 import { STROKE_DASHARRAY_OPTIONS } from '../utils';
 import ChartPanelColorSettings from '../../chart-panel-color-settings';
@@ -142,6 +142,7 @@ export function RegressionLinePanel({
 			/>
 
 			<NumberControl
+				isDragEnabled={false}
 				label={__('Line width', 'prc-chart-builder')}
 				value={strokeWidth}
 				onChange={(val) =>
