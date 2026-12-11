@@ -13,12 +13,12 @@ import {
 	TextControl,
 	ToggleControl,
 	SelectControl,
-	__experimentalNumberControl as NumberControl,
 	__experimentalToggleGroupControl as ToggleGroupControl,
 	__experimentalToggleGroupControlOption as ToggleGroupControlOption,
 	ExternalLink,
 	__experimentalVStack as VStack,
 } from '@wordpress/components';
+import NumberControl from '../../shared/number-control';
 /**
  * Internal dependencies
  */

@@ -5,13 +5,13 @@ import {
 	BoxControl,
 	Flex,
 	FlexItem,
-	__experimentalNumberControl as NumberControl,
 	RangeControl,
 	SelectControl,
 	TextControl,
 	ToggleControl,
 	__experimentalVStack as VStack,
 } from '@wordpress/components';
+import NumberControl from '../number-control';
 import { useEffect, useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 

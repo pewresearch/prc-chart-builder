@@ -6,7 +6,6 @@ import {
 	Button,
 	Flex,
 	FlexItem,
-	__experimentalNumberControl as NumberControl,
 	PanelBody,
 	SelectControl,
 	TextControl,
@@ -15,6 +14,7 @@ import {
 	__experimentalToggleGroupControlOption as ToggleGroupControlOption,
 	__experimentalVStack as VStack,
 } from '@wordpress/components';
+import NumberControl from '../../shared/number-control';
 import { __ } from '@wordpress/i18n';
 /**
  * Internal dependencies

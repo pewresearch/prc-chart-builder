@@ -1,10 +1,8 @@
 /**
  * WordPress dependencies
  */
-import {
-	__experimentalNumberControl as NumberControl,
-	SelectControl,
-} from '@wordpress/components';
+import { SelectControl } from '@wordpress/components';
+import NumberControl from '../../shared/number-control';
 import { useMemo } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 

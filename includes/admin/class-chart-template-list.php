@@ -41,7 +41,7 @@ class Chart_Template_List {
 	 */
 	public function __construct( $loader ) {
 		$loader->add_action( 'prc_wp_admin_dataview_register_lists', $this, 'register_list' );
-		$loader->add_filter( 'prc_wp_admin_dataview_localize', $this, 'localize_provider', 10, 2 );
+		$loader->add_action( 'prc_wp_admin_dataview_register_fields', $this, 'register_fields' );
 		$loader->add_filter( 'prc_wp_admin_dataview_shape_row', $this, 'shape_row', 10, 3 );
 		$loader->add_filter( 'prc_wp_admin_dataview_query_args', $this, 'query_args', 10, 3 );
 		$loader->add_filter( 'prc_wp_admin_dataview_update_field', $this, 'update_field', 10, 5 );
@@ -69,22 +69,53 @@ class Chart_Template_List {
 	}
 
 	/**
-	 * Add chart type filter options to the shell boot data.
+	 * Declare the Templates list fields: the Charts fields minus the design
+	 * slug, plus the manual order and the description.
 	 *
-	 * @param array  $localize  Localized shell data.
-	 * @param string $post_type Current post type.
-	 * @return array
+	 * @hook prc_wp_admin_dataview_register_fields
+	 *
+	 * @param object $fields Entity Fields bridge.
 	 */
-	public function localize_provider( $localize, $post_type ) {
-		if ( Chart_Template_Post_Type::POST_TYPE !== $post_type ) {
-			return $localize;
-		}
-
-		$localize['chart'] = array(
-			'chartTypeTerms' => Admin::get_chart_type_terms(),
+	public function register_fields( $fields ): void {
+		$fields->register(
+			'prc-chart-builder',
+			Chart_Template_Post_Type::POST_TYPE,
+			array(
+				array(
+					'id'           => 'featuredImage',
+					'enableHiding' => false,
+				),
+				array(
+					'id'            => 'chartType',
+					'label'         => __( 'Chart Type', 'prc-chart-builder' ),
+					'elements'      => Chart_List::get_chart_type_elements(),
+					'filterBy'      => array(
+						'operators' => array( 'isAny', 'isNone' ),
+						'isPrimary' => true,
+					),
+					'enableSorting' => false,
+				),
+				array(
+					'id'            => 'modified',
+					'type'          => 'datetime',
+					'label'         => __( 'Last Modified', 'prc-chart-builder' ),
+					'enableSorting' => true,
+				),
+				array(
+					'id'            => self::FIELD_MENU_ORDER,
+					'type'          => 'integer',
+					'label'         => __( 'Order', 'prc-chart-builder' ),
+					'enableSorting' => true,
+				),
+				array(
+					'id'            => 'excerpt',
+					'label'         => __( 'Description', 'prc-chart-builder' ),
+					'readOnly'      => true,
+					'enableSorting' => false,
+				),
+			),
+			Chart_List::FIELD_MODULE
 		);
-
-		return $localize;
 	}
 
 	/**

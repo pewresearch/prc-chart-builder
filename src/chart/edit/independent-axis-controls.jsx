@@ -15,11 +15,11 @@ import {
 	SelectControl,
 	Flex,
 	FlexItem,
-	__experimentalNumberControl as NumberControl,
 	AnglePickerControl,
 	__experimentalToggleGroupControl as ToggleGroupControl,
 	__experimentalToggleGroupControlOption as ToggleGroupControlOption,
 } from '@wordpress/components';
+import NumberControl from '../../shared/number-control';
 /**
  * Internal dependencies
  */

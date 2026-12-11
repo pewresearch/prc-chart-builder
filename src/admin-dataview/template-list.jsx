@@ -1,13 +1,3 @@
-/**
- * WordPress Dependencies
- */
-import { __ } from '@wordpress/i18n';
-
-/**
- * Internal Dependencies
- */
-import getChartFields from './fields';
-
 export function getTemplateDefaultVisibleFields() {
 	return [
 		'chartType',
@@ -17,32 +7,6 @@ export function getTemplateDefaultVisibleFields() {
 		'author',
 		'date',
 		'status',
-	];
-}
-
-/**
- * Chart fields minus the design slug, plus the template-only fields.
- *
- * @param {Array} fields Shell fields.
- * @return {Array} Fields for the template list.
- */
-export function getTemplateFields(fields) {
-	return [
-		...getChartFields(fields).filter((field) => 'designSlug' !== field.id),
-		{
-			id: 'menuOrder',
-			type: 'integer',
-			label: __('Order', 'prc-chart-builder'),
-			getValue: ({ item }) => item?.menuOrder ?? 0,
-			enableSorting: true,
-		},
-		{
-			id: 'excerpt',
-			label: __('Description', 'prc-chart-builder'),
-			getValue: ({ item }) => item?.excerpt || '',
-			readOnly: true,
-			enableSorting: false,
-		},
 	];
 }
 

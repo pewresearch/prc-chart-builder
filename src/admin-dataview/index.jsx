@@ -7,14 +7,21 @@ import { __ } from '@wordpress/i18n';
 /**
  * Internal Dependencies
  */
-import getChartFields, { getDefaultVisibleFields } from './fields';
 import {
 	getTemplateActions,
 	getTemplateDefaultVisibleFields,
-	getTemplateFields,
 	mapTemplateRestQuery,
 } from './template-list';
 import './style.scss';
+
+const DEFAULT_VISIBLE_FIELDS = [
+	'chartType',
+	'designSlug',
+	'researchTeams',
+	'author',
+	'date',
+	'status',
+];
 
 function isChartList() {
 	return 'chart' === window?.prcWpAdminDataview?.postType;
@@ -24,19 +31,12 @@ function isTemplateList() {
 	return 'chart_template' === window?.prcWpAdminDataview?.postType;
 }
 
-addFilter('prcWpAdminDataview.fields', 'prc-chart-builder/fields', (fields) => {
-	if (isChartList()) {
-		return getChartFields(fields);
-	}
-	return isTemplateList() ? getTemplateFields(fields) : fields;
-});
-
 addFilter(
 	'prcWpAdminDataview.defaultVisibleFields',
 	'prc-chart-builder/default-fields',
 	(fields) => {
 		if (isChartList()) {
-			return getDefaultVisibleFields();
+			return DEFAULT_VISIBLE_FIELDS;
 		}
 		return isTemplateList() ? getTemplateDefaultVisibleFields() : fields;
 	}

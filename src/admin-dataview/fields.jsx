@@ -1,8 +1,7 @@
 /**
- * WordPress Dependencies
+ * Field module: JS parts of the Charts list fields that `Chart_List` declares in PHP.
  */
 import { Icon } from '@wordpress/components';
-import { __ } from '@wordpress/i18n';
 import { chartBar, globe, image, trendingUp } from '@wordpress/icons';
 
 const CHART_TYPE_ICON_MAP = {
@@ -34,14 +33,6 @@ const CHART_TYPE_ICON_MAP = {
 	hemicycle: chartBar,
 	'heat-map-table': chartBar,
 };
-
-function getChartTypeTerms() {
-	const terms = window?.prcWpAdminDataview?.chart?.chartTypeTerms || [];
-	return terms.map((term) => ({
-		value: term.slug,
-		label: term.label,
-	}));
-}
 
 function ChartPreviewField({ item }) {
 	const url = item?.featuredImage || '';
@@ -77,77 +68,8 @@ function ChartPreviewField({ item }) {
 	);
 }
 
-export function getDefaultVisibleFields() {
-	return [
-		'chartType',
-		'designSlug',
-		'researchTeams',
-		'author',
-		'date',
-		'status',
-	];
-}
-
-/**
- * Merge chart fields into the shell field list and override featuredImage render.
- *
- * @param {Array} fields Shell fields.
- * @return {Array} Fields for the chart list.
- */
-export default function getChartFields(fields) {
-	const chartTypeElements = getChartTypeTerms();
-	const withPreview = fields.map((field) => {
-		if (field.id !== 'featuredImage') {
-			return field;
-		}
-		return {
-			...field,
-			enableHiding: false,
-			render: ({ item }) => <ChartPreviewField item={item} />,
-		};
-	});
-
-	return [
-		...withPreview,
-		{
-			id: 'chartType',
-			label: __('Chart Type', 'prc-chart-builder'),
-			getValue: ({ item }) => item?.chartType || '',
-			render: ({ item }) => {
-				const slug = item?.chartType || '';
-				const match = chartTypeElements.find((el) => el.value === slug);
-				return (
-					<span>
-						{item?.chartTypeLabel ||
-							match?.label ||
-							slug ||
-							__('—', 'prc-chart-builder')}
-					</span>
-				);
-			},
-			elements: chartTypeElements,
-			filterBy: {
-				operators: ['isAny', 'isNone'],
-				isPrimary: true,
-			},
-			enableSorting: false,
-		},
-		{
-			id: 'designSlug',
-			label: __('Design Slug', 'prc-chart-builder'),
-			getValue: ({ item }) => item?.designSlug || '',
-			render: ({ item }) => (
-				<span>{item?.designSlug || __('—', 'prc-chart-builder')}</span>
-			),
-			enableGlobalSearch: true,
-			enableSorting: false,
-		},
-		{
-			id: 'modified',
-			type: 'datetime',
-			label: __('Last Modified', 'prc-chart-builder'),
-			getValue: ({ item }) => item?.modified || '',
-			enableSorting: true,
-		},
-	];
-}
+export default {
+	featuredImage: {
+		render: ({ item }) => <ChartPreviewField item={item} />,
+	},
+};

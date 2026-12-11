@@ -4,13 +4,13 @@
  */
 import {
 	ExternalLink,
-	__experimentalNumberControl as NumberControl,
 	PanelBody,
 	SelectControl,
 	TextControl,
 	ToggleControl,
 	__experimentalVStack as VStack,
 } from '@wordpress/components';
+import NumberControl from '../../shared/number-control';
 import { __ } from '@wordpress/i18n';
 /**
  * Internal dependencies

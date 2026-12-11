@@ -10,11 +10,11 @@
 import {
 	Button,
 	__experimentalHStack as HStack,
-	__experimentalNumberControl as NumberControl,
 	SelectControl,
 	__experimentalText as Text,
 	__experimentalVStack as VStack,
 } from '@wordpress/components';
+import NumberControl from '../../../../shared/number-control';
 import { __ } from '@wordpress/i18n';
 
 import { formatNum } from '../../../utils/helpers';

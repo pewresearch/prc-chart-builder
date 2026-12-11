@@ -2,13 +2,13 @@
  * Tick label offset and anchor controls for one axis in the wizard.
  */
 import {
-	__experimentalNumberControl as NumberControl,
 	__experimentalToggleGroupControl as ToggleGroupControl,
 	__experimentalToggleGroupControlOption as ToggleGroupControlOption,
 	__experimentalVStack as VStack,
 	Flex,
 	FlexItem,
 } from '@wordpress/components';
+import NumberControl from '../number-control';
 import { __ } from '@wordpress/i18n';
 
 import { formatOptionalInteger } from '../../chart/utils/helpers';

@@ -8,11 +8,11 @@
 /* eslint-disable @wordpress/no-unsafe-wp-apis */
 
 import {
-	__experimentalNumberControl as NumberControl,
 	SelectControl,
 	__experimentalText as Text,
 	__experimentalVStack as VStack,
 } from '@wordpress/components';
+import NumberControl from '../../../../shared/number-control';
 import { __ } from '@wordpress/i18n';
 
 const TEXT_ANCHOR_OPTIONS = [

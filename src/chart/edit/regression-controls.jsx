@@ -4,7 +4,6 @@
  */
 import { computeRegressionStats } from '@prc/charting-library';
 import {
-	__experimentalNumberControl as NumberControl,
 	PanelBody,
 	SelectControl,
 	TextControl,
@@ -12,6 +11,7 @@ import {
 	__experimentalToolsPanel as ToolsPanel,
 	__experimentalToolsPanelItem as ToolsPanelItem,
 } from '@wordpress/components';
+import NumberControl from '../../shared/number-control';
 import { useMemo } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 

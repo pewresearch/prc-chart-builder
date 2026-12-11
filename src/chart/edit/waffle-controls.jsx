@@ -2,11 +2,11 @@
  * Waffle chart inspector controls.
  */
 import {
-	__experimentalNumberControl as NumberControl,
 	PanelBody,
 	SelectControl,
 	__experimentalToolsPanel as ToolsPanel,
 } from '@wordpress/components';
+import NumberControl from '../../shared/number-control';
 import { __ } from '@wordpress/i18n';
 import { formatNum } from '../utils/helpers';
 import { WidePanelItem } from './control-ui';

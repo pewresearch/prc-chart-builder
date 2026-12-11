@@ -16,13 +16,13 @@ import {
 	Button,
 	__experimentalHeading as Heading,
 	__experimentalHStack as HStack,
-	__experimentalNumberControl as NumberControl,
 	SelectControl,
 	__experimentalText as Text,
 	__experimentalToggleGroupControl as ToggleGroupControl,
 	__experimentalToggleGroupControlOption as ToggleGroupControlOption,
 	__experimentalVStack as VStack,
 } from '@wordpress/components';
+import NumberControl from '../../../../shared/number-control';
 import { __ } from '@wordpress/i18n';
 import { resolveLegendTextAnchor } from '@prc/charting-library';
 

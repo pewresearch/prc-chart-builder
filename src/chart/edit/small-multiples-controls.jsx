@@ -2,12 +2,12 @@
  * WordPress dependencies
  */
 import {
-	__experimentalNumberControl as NumberControl,
 	PanelBody,
 	SelectControl,
 	ToggleControl,
 	__experimentalToolsPanel as ToolsPanel,
 } from '@wordpress/components';
+import NumberControl from '../../shared/number-control';
 import { __ } from '@wordpress/i18n';
 
 /**

@@ -31,6 +31,13 @@ class Chart_List {
 	public const SCRIPT_HANDLE = 'prc-chart-builder-admin-dataview';
 
 	/**
+	 * Script module with the JS parts of the list fields.
+	 */
+	public const FIELD_MODULE = '@prc/chart-builder/admin-dataview-fields';
+
+	private const FIELD_MODULE_PATH = '/build/admin-dataview-fields/index.js';
+
+	/**
 	 * Classic list parent / default CPT list URL.
 	 */
 	private const CHARTS_PARENT = 'edit.php?post_type=chart';
@@ -42,9 +49,10 @@ class Chart_List {
 	 */
 	public function __construct( $loader ) {
 		$loader->add_action( 'prc_wp_admin_dataview_register_lists', $this, 'register_list' );
+		$loader->add_action( 'prc_wp_admin_dataview_register_fields', $this, 'register_fields' );
+		$loader->add_action( 'init', $this, 'register_field_module' );
 		$loader->add_action( 'admin_menu', $this, 'declutter_chart_submenu', 1001 );
 		$loader->add_action( 'admin_enqueue_scripts', $this, 'enqueue_provider_assets', 20 );
-		$loader->add_filter( 'prc_wp_admin_dataview_localize', $this, 'localize_provider', 10, 2 );
 		$loader->add_filter( 'prc_wp_admin_dataview_shape_row', $this, 'shape_row', 10, 3 );
 		$loader->add_filter( 'prc_wp_admin_dataview_query_args', $this, 'query_args', 10, 3 );
 		$loader->add_filter( 'posts_join', $this, 'search_join_design_slug', 10, 2 );
@@ -127,22 +135,82 @@ class Chart_List {
 	}
 
 	/**
-	 * Add chart type filter options to the shell boot data.
+	 * Declare the Charts list fields. The preview render lives in the field module.
 	 *
-	 * @param array  $localize Localized shell data.
-	 * @param string $post_type Current post type.
-	 * @return array
+	 * `featuredImage` is a shell field: this declaration only adjusts it.
+	 *
+	 * @hook prc_wp_admin_dataview_register_fields
+	 *
+	 * @param object $fields Entity Fields bridge.
 	 */
-	public function localize_provider( $localize, $post_type ) {
-		if ( Content_Type::$post_type !== $post_type ) {
-			return $localize;
+	public function register_fields( $fields ): void {
+		$fields->register(
+			'prc-chart-builder',
+			Content_Type::$post_type,
+			array(
+				array(
+					'id'           => 'featuredImage',
+					'enableHiding' => false,
+				),
+				array(
+					'id'            => 'chartType',
+					'label'         => __( 'Chart Type', 'prc-chart-builder' ),
+					'elements'      => self::get_chart_type_elements(),
+					'filterBy'      => array(
+						'operators' => array( 'isAny', 'isNone' ),
+						'isPrimary' => true,
+					),
+					'enableSorting' => false,
+				),
+				array(
+					'id'                 => 'designSlug',
+					'label'              => __( 'Design Slug', 'prc-chart-builder' ),
+					'enableGlobalSearch' => true,
+					'enableSorting'      => false,
+				),
+				array(
+					'id'            => 'modified',
+					'type'          => 'datetime',
+					'label'         => __( 'Last Modified', 'prc-chart-builder' ),
+					'enableSorting' => true,
+				),
+			),
+			self::FIELD_MODULE
+		);
+	}
+
+	/**
+	 * Chart type filter options, shared by the Charts and Templates lists.
+	 *
+	 * @return array<int, array{value: string, label: string}>
+	 */
+	public static function get_chart_type_elements(): array {
+		return array_map(
+			static fn( array $term ): array => array(
+				'value' => $term['slug'],
+				'label' => $term['label'],
+			),
+			Admin::get_chart_type_terms()
+		);
+	}
+
+	/**
+	 * Register the script module with the JS parts of the list fields.
+	 *
+	 * @hook init
+	 */
+	public function register_field_module(): void {
+		$path = PRC_CHART_BUILDER_DIR . self::FIELD_MODULE_PATH;
+		if ( ! file_exists( $path ) ) {
+			return;
 		}
 
-		$localize['chart'] = array(
-			'chartTypeTerms' => Admin::get_chart_type_terms(),
+		wp_register_script_module(
+			self::FIELD_MODULE,
+			plugins_url( self::FIELD_MODULE_PATH, PRC_CHART_BUILDER_DIR . '/prc-chart-builder.php' ),
+			array(),
+			(string) filemtime( $path )
 		);
-
-		return $localize;
 	}
 
 	/**

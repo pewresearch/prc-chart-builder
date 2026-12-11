@@ -11,10 +11,10 @@ import {
 	SelectControl,
 	__experimentalVStack as VStack,
 	__experimentalText as Text,
-	__experimentalNumberControl as NumberControl,
 	Button,
 	RangeControl,
 } from '@wordpress/components';
+import NumberControl from '../../../../shared/number-control';
 
 import { useSegmentCustomizations } from '../hooks';
 import {

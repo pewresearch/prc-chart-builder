@@ -33,13 +33,13 @@ import {
 	FlexItem,
 	FontSizePicker,
 	__experimentalHStack as HStack,
-	__experimentalNumberControl as NumberControl,
 	PanelBody,
 	SelectControl,
 	__experimentalSpacer as Spacer,
 	ToggleControl,
 	__experimentalVStack as VStack,
 } from '@wordpress/components';
+import NumberControl from '../../shared/number-control';
 import { useInstanceId } from '@wordpress/compose';
 import { dateI18n, getDate } from '@wordpress/date';
 import { __, sprintf } from '@wordpress/i18n';

@@ -12,9 +12,9 @@ import {
 	__experimentalHStack as HStack,
 	__experimentalVStack as VStack,
 	__experimentalText as Text,
-	__experimentalNumberControl as NumberControl,
 	Button,
 } from '@wordpress/components';
+import NumberControl from '../../../../shared/number-control';
 
 import { useLabelCustomizations } from '../hooks';
 import { generateElementKey, POSITION_DISABLED_CHART_TYPES } from '../utils';

@@ -17,9 +17,9 @@ import {
 	SelectControl,
 	__experimentalVStack as VStack,
 	__experimentalText as Text,
-	__experimentalNumberControl as NumberControl,
 	Button,
 } from '@wordpress/components';
+import NumberControl from '../../../../shared/number-control';
 
 import { STROKE_DASHARRAY_OPTIONS } from '../utils';
 import ChartPanelColorSettings from '../../chart-panel-color-settings';

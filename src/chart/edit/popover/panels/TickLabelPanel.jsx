@@ -9,10 +9,10 @@
 import { __ } from '@wordpress/i18n';
 import {
 	__experimentalHStack as HStack,
-	__experimentalNumberControl as NumberControl,
 	__experimentalVStack as VStack,
 	__experimentalText as Text,
 } from '@wordpress/components';
+import NumberControl from '../../../../shared/number-control';
 
 import { useTickLabelCustomizations } from '../hooks';
 import { TextStyleControls } from './TextStyleControls';

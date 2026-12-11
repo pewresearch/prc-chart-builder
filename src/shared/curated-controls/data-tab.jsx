@@ -4,9 +4,9 @@
 import {
 	SelectControl,
 	ToggleControl,
-	__experimentalNumberControl as NumberControl,
 	__experimentalVStack as VStack,
 } from '@wordpress/components';
+import NumberControl from '../number-control';
 import { useMemo } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 

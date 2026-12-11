@@ -11,7 +11,6 @@ import {
 	Flex,
 	FlexItem,
 	FormTokenField,
-	__experimentalNumberControl as NumberControl,
 	PanelBody,
 	SelectControl,
 	TextControl,
@@ -20,6 +19,7 @@ import {
 	__experimentalToggleGroupControlOption as ToggleGroupControlOption,
 	__experimentalVStack as VStack,
 } from '@wordpress/components';
+import NumberControl from '../../shared/number-control';
 import { useEffect, useMemo } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 /**

@@ -11,11 +11,11 @@ import { __ } from '@wordpress/i18n';
 import {
 	__experimentalVStack as VStack,
 	__experimentalText as Text,
-	__experimentalNumberControl as NumberControl,
 	Button,
 	RangeControl,
 	TextControl,
 } from '@wordpress/components';
+import NumberControl from '../../../../shared/number-control';
 
 import { useErrorBarCustomizations } from '../hooks/useErrorBarCustomizations';
 import { formatDisplayValue, generateElementKey } from '../utils';
