@@ -3,9 +3,35 @@
  */
 import { cloneBlock } from '@wordpress/blocks';
 
+/**
+ * Internal Dependencies
+ */
+import { generateDefaultAltText } from '../chart/utils/helpers';
+
 export const DEFAULT_CHART_WIDTH = 640;
 export const SYNCED_CHART_NAME = 'prc-chart-builder/synced-chart';
 export const CONTROLLER_NAME = 'prc-chart-builder/controller';
+
+/**
+ * Walk parsed blocks to find the first prc-chart-builder/chart block.
+ *
+ * @param {Array} list Parsed blocks to search.
+ * @return {Object|null} Chart block, or null if not found.
+ */
+export function findChartBlock(list) {
+	for (const block of list || []) {
+		if (block.name === 'prc-chart-builder/chart') {
+			return block;
+		}
+		if (block.innerBlocks?.length) {
+			const found = findChartBlock(block.innerBlocks);
+			if (found) {
+				return found;
+			}
+		}
+	}
+	return null;
+}
 
 /**
  * Walk parsed blocks to find the configured width of the chart block, used as
@@ -15,18 +41,32 @@ export const CONTROLLER_NAME = 'prc-chart-builder/controller';
  * @return {number} Chart layout width in px, or 0.
  */
 export function findChartWidth(list) {
-	for (const block of list || []) {
-		if (block.name === 'prc-chart-builder/chart') {
-			return block.attributes?.layout?.width || DEFAULT_CHART_WIDTH;
-		}
-		if (block.innerBlocks?.length) {
-			const found = findChartWidth(block.innerBlocks);
-			if (found) {
-				return found;
-			}
-		}
+	const chart = findChartBlock(list);
+	return chart ? chart.attributes?.layout?.width || DEFAULT_CHART_WIDTH : 0;
+}
+
+/**
+ * Walk parsed blocks to find the chart block's alt text.
+ *
+ * @param {Array} list Parsed blocks to search.
+ * @return {string} Chart alt text, or empty string.
+ */
+export function findChartAltText(list) {
+	const chart = findChartBlock(list);
+	if (!chart) {
+		return '';
 	}
-	return 0;
+	const attrs = chart.attributes || {};
+	if (attrs.io?.isStaticChart) {
+		return attrs.io.staticImageAltText || '';
+	}
+	const alt = attrs.metadata?.alt || attrs.metaAlt || '';
+	if (alt) {
+		return alt;
+	}
+	const chartType = attrs.layout?.type || attrs.chartType || 'bar';
+	const title = attrs.metadata?.title || attrs.metaTitle || '';
+	return generateDefaultAltText(chartType, title);
 }
 
 export function hasNestedSyncedCharts(list) {

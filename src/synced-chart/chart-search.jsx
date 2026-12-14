@@ -3,10 +3,16 @@
  */
 import { WPEntitySearch } from '@prc/components';
 
-export default function ChartSearch({ setAttributes, entityId, onSelect }) {
+export default function ChartSearch({
+	setAttributes,
+	entityId,
+	onSelect,
+	focusOnMount = false,
+}) {
 	return (
 		<WPEntitySearch
 			placeholder="Search for charts"
+			focusOnMount={focusOnMount}
 			entityId={entityId}
 			entityType="postType"
 			entitySubType="chart"

@@ -89,6 +89,14 @@ export function LabelPanel({
 				label={__('Show label', 'prc-chart-builder')}
 				checked={isVisible}
 				onChange={handleVisibilityChange}
+				help={
+					!isVisible
+						? __(
+								'Hiding this label removes it from the published chart, but keeps it available in a disabled state in the editor if it needs to be reenabled.',
+								'prc-chart-builder'
+							)
+						: undefined
+				}
 			/>
 
 			{isVisible && (

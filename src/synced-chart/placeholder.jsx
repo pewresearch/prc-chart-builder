@@ -33,7 +33,7 @@ export default function Placeholder(props) {
 	const { setAttributes, isNew, isResolving } = props;
 	const [status, setStatus] = useState('idle');
 	const [selectedWorkspaceId, setSelectedWorkspaceId] = useState(0);
-	const { clientId } = useBlockEditContext();
+	const { clientId, isSelected } = useBlockEditContext();
 	const { replaceBlocks } = useDispatch(blockEditorStore);
 	const { saveEntityRecord } = useDispatch(coreStore);
 	const { createSuccessNotice, createErrorNotice } =
@@ -101,6 +101,7 @@ export default function Placeholder(props) {
 						setAttributes={setAttributes}
 						onSelectMultiple={handleSelectMultiple}
 						onWorkspaceChange={setSelectedWorkspaceId}
+						focusOnMount={isSelected}
 					/>
 					<div style={{ marginTop: '1em' }}>
 						<Button

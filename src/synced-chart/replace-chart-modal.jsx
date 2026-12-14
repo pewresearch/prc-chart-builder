@@ -24,6 +24,7 @@ export default function ReplaceChartModal({
 				setAttributes={setAttributes}
 				entityId={chartRef}
 				onSelect={onClose}
+				focusOnMount
 			/>
 		</Modal>
 	);

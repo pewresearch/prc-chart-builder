@@ -28,6 +28,7 @@ const MODE_ALL = 'all';
  * @param {Function} [props.onSelect]
  * @param {Function} [props.onSelectMultiple]
  * @param {Function} [props.onWorkspaceChange]
+ * @param {boolean}  [props.focusOnMount]
  */
 export default function ChartPicker({
 	setAttributes,
@@ -35,6 +36,7 @@ export default function ChartPicker({
 	onSelect,
 	onSelectMultiple,
 	onWorkspaceChange,
+	focusOnMount = false,
 }) {
 	const workspacesAvailable = Boolean(
 		window.prcChartBuilderWorkspaces?.available
@@ -54,6 +56,7 @@ export default function ChartPicker({
 				setAttributes={setAttributes}
 				entityId={entityId}
 				onSelect={onSelect}
+				focusOnMount={focusOnMount}
 			/>
 		);
 	}
@@ -91,6 +94,7 @@ export default function ChartPicker({
 						setAttributes={setAttributes}
 						entityId={entityId}
 						onSelect={onSelect}
+						focusOnMount={focusOnMount}
 					/>
 				)}
 			</div>

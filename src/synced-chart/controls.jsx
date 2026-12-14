@@ -22,6 +22,7 @@ import { SyncedEntityIsolationControls } from '@prc/components';
  */
 import {
 	collectSyncedChartRefs,
+	findChartAltText,
 	findControllerBlock,
 	hasNestedSyncedCharts,
 	replaceSyncedCharts,
@@ -54,6 +55,8 @@ export default function Controls({
 		() => hasNestedSyncedCharts(blocks),
 		[blocks]
 	);
+
+	const chartAltText = useMemo(() => findChartAltText(blocks), [blocks]);
 
 	const canFlatten = canEdit !== false && hasNestedSyncedChartBlocks;
 
@@ -211,6 +214,8 @@ export default function Controls({
 				panelTitle={__('Synced Chart', 'prc-chart-builder')}
 				entityTitle={entityTitle}
 				entityTitleLabel={__('Chart Title', 'prc-chart-builder')}
+				entityAltText={chartAltText}
+				entityAltTextLabel={__('Alt Text', 'prc-chart-builder')}
 				editLink={editLink}
 				previewLink={permalink}
 				labels={{
