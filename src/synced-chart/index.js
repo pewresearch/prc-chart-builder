@@ -11,6 +11,7 @@ import { register } from '@wordpress/data';
 import metadata from './block.json';
 import edit from './edit';
 import icon from './icon';
+import transforms from './transforms';
 import ConvertToSyncedChartBlockSettingMenuItem from './convert-to-synced-chart';
 import controllerStore from '../controller/store';
 // import registerChartLibraryMediaPanel from './__wip__media-inserter-panel';
@@ -25,6 +26,7 @@ const { name } = metadata;
 const settings = {
 	icon,
 	edit,
+	transforms,
 };
 
 registerBlockType(name, { ...metadata, ...settings });

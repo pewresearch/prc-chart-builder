@@ -5,6 +5,8 @@
  */
 import { __, sprintf } from '@wordpress/i18n';
 
+import { VIEWPORT_BREAKPOINTS } from '../../chart/utils/view-helpers';
+
 /**
  * Horizontal padding of the preview card, which sits between the pane's canvas
  * width and the width the chart actually gets. Mirrors the `padding: 16px` on
@@ -15,15 +17,19 @@ export const PREVIEW_CARD_PADDING = 32;
 /** Narrowest canvas worth previewing. */
 export const PREVIEW_MIN_WIDTH = 240;
 
-/** One px below Gutenberg's mobile→tablet (480) and tablet→desktop (782) thresholds. */
+/**
+ * Preset canvas widths for the preview toggle: tablet sits one px below
+ * Gutenberg's tablet→desktop (782) threshold, while mobile uses a realistic
+ * phone width (380px) so charts are designed small and grow up to 479px.
+ */
 export const PREVIEW_VIEWPORT_WIDTHS = {
 	desktop: null,
 	tablet: 781,
-	mobile: 479,
+	mobile: 380,
 };
 
 /** Narrowest canvas that counts as Desktop (Gutenberg's tablet→desktop). */
-const DESKTOP_MIN_WIDTH = PREVIEW_VIEWPORT_WIDTHS.tablet + 1;
+const DESKTOP_MIN_WIDTH = VIEWPORT_BREAKPOINTS.medium;
 
 /**
  * The viewport whose settings a canvas of this width shows on the site.
@@ -32,7 +38,7 @@ const DESKTOP_MIN_WIDTH = PREVIEW_VIEWPORT_WIDTHS.tablet + 1;
  * @return {string} `'desktop'` | `'tablet'` | `'mobile'`.
  */
 export function getPreviewViewportForWidth(width) {
-	if (width <= PREVIEW_VIEWPORT_WIDTHS.mobile) {
+	if (width < VIEWPORT_BREAKPOINTS.mobile) {
 		return 'mobile';
 	}
 	return width < DESKTOP_MIN_WIDTH ? 'tablet' : 'desktop';
