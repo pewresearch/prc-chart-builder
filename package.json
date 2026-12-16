@@ -10,7 +10,8 @@
 	"license": "MIT",
 	"main": "build/index.js",
 	"scripts": {
-		"build": "wp-scripts build --webpack-copy-php --experimental-modules && wp-scripts build-blocks-manifest && wp-scripts build --source-path=includes/inspector-sidebar-panel/src/ --output-path=includes/inspector-sidebar-panel/build/ && npm run build:admin-dataview && node bin/sync-field-registry.mjs --check && wp-scripts build --config webpack.settings.config.js",
+		"build": "wp-scripts build --webpack-copy-php --experimental-modules && wp-scripts build-blocks-manifest && wp-scripts build --source-path=includes/inspector-sidebar-panel/src/ --output-path=includes/inspector-sidebar-panel/build/ && npm run build:admin-dataview && node bin/sync-field-registry.mjs --check && wp-scripts build --config webpack.settings.config.js && npm run build:training",
+		"build:training": "wp-scripts build --config webpack.training.config.js",
 		"build:admin-dataview": "wp-scripts build --config webpack.admin-dataview.config.js && wp-scripts build --config webpack.fields.config.js",
 		"build:settings": "node bin/sync-field-registry.mjs && wp-scripts build --config webpack.settings.config.js",
 		"build:block": "node bin/build-block.js",

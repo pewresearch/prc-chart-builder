@@ -66,7 +66,7 @@
 
 <!-- wp:prc-block/form-message -->
 <div><!-- wp:paragraph -->
-<p>Thank you for subscribing!</p>
+<p>Thanks. We have your request. If we need anything from you, we will email this address.</p>
 <!-- /wp:paragraph --></div>
 <!-- /wp:prc-block/form-message --></form>
 <!-- /wp:prc-block/form -->
