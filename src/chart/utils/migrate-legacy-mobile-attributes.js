@@ -17,11 +17,17 @@ export function migrateLegacyMobileAttributes(attributes) {
 	let mobile = migrated.mobile ? { ...migrated.mobile } : {};
 	let mobileChanged = false;
 
-	if (migrated.labels?.labelCutoffMobile != null) {
+	if (
+		migrated.labels?.labelCutoffMobile !== undefined &&
+		migrated.labels?.labelCutoffMobile !== null
+	) {
 		const desktopCutoff = migrated.labels.labelCutoff ?? 0;
 		const mobileCutoff = migrated.labels.labelCutoffMobile;
 
-		if (mobileCutoff !== desktopCutoff) {
+		if (
+			mobile.labels?.labelCutoff === undefined &&
+			mobileCutoff !== desktopCutoff
+		) {
 			mobile = {
 				...mobile,
 				labels: {
@@ -40,7 +46,11 @@ export function migrateLegacyMobileAttributes(attributes) {
 		const { activeOnMobile, ...tooltip } = migrated.tooltip;
 		migrated.tooltip = tooltip;
 
-		if (tooltip.active && activeOnMobile === false) {
+		if (
+			mobile.tooltip?.active === undefined &&
+			tooltip.active &&
+			activeOnMobile === false
+		) {
 			mobile = {
 				...mobile,
 				tooltip: {

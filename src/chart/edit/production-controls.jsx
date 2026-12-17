@@ -20,6 +20,10 @@ import apiFetch from '@wordpress/api-fetch';
  */
 import FocusedPanelBody from './focused-panel-body';
 import { createSVG } from '../utils/image-exports';
+import {
+	clearAllViewportOverrides,
+	countViewportOverrides,
+} from '../utils/viewport-overrides';
 import useCopyPasteStyles from './hooks/use-copy-paste-styles';
 
 const CHART_POST_TYPE = 'chart';
@@ -82,8 +86,8 @@ export default function ProductionControls({
 	const io = attributes.io || {};
 	const { pngUrl } = io;
 
-	const mobileOverrideCount = Object.keys(attributes.mobile || {}).length;
-	const tabletOverrideCount = Object.keys(attributes.tablet || {}).length;
+	const { mobile: mobileOverrideCount, tablet: tabletOverrideCount } =
+		countViewportOverrides(attributes);
 	const hasViewportOverrides =
 		mobileOverrideCount > 0 || tabletOverrideCount > 0;
 
@@ -91,7 +95,7 @@ export default function ProductionControls({
 	// Reset viewport-specific attribute overrides.
 	// -----------------------------------------------------------------------
 	const handleResetViewportAttributes = () => {
-		setAttributes({ mobile: {}, tablet: {} });
+		setAttributes(clearAllViewportOverrides(undefined, attributes));
 	};
 
 	// -----------------------------------------------------------------------

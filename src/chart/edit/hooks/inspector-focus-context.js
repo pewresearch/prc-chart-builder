@@ -32,18 +32,29 @@ const NO_OPEN_PANELS = {};
 /**
  * Returns the next open-state map after a panel toggles.
  *
- * @param {Object<string, boolean>} openPanels Current open state by panel ID.
- * @param {string}                  panelId    Panel being toggled.
- * @param {boolean}                 open       Whether the panel is opening.
- * @param {boolean}                 exclusive  Close every other panel on open.
+ * @param {Object<string, boolean>} openPanels         Current open state by panel ID.
+ * @param {string}                  panelId            Panel being toggled.
+ * @param {boolean}                 open               Whether the panel is opening.
+ * @param {boolean}                 exclusive          Close every other panel on open.
+ * @param {string[]}                registeredPanelIds Panels mounted under the provider, including ones open by default.
  * @return {Object<string, boolean>} Next open state by panel ID.
  */
-function getNextOpenPanels(openPanels, panelId, open, exclusive) {
+function getNextOpenPanels(
+	openPanels,
+	panelId,
+	open,
+	exclusive,
+	registeredPanelIds = []
+) {
 	if (!open || !exclusive) {
 		return { ...openPanels, [panelId]: open };
 	}
+	const allPanelIds = new Set([
+		...Object.keys(openPanels),
+		...registeredPanelIds,
+	]);
 	const closed = Object.fromEntries(
-		Object.keys(openPanels).map((id) => [id, false])
+		[...allPanelIds].map((id) => [id, false])
 	);
 	return { ...closed, [panelId]: true };
 }
@@ -67,6 +78,7 @@ export function InspectorFocusProvider({
 }) {
 	const [focusedPanels, setFocusedPanels] = useState([]);
 	const [localOpenPanels, setLocalOpenPanels] = useState(NO_OPEN_PANELS);
+	const registeredPanelIdsRef = useRef(new Set());
 	const persistedOpenPanels = useSelect(
 		(select) =>
 			persist
@@ -92,11 +104,25 @@ export function InspectorFocusProvider({
 
 	const clearFocus = useCallback(() => setFocusedPanels([]), []);
 
+	const registerPanel = useCallback((panelId) => {
+		registeredPanelIdsRef.current.add(panelId);
+		return () => {
+			registeredPanelIdsRef.current.delete(panelId);
+		};
+	}, []);
+
 	const setPanelOpen = useCallback(
 		(panelId, open) => {
+			const registeredPanelIds = [...registeredPanelIdsRef.current];
 			if (!persist) {
 				setLocalOpenPanels((current) =>
-					getNextOpenPanels(current, panelId, open, exclusive)
+					getNextOpenPanels(
+						current,
+						panelId,
+						open,
+						exclusive,
+						registeredPanelIds
+					)
 				);
 				return;
 			}
@@ -108,7 +134,13 @@ export function InspectorFocusProvider({
 			setPreference(
 				PREFERENCES_SCOPE,
 				OPEN_PANELS_PREFERENCE,
-				getNextOpenPanels(current, panelId, open, exclusive)
+				getNextOpenPanels(
+					current,
+					panelId,
+					open,
+					exclusive,
+					registeredPanelIds
+				)
 			);
 		},
 		[exclusive, persist, registry, setPreference]
@@ -123,6 +155,7 @@ export function InspectorFocusProvider({
 				defaultPanelsOpen,
 				openPanels,
 				setPanelOpen,
+				registerPanel,
 				selectedAnnotationIndex,
 				setSelectedAnnotationIndex,
 				selectedPlotBandIndex,
@@ -137,7 +170,7 @@ export function InspectorFocusProvider({
 /**
  * Returns the raw focus context value.
  *
- * @return {{ focusedPanels: string[], focusPanels: Function, clearFocus: Function, defaultPanelsOpen?: boolean, openPanels: Object<string, boolean>, setPanelOpen: Function, selectedAnnotationIndex: number|null, setSelectedAnnotationIndex: Function, selectedPlotBandIndex: number|null, setSelectedPlotBandIndex: Function }|null} Focus context, or null outside the provider.
+ * @return {{ focusedPanels: string[], focusPanels: Function, clearFocus: Function, defaultPanelsOpen?: boolean, openPanels: Object<string, boolean>, setPanelOpen: Function, registerPanel: Function, selectedAnnotationIndex: number|null, setSelectedAnnotationIndex: Function, selectedPlotBandIndex: number|null, setSelectedPlotBandIndex: Function }|null} Focus context, or null outside the provider.
  */
 export function useInspectorFocus() {
 	return useContext(InspectorFocusContext);
@@ -167,6 +200,9 @@ export function useFocusedPanel(panelId, { initialOpen } = {}) {
 		[ctx, panelId]
 	);
 	const panelRef = useRef(null);
+
+	const registerPanel = ctx?.registerPanel;
+	useEffect(() => registerPanel?.(panelId), [registerPanel, panelId]);
 
 	useEffect(() => {
 		if (ctx?.focusedPanels?.includes(panelId)) {

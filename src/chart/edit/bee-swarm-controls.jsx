@@ -11,15 +11,17 @@ import { __ } from '@wordpress/i18n';
 /**
  * Internal dependencies
  */
+import { useViewportChips } from '../../shared/wizard-ui/viewport-override-chips';
 import FocusedPanelBody from './focused-panel-body';
 import { formatNum } from '../utils/helpers';
 import { useViewportAttributes } from './hooks/use-viewport-attributes';
 
-function BeeSwarmControls({ attributes, setAttributes }) {
+function BeeSwarmControls({ attributes, setAttributes, initialOpen }) {
 	const { getCurrentValue, updateAttributeForDevice } = useViewportAttributes(
 		attributes,
 		setAttributes
 	);
+	const viewportChips = useViewportChips(attributes, setAttributes);
 
 	const io = attributes.io || {};
 	const dataRender = attributes.dataRender || {};
@@ -40,7 +42,7 @@ function BeeSwarmControls({ attributes, setAttributes }) {
 		<FocusedPanelBody
 			panelId="beeSwarm"
 			title={__('Beeswarm')}
-			initialOpen={false}
+			initialOpen={initialOpen}
 		>
 			<SelectControl
 				__next40pxDefaultSize
@@ -61,25 +63,29 @@ function BeeSwarmControls({ attributes, setAttributes }) {
 					'Dodge keeps approximate x positions with configurable spread. Force clusters dots organically and supports group-by centers.'
 				)}
 			/>
+			{viewportChips('beeSwarm', 'layoutMode')}
 			{layoutMode === 'dodge' && (
-				<NumberControl
-					isDragEnabled={false}
-					label={__('Swarm spread')}
-					value={getCurrentValue('beeSwarm', 'swarmSpread') ?? 24}
-					min={0}
-					max={80}
-					step={1}
-					onChange={(value) => {
-						const current = getCurrentValue('beeSwarm') || {};
-						updateAttributeForDevice('beeSwarm', {
-							...current,
-							swarmSpread: formatNum(value, 'integer'),
-						});
-					}}
-					help={__(
-						'How far dots may drift horizontally from their true x value. Higher values form wider pill-shaped clusters; 0 keeps strict vertical stacks.'
-					)}
-				/>
+				<>
+					<NumberControl
+						isDragEnabled={false}
+						label={__('Swarm spread')}
+						value={getCurrentValue('beeSwarm', 'swarmSpread') ?? 24}
+						min={0}
+						max={80}
+						step={1}
+						onChange={(value) => {
+							const current = getCurrentValue('beeSwarm') || {};
+							updateAttributeForDevice('beeSwarm', {
+								...current,
+								swarmSpread: formatNum(value, 'integer'),
+							});
+						}}
+						help={__(
+							'How far dots may drift horizontally from their true x value. Higher values form wider pill-shaped clusters; 0 keeps strict vertical stacks.'
+						)}
+					/>
+					{viewportChips('beeSwarm', 'swarmSpread')}
+				</>
 			)}
 			{layoutMode === 'force' && (
 				<>
@@ -99,6 +105,7 @@ function BeeSwarmControls({ attributes, setAttributes }) {
 							'Optional column for vertical cluster centers. Defaults to the color-by-group column when set.'
 						)}
 					/>
+					{viewportChips('beeSwarm', 'groupBy')}
 					<NumberControl
 						isDragEnabled={false}
 						label={__('Force strength')}
@@ -116,6 +123,7 @@ function BeeSwarmControls({ attributes, setAttributes }) {
 							});
 						}}
 					/>
+					{viewportChips('beeSwarm', 'forceStrength')}
 				</>
 			)}
 			{dataRender.groupBreaksCategory && (

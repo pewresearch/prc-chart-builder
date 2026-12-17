@@ -159,22 +159,49 @@ export function resolveChartSeriesColors(
  * slot it occupies. Palette entries past the domain stay put for legends and
  * for categories that appear later.
  *
- * @param {Array<string>} domainKeys   Color domain, in slot order.
- * @param {Object}        seriesStyles Sparse name to CategoryStyle map.
- * @param {Array<string>} resolved     Palette from resolveChartSeriesColors().
+ * With `fillToDomain`, a discrete domain longer than the palette is expanded
+ * to its full length from the cycling palette, so a named fill on one
+ * category cannot wrap onto another category that shares its palette slot.
+ * Without it (linear ramps, whose stops are the color scale), the array
+ * grows only as far as the highest styled slot. Holes are always filled from
+ * the palette so no slot is `undefined`.
+ *
+ * @param {Array<string>} domainKeys                  Color domain, in slot order.
+ * @param {Object}        seriesStyles                Sparse name to CategoryStyle map.
+ * @param {Array<string>} resolved                    Palette from resolveChartSeriesColors().
+ * @param {Object}        [options]
+ * @param {boolean}       [options.fillToDomain=true] Expand to the full domain length.
  * @return {Array<string>} Color hex strings.
  */
-export function compileSeriesFills(domainKeys, seriesStyles, resolved) {
+export function compileSeriesFills(
+	domainKeys,
+	seriesStyles,
+	resolved,
+	{ fillToDomain = true } = {}
+) {
 	if (!seriesStyles || !Array.isArray(domainKeys)) {
 		return resolved;
 	}
 
-	const compiled = [...resolved];
-	domainKeys.forEach((key, index) => {
-		const fill = seriesStyles[key]?.fill;
-		if (fill) {
-			compiled[index] = fill;
-		}
+	const palette = Array.isArray(resolved) ? resolved : [];
+	const styledIndexes = domainKeys
+		.map((key, index) => (seriesStyles[key]?.fill ? index : -1))
+		.filter((index) => index >= 0);
+	if (styledIndexes.length === 0) {
+		return [...palette];
+	}
+
+	const styledLength = Math.max(...styledIndexes) + 1;
+	const targetLength = Math.max(
+		palette.length,
+		fillToDomain ? domainKeys.length : styledLength
+	);
+	const compiled = Array.from({ length: targetLength }, (_, index) =>
+		palette.length > 0 ? palette[index % palette.length] : ''
+	);
+
+	styledIndexes.forEach((index) => {
+		compiled[index] = seriesStyles[domainKeys[index]].fill;
 	});
 
 	return compiled;

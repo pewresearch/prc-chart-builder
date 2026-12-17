@@ -12,6 +12,7 @@ import {
 import { __ } from '@wordpress/i18n';
 
 import { formatOptionalInteger } from '../../chart/utils/helpers';
+import { useViewportChips } from '../wizard-ui/viewport-override-chips';
 import WizardControlTip from '../wizard-ui/wizard-control-tip';
 
 const ANCHOR_OPTIONS = [
@@ -22,15 +23,20 @@ const ANCHOR_OPTIONS = [
 
 /**
  * @param {Object}   props
+ * @param {Object}   props.attributes               Block attributes.
+ * @param {Function} props.setAttributes            Block setAttributes.
  * @param {string}   props.axisKey                  `independentAxis` or `dependentAxis`.
  * @param {Object}   props.axis                     Axis attributes for the current viewport.
  * @param {Function} props.updateAttributeForDevice Viewport-aware attribute writer.
  */
 export default function TickLabelPositionControls({
+	attributes,
+	setAttributes,
 	axisKey,
 	axis,
 	updateAttributeForDevice,
 }) {
+	const viewportChips = useViewportChips(attributes, setAttributes);
 	const tickLabels = axis.tickLabels ?? {};
 	const setTickLabel = (key, value) =>
 		updateAttributeForDevice(axisKey, {
@@ -61,6 +67,7 @@ export default function TickLabelPositionControls({
 							setTickLabel('dx', formatOptionalInteger(value))
 						}
 					/>
+					{viewportChips(axisKey, 'tickLabels.dx')}
 				</FlexItem>
 				<FlexItem>
 					<NumberControl
@@ -71,6 +78,7 @@ export default function TickLabelPositionControls({
 							setTickLabel('dy', formatOptionalInteger(value))
 						}
 					/>
+					{viewportChips(axisKey, 'tickLabels.dy')}
 				</FlexItem>
 			</Flex>
 			<ToggleGroupControl
@@ -85,6 +93,7 @@ export default function TickLabelPositionControls({
 					<ToggleGroupControlOption key={option.value} {...option} />
 				))}
 			</ToggleGroupControl>
+			{viewportChips(axisKey, 'tickLabels.verticalAnchor')}
 			<ToggleGroupControl
 				__next40pxDefaultSize
 				__nextHasNoMarginBottom
@@ -97,6 +106,7 @@ export default function TickLabelPositionControls({
 					<ToggleGroupControlOption key={option.value} {...option} />
 				))}
 			</ToggleGroupControl>
+			{viewportChips(axisKey, 'tickLabels.textAnchor')}
 		</VStack>
 	);
 }

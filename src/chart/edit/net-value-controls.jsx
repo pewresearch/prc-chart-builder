@@ -6,7 +6,6 @@ import {
 	Button,
 	Flex,
 	FlexItem,
-	PanelBody,
 	SelectControl,
 	TextControl,
 	ToggleControl,
@@ -19,9 +18,10 @@ import { __ } from '@wordpress/i18n';
 /**
  * Internal dependencies
  */
+import { useViewportChips } from '../../shared/wizard-ui/viewport-override-chips';
 import { formatNum } from '../utils/helpers';
 import { Help, PanelDescription, StyledLabel } from './control-ui';
-import { useFocusedPanel } from './hooks/inspector-focus-context';
+import FocusedPanelBody from './focused-panel-body';
 import { useViewportAttributes } from './hooks/use-viewport-attributes';
 
 const NET_VALUE_PREFIX = '__net_';
@@ -33,11 +33,13 @@ const NET_VALUE_PREFIX = '__net_';
  * @param {string}   props.side                     `positive` or `negative`.
  * @param {Function} props.getCurrentValue          Viewport-aware attribute reader.
  * @param {Function} props.updateAttributeForDevice Viewport-aware attribute writer.
+ * @param {Function} props.viewportChips            Inline viewport override chip renderer.
  */
 function NetValueSideControls({
 	side,
 	getCurrentValue,
 	updateAttributeForDevice,
+	viewportChips,
 }) {
 	const sideLabel =
 		side === 'positive' ? __('Positive Side') : __('Negative Side');
@@ -62,6 +64,7 @@ function NetValueSideControls({
 					onChange={(value) => updateSide({ labelUnit: value })}
 					help={__('Add a unit to the label, e.g. % or $')}
 				/>
+				{viewportChips('netValues', `${side}.labelUnit`)}
 				<ToggleGroupControl
 					__nextHasNoMarginBottom
 					isBlock
@@ -77,6 +80,7 @@ function NetValueSideControls({
 					/>
 					<ToggleGroupControlOption label={__('End')} value="end" />
 				</ToggleGroupControl>
+				{viewportChips('netValues', `${side}.labelUnitPosition`)}
 			</VStack>
 
 			<VStack spacing={2}>
@@ -92,6 +96,7 @@ function NetValueSideControls({
 					<ToggleGroupControlOption label="14px" value={14} />
 					<ToggleGroupControlOption label="16px" value={16} />
 				</ToggleGroupControl>
+				{viewportChips('netValues', `${side}.fontSize`)}
 			</VStack>
 
 			<VStack spacing={2}>
@@ -108,6 +113,7 @@ function NetValueSideControls({
 						{ label: __('Bold'), value: 700 },
 					]}
 				/>
+				{viewportChips('netValues', `${side}.fontWeight`)}
 			</VStack>
 
 			<VStack spacing={2}>
@@ -121,6 +127,7 @@ function NetValueSideControls({
 						updateSide({ margin: formatNum(value, 'integer') })
 					}
 				/>
+				{viewportChips('netValues', `${side}.margin`)}
 			</VStack>
 
 			<VStack spacing={2}>
@@ -142,6 +149,7 @@ function NetValueSideControls({
 								})
 							}
 						/>
+						{viewportChips('netValues', `${side}.labelPositionDX`)}
 					</FlexItem>
 					<FlexItem>
 						<NumberControl
@@ -157,6 +165,7 @@ function NetValueSideControls({
 								})
 							}
 						/>
+						{viewportChips('netValues', `${side}.labelPositionDY`)}
 					</FlexItem>
 				</Flex>
 				<PanelDescription>
@@ -175,6 +184,7 @@ function NetValueSideControls({
 					onChange={(value) => updateSide({ abbreviateValue: value })}
 					help={__('Abbreviate large numbers (e.g. 1200 → 1.2K).')}
 				/>
+				{viewportChips('netValues', `${side}.abbreviateValue`)}
 			</VStack>
 
 			<VStack spacing={2}>
@@ -186,6 +196,7 @@ function NetValueSideControls({
 						'Always show the label as a positive number. Useful on diverging charts.'
 					)}
 				/>
+				{viewportChips('netValues', `${side}.absoluteValue`)}
 			</VStack>
 
 			<VStack spacing={2}>
@@ -197,6 +208,7 @@ function NetValueSideControls({
 						'Formats number into locale string (e.g. 100000 → 100,000).'
 					)}
 				/>
+				{viewportChips('netValues', `${side}.toLocaleString`)}
 			</VStack>
 
 			<VStack spacing={2}>
@@ -216,6 +228,7 @@ function NetValueSideControls({
 						'Values render with exactly this many decimal places, so 20 at 3 places reads 20.000. Zero keeps each number as it is.'
 					)}
 				/>
+				{viewportChips('netValues', `${side}.toFixedDecimal`)}
 			</VStack>
 
 			<VStack spacing={2}>
@@ -229,6 +242,7 @@ function NetValueSideControls({
 						{ label: __('White'), value: 'white' },
 					]}
 				/>
+				{viewportChips('netValues', `${side}.color`)}
 			</VStack>
 		</>
 	);
@@ -239,7 +253,7 @@ function NetValueControls({ attributes, setAttributes }) {
 		attributes,
 		setAttributes
 	);
-	const { isOpen, panelRef, onToggle } = useFocusedPanel('netValues');
+	const viewportChips = useViewportChips(attributes, setAttributes);
 
 	const layout = getCurrentValue('layout') || {};
 	const { type: chartType } = layout;
@@ -260,49 +274,45 @@ function NetValueControls({ attributes, setAttributes }) {
 	};
 
 	return (
-		<div ref={panelRef}>
-			<PanelBody
-				title={__('Net value labels')}
-				opened={isOpen}
-				onToggle={onToggle}
-			>
-				<VStack spacing={4}>
+		<FocusedPanelBody panelId="netValues" title={__('Net value labels')}>
+			<VStack spacing={4}>
+				<NetValueSideControls
+					side="positive"
+					getCurrentValue={getCurrentValue}
+					updateAttributeForDevice={updateAttributeForDevice}
+					viewportChips={viewportChips}
+				/>
+
+				{isDiverging && (
 					<NetValueSideControls
-						side="positive"
+						side="negative"
 						getCurrentValue={getCurrentValue}
 						updateAttributeForDevice={updateAttributeForDevice}
+						viewportChips={viewportChips}
 					/>
+				)}
 
-					{isDiverging && (
-						<NetValueSideControls
-							side="negative"
-							getCurrentValue={getCurrentValue}
-							updateAttributeForDevice={updateAttributeForDevice}
-						/>
-					)}
-
-					{hasNetValueCustomPositions && (
-						<VStack spacing={2}>
-							<Button
-								__next40pxDefaultSize
-								variant="secondary"
-								isDestructive
-								onClick={handleResetNetValuePositions}
-							>
-								{__('Reset Net Value Label Positions')}
-							</Button>
-							<PanelDescription>
-								<Help>
-									{__(
-										'Remove all custom net value label positions and return to default positioning.'
-									)}
-								</Help>
-							</PanelDescription>
-						</VStack>
-					)}
-				</VStack>
-			</PanelBody>
-		</div>
+				{hasNetValueCustomPositions && (
+					<VStack spacing={2}>
+						<Button
+							__next40pxDefaultSize
+							variant="secondary"
+							isDestructive
+							onClick={handleResetNetValuePositions}
+						>
+							{__('Reset Net Value Label Positions')}
+						</Button>
+						<PanelDescription>
+							<Help>
+								{__(
+									'Remove all custom net value label positions and return to default positioning.'
+								)}
+							</Help>
+						</PanelDescription>
+					</VStack>
+				)}
+			</VStack>
+		</FocusedPanelBody>
 	);
 }
 

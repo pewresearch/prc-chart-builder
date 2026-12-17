@@ -33,7 +33,6 @@ import {
 	FlexItem,
 	FontSizePicker,
 	__experimentalHStack as HStack,
-	PanelBody,
 	SelectControl,
 	__experimentalSpacer as Spacer,
 	ToggleControl,
@@ -48,14 +47,13 @@ import { chevronDown, chevronUp, plus, trash } from '@wordpress/icons';
 /**
  * Internal dependencies
  */
+import { useViewportChips } from '../../shared/wizard-ui/viewport-override-chips';
 import { formatNum } from '../utils/helpers';
 import presidentPlotBands from '../utils/president-plot-bands';
 import ChartPanelColorSettings from './chart-panel-color-settings';
 import { Help, StyledLabel } from './control-ui';
-import {
-	useFocusedPanel,
-	useInspectorFocus,
-} from './hooks/inspector-focus-context';
+import FocusedPanelBody from './focused-panel-body';
+import { useInspectorFocus } from './hooks/inspector-focus-context';
 import useChartColorGroups from './hooks/use-chart-color-groups';
 import { useViewportAttributes } from './hooks/use-viewport-attributes';
 import { RichTextField } from './popover/panels/RichTextField';
@@ -479,13 +477,13 @@ function PlotBandDrawerItem({
 	);
 }
 
-function PlotBandControls({ attributes, setAttributes }) {
+function PlotBandControls({ attributes, setAttributes, initialOpen }) {
 	// Viewport-aware attribute management
 	const { getCurrentValue, updateAttributeForDevice } = useViewportAttributes(
 		attributes,
 		setAttributes
 	);
-	const { isOpen, panelRef, onToggle } = useFocusedPanel('plotBands');
+	const viewportChips = useViewportChips(attributes, setAttributes);
 	const { selectedPlotBandIndex } = useInspectorFocus() ?? {};
 	const [openBandIndex, setOpenBandIndex] = useState(null);
 
@@ -559,77 +557,73 @@ function PlotBandControls({ attributes, setAttributes }) {
 	};
 
 	return (
-		<div ref={panelRef}>
-			<PanelBody
-				title={__('Plot bands')}
-				opened={isOpen}
-				onToggle={onToggle}
-			>
-				<VStack spacing={2}>
-					<ToggleControl
-						label={__('Plot Bands Active')}
-						checked={plotBandsActive}
-						onChange={(newValue) =>
-							updateAttributeForDevice('plotBands', {
-								active: newValue,
-							})
-						}
-					/>
-				</VStack>
-				{plotBandsActive && (
-					<VStack spacing={4}>
-						<VStack spacing={2}>
-							<Button
-								__next40pxDefaultSize
-								variant="secondary"
-								onClick={() => {
-									setBands(presidentPlotBands);
-									setOpenBandIndex(null);
-								}}
-							>
-								{__(
-									'Add Presidential Terms',
-									'prc-chart-builder'
-								)}
-							</Button>
-							<Help>
-								{__(
-									'Replaces any existing plot bands with presidential terms from Eisenhower to Biden (current as of August 16, 2023).',
-									'prc-chart-builder'
-								)}
-							</Help>
-						</VStack>
-
-						{bands.map((plotBand, index) => (
-							<PlotBandDrawerItem
-								key={index}
-								index={index}
-								plotBand={plotBand}
-								scale={scale}
-								isOpen={openBandIndex === index}
-								onToggle={() =>
-									setOpenBandIndex(
-										openBandIndex === index ? null : index
-									)
-								}
-								updateBand={updateBand}
-								updateBandStyle={updateBandStyle}
-								deleteBand={deleteBand}
-							/>
-						))}
-
+		<FocusedPanelBody
+			panelId="plotBands"
+			title={__('Plot bands')}
+			initialOpen={initialOpen}
+		>
+			<VStack spacing={2}>
+				<ToggleControl
+					label={__('Plot Bands Active')}
+					checked={plotBandsActive}
+					onChange={(newValue) =>
+						updateAttributeForDevice('plotBands', {
+							active: newValue,
+						})
+					}
+				/>
+				{viewportChips('plotBands', 'active')}
+			</VStack>
+			{plotBandsActive && (
+				<VStack spacing={4}>
+					<VStack spacing={2}>
 						<Button
 							__next40pxDefaultSize
-							icon={plus}
 							variant="secondary"
-							onClick={addBand}
+							onClick={() => {
+								setBands(presidentPlotBands);
+								setOpenBandIndex(null);
+							}}
 						>
-							{__('Add Plot Band', 'prc-chart-builder')}
+							{__('Add Presidential Terms', 'prc-chart-builder')}
 						</Button>
+						<Help>
+							{__(
+								'Replaces any existing plot bands with presidential terms from Eisenhower to Biden (current as of August 16, 2023).',
+								'prc-chart-builder'
+							)}
+						</Help>
 					</VStack>
-				)}
-			</PanelBody>
-		</div>
+
+					{bands.map((plotBand, index) => (
+						<PlotBandDrawerItem
+							key={index}
+							index={index}
+							plotBand={plotBand}
+							scale={scale}
+							isOpen={openBandIndex === index}
+							onToggle={() =>
+								setOpenBandIndex(
+									openBandIndex === index ? null : index
+								)
+							}
+							updateBand={updateBand}
+							updateBandStyle={updateBandStyle}
+							deleteBand={deleteBand}
+						/>
+					))}
+
+					<Button
+						__next40pxDefaultSize
+						icon={plus}
+						variant="secondary"
+						onClick={addBand}
+					>
+						{__('Add Plot Band', 'prc-chart-builder')}
+					</Button>
+				</VStack>
+			)}
+		</FocusedPanelBody>
 	);
 }
 

@@ -15,17 +15,24 @@ import { __ } from '@wordpress/i18n';
 /**
  * Internal dependencies
  */
+import { useViewportChips } from '../../shared/wizard-ui/viewport-override-chips';
 import { formatNum } from '../utils/helpers';
 import ChartPanelColorSettings from './chart-panel-color-settings';
 import { PanelDescription, StyledLabel, WidePanelItem } from './control-ui';
 import FocusedPanelBody from './focused-panel-body';
 import { useViewportAttributes } from './hooks/use-viewport-attributes';
 
-function DivergingBarControls({ attributes, setAttributes, clientId }) {
+function DivergingBarControls({
+	attributes,
+	setAttributes,
+	clientId,
+	initialOpen,
+}) {
 	const { getCurrentValue, updateAttributeForDevice } = useViewportAttributes(
 		attributes,
 		setAttributes
 	);
+	const viewportChips = useViewportChips(attributes, setAttributes);
 
 	// Get viewport-aware divergingBar configuration
 	const divergingBar = getCurrentValue('divergingBar') || {};
@@ -39,7 +46,7 @@ function DivergingBarControls({ attributes, setAttributes, clientId }) {
 		<FocusedPanelBody
 			panelId="divergingBar"
 			title={__('Diverging bar')}
-			initialOpen={false}
+			initialOpen={initialOpen}
 		>
 			<ToolsPanel
 				label={__('Attributes')}
@@ -74,6 +81,7 @@ function DivergingBarControls({ attributes, setAttributes, clientId }) {
 							});
 						}}
 					/>
+					{viewportChips('bar', 'barPadding')}
 				</WidePanelItem>
 				<WidePanelItem
 					hasValue={() => !!zeroLineStroke}
@@ -100,6 +108,7 @@ function DivergingBarControls({ attributes, setAttributes, clientId }) {
 							},
 						]}
 					/>
+					{viewportChips('divergingBar', 'zeroLine.stroke')}
 				</WidePanelItem>
 				{showNeutralBar && (
 					<>
@@ -130,6 +139,10 @@ function DivergingBarControls({ attributes, setAttributes, clientId }) {
 									'If active, a separator will be added to the neutral bar.'
 								)}
 							/>
+							{viewportChips(
+								'divergingBar',
+								'neutralBar.separator'
+							)}
 						</WidePanelItem>
 						<WidePanelItem
 							hasValue={() => neutralBar.offsetX}
@@ -165,6 +178,10 @@ function DivergingBarControls({ attributes, setAttributes, clientId }) {
 									});
 								}}
 							/>
+							{viewportChips(
+								'divergingBar',
+								'neutralBar.offsetX'
+							)}
 						</WidePanelItem>
 						<WidePanelItem
 							hasValue={() => neutralBar.separatorOffsetX}
@@ -198,6 +215,10 @@ function DivergingBarControls({ attributes, setAttributes, clientId }) {
 									});
 								}}
 							/>
+							{viewportChips(
+								'divergingBar',
+								'neutralBar.separatorOffsetX'
+							)}
 						</WidePanelItem>
 						{neutralBar.separator && (
 							<WidePanelItem
@@ -239,6 +260,10 @@ function DivergingBarControls({ attributes, setAttributes, clientId }) {
 										},
 									]}
 								/>
+								{viewportChips(
+									'divergingBar',
+									'neutralBar.separatorStroke'
+								)}
 							</WidePanelItem>
 						)}
 						<WidePanelItem
@@ -268,6 +293,10 @@ function DivergingBarControls({ attributes, setAttributes, clientId }) {
 									});
 								}}
 							/>
+							{viewportChips(
+								'divergingBar',
+								'percentOfInnerWidth'
+							)}
 						</WidePanelItem>
 					</>
 				)}
@@ -538,6 +567,7 @@ function DivergingBarPanel({
 	setAttributes,
 	clientId,
 	curated = false,
+	initialOpen,
 }) {
 	return (
 		<>
@@ -545,6 +575,7 @@ function DivergingBarPanel({
 				attributes={attributes}
 				setAttributes={setAttributes}
 				clientId={clientId}
+				initialOpen={initialOpen}
 			/>
 			{!curated && (
 				<SecondaryOverlayControls

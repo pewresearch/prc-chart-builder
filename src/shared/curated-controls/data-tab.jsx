@@ -14,7 +14,9 @@ import { canonicalRowValue } from '@prc/charting-library';
 
 import ExcludeRowsControl from '../../chart/edit/exclude-rows-control';
 import FocusedPanelBody from '../../chart/edit/focused-panel-body';
+import { useViewportAttributes } from '../../chart/edit/hooks/use-viewport-attributes';
 import Sorter from '../../chart/edit/sorter';
+import { useViewportChips } from '../wizard-ui/viewport-override-chips';
 import WizardControlTip from '../wizard-ui/wizard-control-tip';
 import {
 	GROUP_BREAKS_CHART_TYPES,
@@ -71,14 +73,20 @@ function uniqueCanonicalColumnValues(data, column) {
  * @param {Function} props.setAttributes
  */
 export default function DataTab({ chartAttributes, onChange, setAttributes }) {
-	const layout = chartAttributes.layout ?? {};
+	const commitAttributes = onChange || setAttributes;
+	const { getCurrentValue, updateAttributeForDevice } = useViewportAttributes(
+		chartAttributes,
+		commitAttributes
+	);
+	const viewportChips = useViewportChips(chartAttributes, commitAttributes);
+	const layout = getCurrentValue('layout') ?? {};
 	const chartType = layout.type ?? 'bar';
 	const effectiveType = effectiveChartTypeForControls(chartAttributes);
 	const io = chartAttributes.io ?? {};
 	const dataRender = chartAttributes.dataRender ?? {};
-	const divergingBar = chartAttributes.divergingBar ?? {};
-	const diffColumn = chartAttributes.diffColumn ?? {};
-	const netValues = chartAttributes.netValues ?? {};
+	const divergingBar = getCurrentValue('divergingBar') ?? {};
+	const diffColumn = getCurrentValue('diffColumn') ?? {};
+	const netValues = getCurrentValue('netValues') ?? {};
 	const chartFamily = io.chartFamily;
 	const isDivergingBar = chartType === 'diverging-bar';
 	const showNeutralColumn =
@@ -230,6 +238,7 @@ export default function DataTab({ chartAttributes, onChange, setAttributes }) {
 			<FocusedPanelBody
 				panelId="wizardDataAccessors"
 				title={__('Data series', 'prc-chart-builder')}
+				initialOpen
 			>
 				<VStack spacing={4}>
 					{showCategorySorter && categoryOptions.length > 0 && (
@@ -466,9 +475,14 @@ export default function DataTab({ chartAttributes, onChange, setAttributes }) {
 											)}
 											checked={Boolean(neutralBar.active)}
 											onChange={(value) =>
-												setPath(
-													'divergingBar.neutralBar.active',
-													value
+												updateAttributeForDevice(
+													'divergingBar',
+													{
+														neutralBar: {
+															...neutralBar,
+															active: value,
+														},
+													}
 												)
 											}
 											help={__(
@@ -477,25 +491,44 @@ export default function DataTab({ chartAttributes, onChange, setAttributes }) {
 											)}
 											__nextHasNoMarginBottom
 										/>
+										{viewportChips(
+											'divergingBar',
+											'neutralBar.active'
+										)}
 										{neutralBar.active && (
-											<SelectControl
-												__next40pxDefaultSize
-												label={__(
-													'Neutral category',
-													'prc-chart-builder'
+											<>
+												<SelectControl
+													__next40pxDefaultSize
+													label={__(
+														'Neutral category',
+														'prc-chart-builder'
+													)}
+													value={
+														neutralBar.category ||
+														''
+													}
+													options={
+														neutralCategoryOptions
+													}
+													onChange={(value) =>
+														updateAttributeForDevice(
+															'divergingBar',
+															{
+																neutralBar: {
+																	...neutralBar,
+																	category:
+																		value,
+																},
+															}
+														)
+													}
+													__nextHasNoMarginBottom
+												/>
+												{viewportChips(
+													'divergingBar',
+													'neutralBar.category'
 												)}
-												value={
-													neutralBar.category || ''
-												}
-												options={neutralCategoryOptions}
-												onChange={(value) =>
-													setPath(
-														'divergingBar.neutralBar.category',
-														value
-													)
-												}
-												__nextHasNoMarginBottom
-											/>
+											</>
 										)}
 									</>
 								)}
@@ -742,7 +775,9 @@ export default function DataTab({ chartAttributes, onChange, setAttributes }) {
 							label={__('Additional column', 'prc-chart-builder')}
 							checked={Boolean(diffColumn.active)}
 							onChange={(value) =>
-								setPath('diffColumn.active', value)
+								updateAttributeForDevice('diffColumn', {
+									active: value,
+								})
 							}
 							help={__(
 								'Show the total, difference, or another data column to the right of the chart.',
@@ -750,26 +785,34 @@ export default function DataTab({ chartAttributes, onChange, setAttributes }) {
 							)}
 							__nextHasNoMarginBottom
 						/>
+						{viewportChips('diffColumn', 'active')}
 						{diffColumn.active && (
-							<SelectControl
-								__next40pxDefaultSize
-								label={__(
-									'Additional column category',
-									'prc-chart-builder'
-								)}
-								value={diffColumn.category || ''}
-								options={columnOptions}
-								onChange={(value) =>
-									setPath('diffColumn.category', value)
-								}
-								__nextHasNoMarginBottom
-							/>
+							<>
+								<SelectControl
+									__next40pxDefaultSize
+									label={__(
+										'Additional column category',
+										'prc-chart-builder'
+									)}
+									value={diffColumn.category || ''}
+									options={columnOptions}
+									onChange={(value) =>
+										updateAttributeForDevice('diffColumn', {
+											category: value,
+										})
+									}
+									__nextHasNoMarginBottom
+								/>
+								{viewportChips('diffColumn', 'category')}
+							</>
 						)}
 						<ToggleControl
 							label={__('Net value labels', 'prc-chart-builder')}
 							checked={Boolean(netValues.active)}
 							onChange={(value) =>
-								setPath('netValues.active', value)
+								updateAttributeForDevice('netValues', {
+									active: value,
+								})
 							}
 							help={__(
 								'Show extra data columns as labels outside the bars (separate from the additional column).',
@@ -777,56 +820,89 @@ export default function DataTab({ chartAttributes, onChange, setAttributes }) {
 							)}
 							__nextHasNoMarginBottom
 						/>
+						{viewportChips('netValues', 'active')}
 						{netValues.active && (
-							<SelectControl
-								__next40pxDefaultSize
-								label={__(
-									'Positive column',
-									'prc-chart-builder'
+							<>
+								<SelectControl
+									__next40pxDefaultSize
+									label={__(
+										'Positive column',
+										'prc-chart-builder'
+									)}
+									value={netValues.positive?.category || ''}
+									options={columnOptions}
+									onChange={(value) =>
+										updateAttributeForDevice('netValues', {
+											positive: {
+												...(netValues.positive || {}),
+												category: value,
+											},
+										})
+									}
+									__nextHasNoMarginBottom
+								/>
+								{viewportChips(
+									'netValues',
+									'positive.category'
 								)}
-								value={netValues.positive?.category || ''}
-								options={columnOptions}
-								onChange={(value) =>
-									setPath(
-										'netValues.positive.category',
-										value
-									)
-								}
-								__nextHasNoMarginBottom
-							/>
+							</>
 						)}
 						{netValues.active && isDivergingBar && (
-							<ToggleControl
-								label={__(
-									'Show negative value labels',
-									'prc-chart-builder'
-								)}
-								checked={Boolean(netValues.negative?.active)}
-								onChange={(value) =>
-									setPath('netValues.negative.active', value)
-								}
-								__nextHasNoMarginBottom
-							/>
+							<>
+								<ToggleControl
+									label={__(
+										'Show negative value labels',
+										'prc-chart-builder'
+									)}
+									checked={Boolean(
+										netValues.negative?.active
+									)}
+									onChange={(value) =>
+										updateAttributeForDevice('netValues', {
+											negative: {
+												...(netValues.negative || {}),
+												active: value,
+											},
+										})
+									}
+									__nextHasNoMarginBottom
+								/>
+								{viewportChips('netValues', 'negative.active')}
+							</>
 						)}
 						{netValues.active &&
 							isDivergingBar &&
 							netValues.negative?.active && (
-								<SelectControl
-									__next40pxDefaultSize
-									label={__(
-										'Negative column',
-										'prc-chart-builder'
+								<>
+									<SelectControl
+										__next40pxDefaultSize
+										label={__(
+											'Negative column',
+											'prc-chart-builder'
+										)}
+										value={
+											netValues.negative?.category || ''
+										}
+										options={columnOptions}
+										onChange={(value) =>
+											updateAttributeForDevice(
+												'netValues',
+												{
+													negative: {
+														...(netValues.negative ||
+															{}),
+														category: value,
+													},
+												}
+											)
+										}
+										__nextHasNoMarginBottom
+									/>
+									{viewportChips(
+										'netValues',
+										'negative.category'
 									)}
-									value={netValues.negative?.category || ''}
-									options={columnOptions}
-									onChange={(value) =>
-										setPath(
-											'netValues.negative.category',
-											value
-										)
-									}
-									__nextHasNoMarginBottom
-								/>
+								</>
 							)}
 					</VStack>
 				</FocusedPanelBody>

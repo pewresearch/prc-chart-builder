@@ -9,6 +9,7 @@ import {
 	ChartBuilderTextWrapper,
 	ChartBuilderWrapper,
 } from '@prc/charting-library';
+import { TrainingAnchor } from '@prc/training';
 import { store as blockEditorStore } from '@wordpress/block-editor';
 import {
 	Button,
@@ -34,13 +35,18 @@ import {
 	useRef,
 	useState,
 } from '@wordpress/element';
-import { __ } from '@wordpress/i18n';
+import { __, sprintf } from '@wordpress/i18n';
 import { store as noticesStore } from '@wordpress/notices';
 
 import relayAnglePickerDrag from '../chart/edit/relay-angle-picker-drag';
 import { buildPreviewChartData } from '../chart/utils/build-preview-chart-data';
 import getConfig from '../chart/utils/get-config';
 import { prepareChartAttributesForPreview } from '../chart/utils/prepare-chart-attributes-for-preview';
+import {
+	clearAllViewportOverrides,
+	clearViewportOverride,
+	countViewportOverrides,
+} from '../chart/utils/viewport-overrides';
 import {
 	clearChartFlowSession,
 	consumeChartFlowCreate,
@@ -58,6 +64,7 @@ import useChartTemplates from '../shared/select-chart-step/use-chart-templates';
 import { applyUploadedBarChartHeight } from '../shared/utils/bar-chart-height';
 import { bindBarChartHeightToCsvImport } from '../shared/utils/bind-bar-chart-height-to-csv-import';
 import { csvToTableAttributes } from '../shared/utils/csv';
+import { ANCHORS } from '../training/anchors';
 import {
 	TemplateResetWarning,
 	WIZARD_STEPS,
@@ -76,6 +83,7 @@ import {
 import PreviewEditingSticker from '../shared/wizard-chrome/preview-editing-sticker';
 import PreviewToolbar from '../shared/wizard-chrome/preview-toolbar';
 import PreviewViewportToggle from '../shared/wizard-chrome/preview-viewport-toggle';
+import ViewportOverridesPopover from '../shared/wizard-chrome/viewport-overrides-popover';
 import { ZOOM_DEFAULT } from '../shared/wizard-chrome/preview-zoom';
 import PreviewZoomControl from '../shared/wizard-chrome/preview-zoom-control';
 import WizardControlTip from '../shared/wizard-ui/wizard-control-tip';
@@ -241,9 +249,82 @@ export default function ChartCptWizardShell({
 	/** Hand-picked canvas width; `null` follows the selected preview size. */
 	const [previewWidth, setPreviewWidth] = useState(null);
 	const [previewZoom, setPreviewZoom] = useState(ZOOM_DEFAULT);
+	const [isOverridesOpen, setIsOverridesOpen] = useState(false);
+	const [overridesAnchor, setOverridesAnchor] = useState(null);
+	const [navigationTarget, setNavigationTarget] = useState(null);
+
+	const overrideCounts = useMemo(
+		() => countViewportOverrides(chartAttributes),
+		[chartAttributes]
+	);
+
+	useEffect(() => {
+		if (overrideCounts.total === 0 || activeStep !== 3 || isDesignMode) {
+			setIsOverridesOpen(false);
+		}
+	}, [overrideCounts.total, activeStep, isDesignMode]);
+
 	const handleViewportChange = useCallback((next) => {
 		setPreviewViewport(next);
 	}, []);
+
+	const handleToggleOverrides = useCallback(
+		(event) => {
+			const trigger = event?.currentTarget || null;
+			if (
+				isOverridesOpen &&
+				trigger &&
+				overridesAnchor &&
+				trigger !== overridesAnchor
+			) {
+				setOverridesAnchor(trigger);
+				return;
+			}
+			if (trigger) {
+				setOverridesAnchor(trigger);
+			}
+			setIsOverridesOpen((open) => !open);
+		},
+		[isOverridesOpen, overridesAnchor]
+	);
+
+	const handleClearOverride = useCallback(
+		(viewport, group, path) => {
+			if (!chartAttributes) {
+				return;
+			}
+			const payload = clearViewportOverride(
+				chartAttributes,
+				viewport,
+				group,
+				path
+			);
+			if (Object.keys(payload).length > 0) {
+				onChartAttributesChange(payload);
+			}
+		},
+		[chartAttributes, onChartAttributesChange]
+	);
+
+	const handleClearViewport = useCallback(
+		(viewport) => {
+			onChartAttributesChange(
+				clearAllViewportOverrides(viewport, chartAttributes)
+			);
+		},
+		[chartAttributes, onChartAttributesChange]
+	);
+
+	const handleNavigateToOverride = useCallback(
+		({ tab, panelId, viewport }) => {
+			if (viewport === 'tablet' || viewport === 'mobile') {
+				setPreviewViewport(viewport);
+			}
+			setNavigationTarget({ tab, panelId, token: Date.now() });
+			setIsOverridesOpen(false);
+		},
+		[]
+	);
 
 	const handlePresentationViewportChange = useCallback((next) => {
 		setPresentationViewport(next);
@@ -818,9 +899,12 @@ export default function ChartCptWizardShell({
 								className="prc-chart-modal__configure-controls"
 								data-collapsed-label={splitStartLabel}
 							>
-								<div className="prc-chart-modal__data-table editor-styles-wrapper">
+								<TrainingAnchor
+									id={ANCHORS.dataTable}
+									className="prc-chart-modal__data-table editor-styles-wrapper"
+								>
 									{refineContent}
-								</div>
+								</TrainingAnchor>
 							</div>
 							{splitHandle}
 							{leanPreviewPane}
@@ -834,7 +918,8 @@ export default function ChartCptWizardShell({
 								className="prc-chart-modal__configure"
 								{...splitProps}
 							>
-								<div
+								<TrainingAnchor
+									id={ANCHORS.styleControls}
 									ref={curatedControlsRef}
 									className="prc-chart-modal__configure-controls"
 									data-collapsed-label={splitStartLabel}
@@ -842,8 +927,13 @@ export default function ChartCptWizardShell({
 									<CuratedControls
 										chartAttributes={chartAttributes}
 										onChange={onChartAttributesChange}
+										navigationTarget={navigationTarget}
+										onSwitchViewport={handleViewportChange}
 									/>
-									<div className="prc-chart-wizard__design-mode-entry">
+									<TrainingAnchor
+										id={ANCHORS.advancedSettings}
+										className="prc-chart-wizard__design-mode-entry"
+									>
 										<Button
 											__next40pxDefaultSize
 											variant="secondary"
@@ -854,8 +944,8 @@ export default function ChartCptWizardShell({
 												'prc-chart-builder'
 											)}
 										</Button>
-									</div>
-								</div>
+									</TrainingAnchor>
+								</TrainingAnchor>
 								{splitHandle}
 								<div
 									className="prc-chart-wizard__preview-stack"
@@ -864,6 +954,15 @@ export default function ChartCptWizardShell({
 									<div className="prc-chart-wizard__preview-frame">
 										<PreviewEditingSticker
 											viewport={previewViewport}
+											overrideCount={
+												overrideCounts[
+													previewViewport
+												] || 0
+											}
+											onOpenOverrides={
+												handleToggleOverrides
+											}
+											isOverridesOpen={isOverridesOpen}
 										/>
 										<div
 											className="prc-chart-modal__preview-pane editor-styles-wrapper"
@@ -890,6 +989,7 @@ export default function ChartCptWizardShell({
 												onViewportChange={
 													handleViewportChange
 												}
+												overrideCounts={overrideCounts}
 											/>
 											<WizardControlTip
 												label={__(
@@ -901,12 +1001,56 @@ export default function ChartCptWizardShell({
 													'prc-chart-builder'
 												)}
 											/>
+											{overrideCounts.total > 0 && (
+												<Button
+													variant="link"
+													className="prc-chart-wizard__overrides-trigger"
+													aria-expanded={
+														isOverridesOpen
+													}
+													aria-haspopup="dialog"
+													onClick={
+														handleToggleOverrides
+													}
+												>
+													{sprintf(
+														/* translators: %d: total tablet and mobile override count. */
+														__(
+															'Overrides (%d)',
+															'prc-chart-builder'
+														),
+														overrideCounts.total
+													)}
+												</Button>
+											)}
 										</div>
 										<PreviewZoomControl
 											zoom={previewZoom}
 											onZoomChange={setPreviewZoom}
 										/>
 									</div>
+									{isOverridesOpen &&
+										overrideCounts.total > 0 && (
+											<ViewportOverridesPopover
+												chartAttributes={
+													chartAttributes
+												}
+												activeViewport={previewViewport}
+												anchor={overridesAnchor}
+												onClose={() =>
+													setIsOverridesOpen(false)
+												}
+												onClearOverride={
+													handleClearOverride
+												}
+												onClearViewport={
+													handleClearViewport
+												}
+												onNavigate={
+													handleNavigateToOverride
+												}
+											/>
+										)}
 								</div>
 							</div>
 						)}
@@ -935,7 +1079,8 @@ export default function ChartCptWizardShell({
 							{...splitProps}
 						>
 							<PreviewVisionFilters />
-							<div
+							<TrainingAnchor
+								id={ANCHORS.previewControls}
 								className="prc-chart-modal__configure-controls"
 								data-collapsed-label={splitStartLabel}
 							>
@@ -966,8 +1111,9 @@ export default function ChartCptWizardShell({
 									widthRange={previewWidthRange}
 									appearance={appearance}
 									onAppearanceChange={setAppearance}
+									overrideCounts={overrideCounts}
 								/>
-							</div>
+							</TrainingAnchor>
 							{splitHandle}
 							<div
 								className="prc-chart-wizard__preview-stage"

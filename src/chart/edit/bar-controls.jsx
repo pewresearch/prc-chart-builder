@@ -3,7 +3,6 @@
  * WordPress dependencies
  */
 import {
-	PanelBody,
 	ToggleControl,
 	__experimentalVStack as VStack,
 	__experimentalNumberControl as NumberControl,
@@ -18,15 +17,16 @@ import {
 } from '../utils/chart-types';
 import { formatNum } from '../utils/helpers';
 import { resolveColor } from '../utils/resolve-color';
+import { useViewportChips } from '../../shared/wizard-ui/viewport-override-chips';
 import ChartPanelColorSettings from './chart-panel-color-settings';
-import { useFocusedPanel } from './hooks/inspector-focus-context';
+import FocusedPanelBody from './focused-panel-body';
 import { useViewportAttributes } from './hooks/use-viewport-attributes';
 
-function BarControls({ attributes, setAttributes }) {
+function BarControls({ attributes, setAttributes, initialOpen }) {
 	// Viewport-aware attribute management
 	const { deviceType, getCurrentValue, updateAttributeForDevice } =
 		useViewportAttributes(attributes, setAttributes);
-	const { isOpen, panelRef, onToggle } = useFocusedPanel('bar');
+	const viewportChips = useViewportChips(attributes, setAttributes);
 
 	const layout = getCurrentValue('layout') || {};
 	const { type: chartType } = layout;
@@ -99,142 +99,136 @@ function BarControls({ attributes, setAttributes }) {
 	};
 
 	return (
-		<div ref={panelRef}>
-			<PanelBody
-				title={__('Bar configuration')}
-				opened={isOpen}
-				onToggle={onToggle}
-			>
-				<VStack spacing={4}>
-					{effectiveType === 'bar' && (
-						<VStack spacing={2}>
-							<NumberControl
-								isDragEnabled={false}
-								label={__('Bar Group Padding')}
-								withInputField
-								min={0}
-								max={10}
-								step={0.05}
-								value={parseFloat(
-									getCurrentValue('bar', 'barGroupPadding') ||
-										0,
-									10
-								)}
-								onChange={(value) => {
-									updateAttributeForDevice('bar', {
-										barGroupPadding: formatNum(
-											value,
-											'float'
-										),
-									});
-								}}
-							/>
-						</VStack>
-					)}
-					{!isMarimekko && (
-						<VStack spacing={2}>
-							<NumberControl
-								isDragEnabled={false}
-								label={__('Individual Bar Padding')}
-								withInputField
-								min={0}
-								max={10}
-								step={0.05}
-								value={parseFloat(
-									getCurrentValue('bar', 'barPadding') || 0,
-									10
-								)}
-								onChange={(value) => {
-									updateAttributeForDevice('bar', {
-										barPadding: formatNum(value, 'float'),
-									});
-								}}
-							/>
-						</VStack>
-					)}
-					{offersRectStroke && (
-						<>
-							<ToggleControl
-								label={__(
-									'Show bar stroke',
-									'prc-chart-builder'
-								)}
-								help={__(
-									'Adds a border around each bar. Turn this off to remove the stroke, or set per-series stroke under Colors when it is on.',
-									'prc-chart-builder'
-								)}
-								checked={hasRectStroke}
-								onChange={onRectStrokeToggle}
-								__nextHasNoMarginBottom
-							/>
-							{hasRectStroke && (
-								<>
-									<ChartPanelColorSettings
-										__experimentalIsRenderedInSidebar
-										title={__('Bar stroke')}
-										colorSettings={[
-											{
-												label: __('Bar stroke'),
-												contrast: false,
-												value: rectStrokeColor,
-												onChange:
-													onRectStrokeColorChange,
-											},
-										]}
-									/>
-									<NumberControl
-										isDragEnabled={false}
-										__next40pxDefaultSize
-										label={__(
-											'Bar stroke width',
-											'prc-chart-builder'
-										)}
-										min={0}
-										step={0.5}
-										value={
-											getCurrentValue(
-												'bar',
-												'rectStrokeWidth'
-											) ?? 1
-										}
-										onChange={(value) =>
-											updateAttributeForDevice('bar', {
-												rectStrokeWidth: formatNum(
-													value,
-													'float'
-												),
-											})
-										}
-									/>
-								</>
+		<FocusedPanelBody
+			panelId="bar"
+			title={__('Bar configuration')}
+			initialOpen={initialOpen}
+		>
+			<VStack spacing={4}>
+				{effectiveType === 'bar' && (
+					<VStack spacing={2}>
+						<NumberControl
+							isDragEnabled={false}
+							label={__('Bar Group Padding')}
+							withInputField
+							min={0}
+							max={10}
+							step={0.05}
+							value={parseFloat(
+								getCurrentValue('bar', 'barGroupPadding') || 0,
+								10
 							)}
-						</>
-					)}
-					{chartType === 'exploded-bar' && (
-						<VStack spacing={2}>
-							<NumberControl
-								isDragEnabled={false}
-								label={__('Exploded Bar Column Gap')}
-								withInputField
-								step={1}
-								value={parseInt(
-									getCurrentValue(
-										'explodedBar',
-										'columnGap'
-									) || 0,
-									10
-								)}
-								onChange={(value) => {
-									updateAttributeForDevice('explodedBar', {
-										columnGap: formatNum(value, 'integer'),
-									});
-								}}
-							/>
-						</VStack>
-					)}
-				</VStack>
-			</PanelBody>
-		</div>
+							onChange={(value) => {
+								updateAttributeForDevice('bar', {
+									barGroupPadding: formatNum(value, 'float'),
+								});
+							}}
+						/>
+						{viewportChips('bar', 'barGroupPadding')}
+					</VStack>
+				)}
+				{!isMarimekko && (
+					<VStack spacing={2}>
+						<NumberControl
+							isDragEnabled={false}
+							label={__('Individual Bar Padding')}
+							withInputField
+							min={0}
+							max={10}
+							step={0.05}
+							value={parseFloat(
+								getCurrentValue('bar', 'barPadding') || 0,
+								10
+							)}
+							onChange={(value) => {
+								updateAttributeForDevice('bar', {
+									barPadding: formatNum(value, 'float'),
+								});
+							}}
+						/>
+						{viewportChips('bar', 'barPadding')}
+					</VStack>
+				)}
+				{offersRectStroke && (
+					<>
+						<ToggleControl
+							label={__('Show bar stroke', 'prc-chart-builder')}
+							help={__(
+								'Adds a border around each bar. Turn this off to remove the stroke, or set per-series stroke under Colors when it is on.',
+								'prc-chart-builder'
+							)}
+							checked={hasRectStroke}
+							onChange={onRectStrokeToggle}
+							__nextHasNoMarginBottom
+						/>
+						{viewportChips('bar', 'hasRectStroke')}
+						{hasRectStroke && (
+							<>
+								<ChartPanelColorSettings
+									__experimentalIsRenderedInSidebar
+									title={__('Bar stroke')}
+									colorSettings={[
+										{
+											label: __('Bar stroke'),
+											contrast: false,
+											value: rectStrokeColor,
+											onChange: onRectStrokeColorChange,
+										},
+									]}
+								/>
+								{viewportChips('bar', 'rectStrokeColor')}
+								<NumberControl
+									isDragEnabled={false}
+									__next40pxDefaultSize
+									label={__(
+										'Bar stroke width',
+										'prc-chart-builder'
+									)}
+									min={0}
+									step={0.5}
+									value={
+										getCurrentValue(
+											'bar',
+											'rectStrokeWidth'
+										) ?? 1
+									}
+									onChange={(value) =>
+										updateAttributeForDevice('bar', {
+											rectStrokeWidth: formatNum(
+												value,
+												'float'
+											),
+										})
+									}
+								/>
+								{viewportChips('bar', 'rectStrokeWidth')}
+							</>
+						)}
+					</>
+				)}
+				{chartType === 'exploded-bar' && (
+					<VStack spacing={2}>
+						<NumberControl
+							isDragEnabled={false}
+							label={__('Exploded Bar Column Gap')}
+							withInputField
+							step={1}
+							value={parseInt(
+								getCurrentValue('explodedBar', 'columnGap') ||
+									0,
+								10
+							)}
+							onChange={(value) => {
+								updateAttributeForDevice('explodedBar', {
+									columnGap: formatNum(value, 'integer'),
+								});
+							}}
+						/>
+						{viewportChips('explodedBar', 'columnGap')}
+					</VStack>
+				)}
+			</VStack>
+		</FocusedPanelBody>
 	);
 }
 

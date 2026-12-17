@@ -85,6 +85,31 @@ function paintsInLegendOrder(attributes) {
 }
 
 /**
+ * Whether the color domain is a linear value ramp. Its keys are ramp stops,
+ * and the renderer reads `config.colors` as the ramp's stop colors.
+ *
+ * @param {Object} attributes Chart block attributes.
+ * @return {boolean} True when the chart paints a linear ramp.
+ */
+export function usesLinearRampStops(attributes = {}) {
+	const chartType =
+		effectiveChartTypeForControls(attributes) || attributes.layout?.type;
+	const io = attributes.io ?? {};
+	const dataRender = attributes.dataRender ?? {};
+
+	if (
+		usesSharedPanelRow(attributes) ||
+		isSymbolMapStyle(chartType, dataRender.mapStyle)
+	) {
+		return false;
+	}
+
+	const usesValueScale =
+		io.chartFamily === 'map' || VALUE_SCALE_CHART_TYPES.includes(chartType);
+	return usesValueScale && (dataRender.mapScale || 'threshold') === 'linear';
+}
+
+/**
  * Series color keys in the order renderers read `config.colors`. Matches
  * `getSeriesColorKeys` except where the legend order differs from the
  * order a renderer paints in.

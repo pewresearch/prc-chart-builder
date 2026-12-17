@@ -319,22 +319,110 @@ body.post-type-chart_template {
 				left: 0;
 				margin: 0;
 				padding: 4px 10px;
-				border: 1px solid $wizard-accent;
-				border-radius: 4px;
+				border: 1px solid
+					color-mix(
+						in srgb,
+						var(--wp-admin-theme-color, #3858e9) 32%,
+						transparent
+					);
+				border-radius: 6px;
 				color-scheme: light;
 				background: color-mix(
 					in srgb,
-					$wizard-accent-soft 75%,
-					transparent
+					var(--wp--preset--color--ui-white, #fff) 82%,
+					var(--wp-admin-theme-color, #3858e9) 10%
 				);
-				color: $wizard-accent;
-				box-shadow: 0 1px 3px rgb(0 0 0 / 12%);
+				backdrop-filter: blur(12px) saturate(160%);
+				color: var(--wp-admin-theme-color, #3858e9);
+				box-shadow: 0 2px 8px rgb(0 0 0 / 10%);
+				font-family: $wizard-font;
 				font-size: 11px;
 				font-weight: 600;
+				font-variant-numeric: tabular-nums;
 				line-height: 14px;
 				white-space: nowrap;
 				pointer-events: none;
 				user-select: none;
+
+				&.is-interactive {
+					display: inline-flex;
+					align-items: center;
+					gap: 5px;
+					pointer-events: auto;
+					cursor: pointer;
+					font-family: inherit;
+					transition:
+						background-color 120ms ease-out,
+						border-color 120ms ease-out,
+						box-shadow 120ms ease-out,
+						transform 100ms ease-out;
+
+					&:hover,
+					&:focus-visible {
+						background: color-mix(
+							in srgb,
+							var(--wp--preset--color--ui-white, #fff) 75%,
+							var(--wp-admin-theme-color, #3858e9) 16%
+						);
+						border-color: color-mix(
+							in srgb,
+							var(--wp-admin-theme-color, #3858e9) 48%,
+							transparent
+						);
+						box-shadow: 0 3px 10px rgb(0 0 0 / 14%);
+					}
+
+					&:active {
+						transform: scale(0.97);
+					}
+
+					&:focus-visible {
+						outline: 2px solid $wizard-accent;
+						outline-offset: 2px;
+					}
+				}
+			}
+
+			.prc-chart-wizard__viewport-sticker-caret {
+				font-size: 10px;
+				line-height: 1;
+			}
+
+			.prc-chart-wizard__overrides-trigger.components-button.is-link {
+				display: inline-flex;
+				align-items: center;
+				min-height: 26px;
+				padding: 0 9px;
+				border-radius: 999px;
+				font-family: $wizard-font;
+				font-size: 12px;
+				font-weight: 600;
+				font-variant-numeric: tabular-nums;
+				margin-left: 4px;
+				text-decoration: none;
+				white-space: nowrap;
+				color: var(--wp-admin-theme-color, #3858e9);
+				background: color-mix(
+					in srgb,
+					var(--wp-admin-theme-color, #3858e9) 10%,
+					transparent
+				);
+				transition:
+					background-color 120ms ease-out,
+					transform 100ms ease-out;
+
+				&:hover {
+					text-decoration: none;
+					background: color-mix(
+						in srgb,
+						var(--wp-admin-theme-color, #3858e9) 16%,
+						transparent
+					);
+				}
+
+				&:active {
+					transform: scale(0.97);
+				}
 			}
 
 			> .prc-chart-wizard__preview-footer {
@@ -616,4 +704,24 @@ body.post-type-chart_template
 	max-width: 1240px !important;
 	width: 100%;
 	box-sizing: border-box;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.prc-chart-wizard__viewport-sticker.is-interactive,
+	.prc-chart-wizard__overrides-trigger.components-button.is-link {
+		transition:
+			background-color 120ms ease,
+			border-color 120ms ease;
+
+		&:active {
+			transform: none;
+		}
+	}
+}
+
+@media (prefers-reduced-transparency: reduce) {
+	.prc-chart-wizard__viewport-sticker {
+		background: var(--wp--preset--color--ui-white, #fff);
+		backdrop-filter: none;
+	}
 }

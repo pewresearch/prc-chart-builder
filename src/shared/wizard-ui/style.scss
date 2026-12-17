@@ -39,6 +39,533 @@
 	text-wrap: pretty;
 }
 
+// Viewport icon override count badge (Step 3 & Step 4 PreviewViewportToggle).
+.prc-chart-wizard__viewport-icon-wrap {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	line-height: 1;
+}
+
+@keyframes prc-overrides-popover-enter {
+	from {
+		opacity: 0;
+		transform: translateY(4px) scale(0.96);
+	}
+
+	to {
+		opacity: 1;
+		transform: translateY(0) scale(1);
+	}
+}
+
+@keyframes prc-overrides-popover-fade {
+	from {
+		opacity: 0;
+	}
+
+	to {
+		opacity: 1;
+	}
+}
+
+.prc-chart-wizard__viewport-badge {
+	position: absolute;
+	top: -5px;
+	right: -7px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 16px;
+	height: 16px;
+	padding: 0 4px;
+	box-sizing: border-box;
+	border-radius: 999px;
+	background: var(--wp-admin-theme-color, #3858e9);
+	color: #fff;
+	font-family: $wizard-font;
+	font-size: 10px;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+	line-height: 1;
+	text-align: center;
+	box-shadow:
+		0 0 0 1.5px var(--wp--preset--color--ui-white, #fff),
+		0 1px 2px rgba(0, 0, 0, 0.16);
+	pointer-events: none;
+}
+
+// Inline viewport override chips on curated controls (Slice 2).
+.prc-chart-wizard__viewport-chips {
+	display: inline-flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 4px;
+	margin-left: auto;
+}
+
+.components-button.prc-chart-wizard__viewport-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	min-height: 22px;
+	height: auto;
+	max-width: 100%;
+	padding: 2px 8px;
+	border: 1px solid
+		color-mix(
+			in srgb,
+			var(--wp-admin-theme-color, #3858e9) 24%,
+			transparent
+		);
+	border-radius: 999px;
+	background: color-mix(
+		in srgb,
+		var(--wp-admin-theme-color, #3858e9) 10%,
+		var(--wp--preset--color--ui-white, #fff)
+	);
+	color: var(--wp-admin-theme-color, #3858e9);
+	font-family: $wizard-font;
+	font-size: 11px;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+	line-height: 1;
+	transition:
+		background-color 120ms ease-out,
+		border-color 120ms ease-out,
+		transform 100ms ease-out;
+
+	&:hover {
+		background: color-mix(
+			in srgb,
+			var(--wp-admin-theme-color, #3858e9) 16%,
+			var(--wp--preset--color--ui-white, #fff)
+		);
+		border-color: color-mix(
+			in srgb,
+			var(--wp-admin-theme-color, #3858e9) 40%,
+			transparent
+		);
+		color: var(--wp-admin-theme-color, #3858e9);
+	}
+
+	&:active {
+		transform: scale(0.97);
+	}
+}
+
+.prc-chart-wizard__viewport-chip-value {
+	max-width: 28ch;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.prc-chart-wizard__viewport-chip.is-clearable {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	padding: 0 2px 0 7px;
+	min-height: 22px;
+	border: 1px solid
+		color-mix(
+			in srgb,
+			var(--wp-admin-theme-color, #3858e9) 24%,
+			transparent
+		);
+	border-radius: 999px;
+	background: color-mix(
+		in srgb,
+		var(--wp-admin-theme-color, #3858e9) 10%,
+		var(--wp--preset--color--ui-white, #fff)
+	);
+	color: var(--wp-admin-theme-color, #3858e9);
+	font-family: $wizard-font;
+	font-size: 11px;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+	line-height: 1;
+
+	.components-button {
+		min-width: 18px;
+		width: 18px;
+		height: 18px;
+		padding: 0;
+		border-radius: 999px;
+		color: var(--wp-admin-theme-color, #3858e9);
+		transition:
+			background-color 120ms ease-out,
+			color 120ms ease-out,
+			transform 100ms ease-out;
+
+		&:hover {
+			background: rgba(214, 54, 56, 0.14);
+			color: #b32d2e;
+		}
+
+		&:active {
+			transform: scale(0.9);
+		}
+	}
+}
+
+.prc-chart-modal__configure-tab-count,
+.prc-chart-modal__panel-override-count {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 16px;
+	height: 16px;
+	margin-left: 6px;
+	padding: 0 4px;
+	box-sizing: border-box;
+	border-radius: 999px;
+	background: var(--wp-admin-theme-color, #3858e9);
+	color: #fff;
+	font-family: $wizard-font;
+	font-size: 10px;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+	line-height: 1;
+	vertical-align: middle;
+}
+
+// ViewportOverridesPopover — portaled popover (not a child of .prc-chart-wizard).
+.prc-chart-wizard__overrides-popover {
+	@include wp-components-palette;
+
+	.components-popover__content {
+		background: color-mix(
+			in srgb,
+			var(--wp--preset--color--ui-white, #fff) 88%,
+			transparent
+		);
+		backdrop-filter: blur(18px) saturate(180%);
+		color: var(--wp--preset--color--ui-text-color, #1e1e1e);
+		border: 1px solid rgba(0, 0, 0, 0.08);
+		border-radius: 10px;
+		padding: 0;
+		overflow: hidden;
+		box-shadow:
+			0 12px 32px rgba(0, 0, 0, 0.12),
+			0 2px 6px rgba(0, 0, 0, 0.06),
+			inset 0 1px 0 rgba(255, 255, 255, 0.65);
+		transform-origin: bottom left;
+		animation: prc-overrides-popover-enter 160ms
+			cubic-bezier(0.22, 1, 0.36, 1) both;
+	}
+}
+
+.prc-chart-wizard__overrides-popover-body {
+	display: flex;
+	flex-direction: column;
+	width: 364px;
+	max-width: min(384px, 90vw);
+	font-family: $wizard-font;
+	font-size: 12px;
+	color: var(--wp--preset--color--ui-text-color, #1e1e1e);
+}
+
+.prc-chart-wizard__overrides-popover-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 10px 10px 8px 14px;
+	border-bottom: 1px solid rgba(0, 0, 0, 0.07);
+
+	.components-button {
+		border-radius: 999px;
+		transition:
+			background-color 120ms ease-out,
+			transform 100ms ease-out;
+
+		&:active {
+			transform: scale(0.92);
+		}
+	}
+}
+
+.prc-chart-wizard__overrides-popover-title {
+	font-size: 13px;
+	font-weight: 600;
+	letter-spacing: -0.01em;
+	color: var(--wp--preset--color--ui-text-color, #1e1e1e);
+}
+
+.prc-chart-wizard__overrides-popover-filters {
+	display: flex;
+	gap: 2px;
+	margin: 8px 12px 2px;
+	padding: 3px;
+	border-radius: 8px;
+	background: rgba(0, 0, 0, 0.055);
+}
+
+.prc-chart-wizard__overrides-filter {
+	appearance: none;
+	flex: 1 1 0;
+	padding: 4px 8px;
+	border: 0;
+	border-radius: 6px;
+	background: transparent;
+	color: var(--wp--preset--color--ui-gray-very-dark, #50575e);
+	font-family: inherit;
+	font-size: 11px;
+	font-weight: 500;
+	font-variant-numeric: tabular-nums;
+	line-height: 1.35;
+	text-align: center;
+	cursor: pointer;
+	transition:
+		background-color 120ms ease-out,
+		color 120ms ease-out,
+		box-shadow 120ms ease-out,
+		transform 100ms ease-out;
+
+	&:hover {
+		color: var(--wp--preset--color--ui-text-color, #1e1e1e);
+	}
+
+	&:active {
+		transform: scale(0.97);
+	}
+
+	&.is-active {
+		background: var(--wp--preset--color--ui-white, #fff);
+		color: var(--wp--preset--color--ui-text-color, #1e1e1e);
+		font-weight: 600;
+		box-shadow:
+			0 1px 3px rgba(0, 0, 0, 0.1),
+			0 0 0 0.5px rgba(0, 0, 0, 0.06);
+	}
+}
+
+.prc-chart-wizard__overrides-popover-list {
+	max-height: 320px;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	padding: 8px 14px 10px;
+}
+
+.prc-chart-wizard__overrides-empty {
+	margin: 8px 0;
+	color: var(--wp--preset--color--ui-gray-dark, #646970);
+	font-size: 12px;
+	line-height: 1.45;
+}
+
+.prc-chart-wizard__overrides-group + .prc-chart-wizard__overrides-group {
+	margin-top: 10px;
+	padding-top: 10px;
+	border-top: 1px solid rgba(0, 0, 0, 0.07);
+}
+
+.prc-chart-wizard__overrides-group-title {
+	margin: 0 0 5px;
+	font-size: 10px;
+	font-weight: 700;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: var(--wp--preset--color--ui-gray-dark, #646970);
+}
+
+.prc-chart-wizard__overrides-items {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.prc-chart-wizard__overrides-item {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto auto;
+	align-items: center;
+	gap: 8px;
+	padding: 5px 6px;
+	margin: 0 -6px;
+	border-radius: 6px;
+	transition: background-color 120ms ease-out;
+
+	&:hover {
+		background: rgba(0, 0, 0, 0.035);
+
+		.prc-chart-wizard__overrides-item-clear.components-button {
+			opacity: 1;
+		}
+	}
+}
+
+.prc-chart-wizard__overrides-item-main {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 5px;
+	min-width: 0;
+}
+
+.prc-chart-wizard__overrides-item-link {
+	appearance: none;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: var(--wp--preset--color--ui-text-color, #1e1e1e);
+	font-family: inherit;
+	font-size: 12px;
+	font-weight: 500;
+	line-height: 1.35;
+	text-align: left;
+	cursor: pointer;
+	transition: color 120ms ease-out;
+
+	&:hover,
+	&:focus-visible {
+		color: var(--wp-admin-theme-color, #3858e9);
+		text-decoration: underline;
+	}
+}
+
+.prc-chart-wizard__overrides-item-label {
+	font-size: 12px;
+	font-weight: 500;
+	line-height: 1.35;
+	color: var(--wp--preset--color--ui-text-color, #1e1e1e);
+}
+
+.prc-chart-wizard__overrides-item-vp {
+	font-size: 10px;
+	font-weight: 600;
+	letter-spacing: 0.02em;
+	padding: 1px 6px;
+	border-radius: 999px;
+	background: rgba(0, 0, 0, 0.055);
+	color: var(--wp--preset--color--ui-gray-very-dark, #50575e);
+}
+
+.prc-chart-wizard__overrides-item-values {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	font-size: 11px;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+.prc-chart-wizard__overrides-val-desktop {
+	color: var(--wp--preset--color--ui-gray-dark, #646970);
+}
+
+.prc-chart-wizard__overrides-val-arrow {
+	color: var(--wp--preset--color--ui-gray-dark, #8c8f94);
+	font-size: 10px;
+}
+
+.prc-chart-wizard__overrides-val-override {
+	padding: 1px 6px;
+	border-radius: 999px;
+	font-weight: 600;
+	background: color-mix(
+		in srgb,
+		var(--wp-admin-theme-color, #3858e9) 12%,
+		transparent
+	);
+	color: var(--wp-admin-theme-color, #3858e9);
+}
+
+.prc-chart-wizard__overrides-item-clear.components-button {
+	min-width: 24px;
+	width: 24px;
+	height: 24px;
+	padding: 0;
+	border-radius: 999px;
+	color: var(--wp--preset--color--ui-gray-dark, #646970);
+	opacity: 0.72;
+	transition:
+		background-color 120ms ease-out,
+		color 120ms ease-out,
+		opacity 120ms ease-out,
+		transform 100ms ease-out;
+
+	&:hover,
+	&:focus-visible {
+		opacity: 1;
+		background: rgba(214, 54, 56, 0.12);
+		color: #b32d2e;
+	}
+
+	&:active {
+		transform: scale(0.9);
+	}
+}
+
+.prc-chart-wizard__overrides-popover-footer {
+	display: flex;
+	justify-content: flex-end;
+	padding: 8px 12px;
+	border-top: 1px solid rgba(0, 0, 0, 0.07);
+	background: rgba(0, 0, 0, 0.025);
+}
+
+.prc-chart-wizard__overrides-confirm {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.prc-chart-wizard__overrides-confirm-text {
+	font-size: 12px;
+	font-weight: 500;
+	color: var(--wp--preset--color--ui-text-color, #1e1e1e);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.prc-chart-wizard__overrides-popover .components-popover__content {
+		animation: prc-overrides-popover-fade 120ms ease both;
+	}
+
+	.components-button.prc-chart-wizard__viewport-chip,
+	.prc-chart-wizard__viewport-chip.is-clearable .components-button,
+	.prc-chart-wizard__overrides-popover-header .components-button,
+	.prc-chart-wizard__overrides-filter,
+	.prc-chart-wizard__overrides-item-clear.components-button {
+		transition:
+			background-color 120ms ease,
+			color 120ms ease,
+			border-color 120ms ease;
+
+		&:active {
+			transform: none;
+		}
+	}
+}
+
+@media (prefers-reduced-transparency: reduce) {
+	.prc-chart-wizard__overrides-popover .components-popover__content {
+		background: var(--wp--preset--color--ui-white, #fff);
+		backdrop-filter: none;
+	}
+}
+
+@media (prefers-contrast: more) {
+	.prc-chart-wizard__overrides-popover .components-popover__content {
+		background: var(--wp--preset--color--ui-white, #fff);
+		backdrop-filter: none;
+		border: 1.5px solid var(--wp--preset--color--ui-text-color, #1e1e1e);
+	}
+
+	.components-button.prc-chart-wizard__viewport-chip,
+	.prc-chart-wizard__viewport-chip.is-clearable {
+		border-color: var(--wp-admin-theme-color, #3858e9);
+	}
+
+	.prc-chart-wizard__overrides-filter.is-active {
+		outline: 1.5px solid var(--wp--preset--color--ui-text-color, #1e1e1e);
+	}
+}
+
 // wp-components hardcodes panel chrome as hex (no custom properties), so it
 // never follows the preset `light-dark()` palette without these overrides.
 .prc-chart-modal,
@@ -105,6 +632,15 @@
 		&:hover {
 			border-color: $wizard-accent;
 			box-shadow: 0 0 0 1px $wizard-accent;
+		}
+
+		&:active {
+			transform: scale(0.98);
+		}
+
+		&:focus-visible {
+			outline: 2px solid $wizard-accent;
+			outline-offset: 2px;
 		}
 
 		&.is-active {
@@ -373,6 +909,15 @@
 			color: $wizard-text;
 		}
 
+		&:active {
+			color: $wizard-accent;
+		}
+
+		&:focus-visible {
+			outline: 2px solid $wizard-accent;
+			outline-offset: -2px;
+		}
+
 		&--active {
 			color: $wizard-accent;
 			border-bottom-color: $wizard-accent;
@@ -390,7 +935,7 @@
 	&__configure-tab-bar {
 		position: sticky;
 		top: 0;
-		z-index: 2;
+		z-index: 20;
 		flex-wrap: wrap;
 		gap: 0 4px;
 		margin-bottom: 0;

@@ -4,7 +4,6 @@
  */
 import { computeRegressionStats } from '@prc/charting-library';
 import {
-	PanelBody,
 	SelectControl,
 	TextControl,
 	ToggleControl,
@@ -18,9 +17,10 @@ import { __ } from '@wordpress/i18n';
 /**
  * Internal dependencies
  */
+import { useViewportChips } from '../../shared/wizard-ui/viewport-override-chips';
 import { formatNum } from '../utils/helpers';
 import ChartPanelColorSettings from './chart-panel-color-settings';
-import { useFocusedPanel } from './hooks/inspector-focus-context';
+import FocusedPanelBody from './focused-panel-body';
 import { useViewportAttributes } from './hooks/use-viewport-attributes';
 
 const REGRESSION_TYPE_OPTIONS = [
@@ -137,12 +137,17 @@ function FitStatistics({ regressionType, perGroupBreak, regressionStats }) {
 	);
 }
 
-function RegressionControls({ attributes, setAttributes, clientId }) {
+function RegressionControls({
+	attributes,
+	setAttributes,
+	clientId,
+	initialOpen,
+}) {
 	const { getCurrentValue, updateAttributeForDevice } = useViewportAttributes(
 		attributes,
 		setAttributes
 	);
-	const { isOpen, panelRef, onToggle } = useFocusedPanel('regression');
+	const viewportChips = useViewportChips(attributes, setAttributes);
 
 	const isActive = getCurrentValue('regression', 'active');
 	const regressionType = getCurrentValue('regression', 'type') || 'linear';
@@ -245,184 +250,180 @@ function RegressionControls({ attributes, setAttributes, clientId }) {
 	]);
 
 	return (
-		<div ref={panelRef}>
-			<PanelBody
-				title={__('Regression line')}
-				opened={isOpen}
-				onToggle={onToggle}
+		<FocusedPanelBody
+			panelId="regression"
+			title={__('Regression line')}
+			initialOpen={initialOpen}
+		>
+			<ToolsPanel
+				label={__('Attributes')}
+				panelId={clientId}
+				style={{
+					paddingLeft: '0',
+					paddingRight: '0',
+				}}
 			>
-				<ToolsPanel
-					label={__('Attributes')}
+				<ToolsPanelItem
+					hasValue={() => true}
+					label={__('Active')}
+					isShownByDefault
 					panelId={clientId}
-					style={{
-						paddingLeft: '0',
-						paddingRight: '0',
-					}}
+					style={{ gridColumn: 'span 2' }}
 				>
-					<ToolsPanelItem
-						hasValue={() => true}
-						label={__('Active')}
-						isShownByDefault
-						panelId={clientId}
-						style={{ gridColumn: 'span 2' }}
-					>
-						<ToggleControl
-							label={__('Show regression line')}
-							help={
-								isActive
-									? __(
-											'Regression line is visible on the chart.'
-										)
-									: __('No regression line.')
-							}
-							checked={isActive}
-							onChange={(newValue) =>
-								updateAttributeForDevice('regression', {
-									active: newValue,
-								})
-							}
-						/>
-					</ToolsPanelItem>
-					{/* Per-group options are only meaningful when group breaks are active */}
-					{isActive && groupBreaksActive && (
-						<>
-							<ToolsPanelItem
-								hasValue={() => true}
-								label={__('Per Group Break')}
-								isShownByDefault
-								panelId={clientId}
-								style={{ gridColumn: 'span 2' }}
-							>
-								<ToggleControl
-									label={__('One line per group break')}
-									help={
-										perGroupBreak
-											? __(
-													'A separate regression line is drawn for each group of data points, using its chart color (e.g. Democrats, Republicans).'
-												)
-											: __(
-													'A single regression line is drawn across all data points.'
-												)
-									}
-									checked={perGroupBreak}
-									onChange={(newValue) =>
-										updateAttributeForDevice('regression', {
-											perGroupBreak: newValue,
-										})
-									}
-								/>
-							</ToolsPanelItem>
-							<ToolsPanelItem
-								hasValue={() => true}
-								label={__('Fit Statistics')}
-								isShownByDefault
-								panelId={clientId}
-								style={{ gridColumn: 'span 2' }}
-							>
-								<FitStatistics
-									regressionType={regressionType}
-									perGroupBreak={perGroupBreak}
-									regressionStats={regressionStats}
-								/>
-							</ToolsPanelItem>
-						</>
-					)}
-					<ToolsPanelItem
-						hasValue={() => true}
+					<ToggleControl
+						label={__('Show regression line')}
+						help={
+							isActive
+								? __('Regression line is visible on the chart.')
+								: __('No regression line.')
+						}
+						checked={isActive}
+						onChange={(newValue) =>
+							updateAttributeForDevice('regression', {
+								active: newValue,
+							})
+						}
+					/>
+					{viewportChips('regression', 'active')}
+				</ToolsPanelItem>
+				{/* Per-group options are only meaningful when group breaks are active */}
+				{isActive && groupBreaksActive && (
+					<>
+						<ToolsPanelItem
+							hasValue={() => true}
+							label={__('Per Group Break')}
+							isShownByDefault
+							panelId={clientId}
+							style={{ gridColumn: 'span 2' }}
+						>
+							<ToggleControl
+								label={__('One line per group break')}
+								help={
+									perGroupBreak
+										? __(
+												'A separate regression line is drawn for each group of data points, using its chart color (e.g. Democrats, Republicans).'
+											)
+										: __(
+												'A single regression line is drawn across all data points.'
+											)
+								}
+								checked={perGroupBreak}
+								onChange={(newValue) =>
+									updateAttributeForDevice('regression', {
+										perGroupBreak: newValue,
+									})
+								}
+							/>
+							{viewportChips('regression', 'perGroupBreak')}
+						</ToolsPanelItem>
+						<ToolsPanelItem
+							hasValue={() => true}
+							label={__('Fit Statistics')}
+							isShownByDefault
+							panelId={clientId}
+							style={{ gridColumn: 'span 2' }}
+						>
+							<FitStatistics
+								regressionType={regressionType}
+								perGroupBreak={perGroupBreak}
+								regressionStats={regressionStats}
+							/>
+						</ToolsPanelItem>
+					</>
+				)}
+				<ToolsPanelItem
+					hasValue={() => true}
+					label={__('Regression Type')}
+					isShownByDefault
+					panelId={clientId}
+					style={{ gridColumn: 'span 2' }}
+				>
+					<SelectControl
+						__next40pxDefaultSize
 						label={__('Regression Type')}
-						isShownByDefault
-						panelId={clientId}
-						style={{ gridColumn: 'span 2' }}
-					>
-						<SelectControl
-							__next40pxDefaultSize
-							label={__('Regression Type')}
-							options={REGRESSION_TYPE_OPTIONS}
-							value={getCurrentValue('regression', 'type')}
-							disabled={!isActive}
-							onChange={(value) =>
-								updateAttributeForDevice('regression', {
-									type: value,
-								})
-							}
-						/>
-					</ToolsPanelItem>
-					<ToolsPanelItem
-						hasValue={() => true}
-						label={__('Line Color')}
-						isShownByDefault
-						panelId={clientId}
-						style={{ gridColumn: 'span 2' }}
-					>
-						<ChartPanelColorSettings
-							__experimentalHasMultipleOrigins
-							__experimentalIsRenderedInSidebar
-							title={__('Line Color')}
-							initialOpen
-							colorSettings={[
-								{
-									value: getCurrentValue(
-										'regression',
-										'stroke'
-									),
-									onChange: (value) =>
-										updateAttributeForDevice('regression', {
-											stroke: value ?? '#2a2a2a',
-										}),
-									label: __('Stroke color'),
-								},
-							]}
-						/>
-					</ToolsPanelItem>
-					<ToolsPanelItem
-						hasValue={() => true}
+						options={REGRESSION_TYPE_OPTIONS}
+						value={getCurrentValue('regression', 'type')}
+						disabled={!isActive}
+						onChange={(value) =>
+							updateAttributeForDevice('regression', {
+								type: value,
+							})
+						}
+					/>
+					{viewportChips('regression', 'type')}
+				</ToolsPanelItem>
+				<ToolsPanelItem
+					hasValue={() => true}
+					label={__('Line Color')}
+					isShownByDefault
+					panelId={clientId}
+					style={{ gridColumn: 'span 2' }}
+				>
+					<ChartPanelColorSettings
+						__experimentalHasMultipleOrigins
+						__experimentalIsRenderedInSidebar
+						title={__('Line Color')}
+						initialOpen
+						colorSettings={[
+							{
+								value: getCurrentValue('regression', 'stroke'),
+								onChange: (value) =>
+									updateAttributeForDevice('regression', {
+										stroke: value ?? '#2a2a2a',
+									}),
+								label: __('Stroke color'),
+							},
+						]}
+					/>
+					{viewportChips('regression', 'stroke')}
+				</ToolsPanelItem>
+				<ToolsPanelItem
+					hasValue={() => true}
+					label={__('Line width')}
+					isShownByDefault
+					panelId={clientId}
+					style={{ gridColumn: 'span 2' }}
+				>
+					<NumberControl
+						isDragEnabled={false}
+						min={1}
 						label={__('Line width')}
-						isShownByDefault
-						panelId={clientId}
-						style={{ gridColumn: 'span 2' }}
-					>
-						<NumberControl
-							isDragEnabled={false}
-							min={1}
-							label={__('Line width')}
-							value={getCurrentValue('regression', 'strokeWidth')}
-							disabled={!isActive}
-							onChange={(value) =>
-								updateAttributeForDevice('regression', {
-									strokeWidth: formatNum(value, 'integer'),
-								})
-							}
-						/>
-					</ToolsPanelItem>
-					<ToolsPanelItem
-						hasValue={() => true}
+						value={getCurrentValue('regression', 'strokeWidth')}
+						disabled={!isActive}
+						onChange={(value) =>
+							updateAttributeForDevice('regression', {
+								strokeWidth: formatNum(value, 'integer'),
+							})
+						}
+					/>
+					{viewportChips('regression', 'strokeWidth')}
+				</ToolsPanelItem>
+				<ToolsPanelItem
+					hasValue={() => true}
+					label={__('Dash pattern')}
+					isShownByDefault
+					panelId={clientId}
+					style={{ gridColumn: 'span 2' }}
+				>
+					<TextControl
+						__next40pxDefaultSize
 						label={__('Dash pattern')}
-						isShownByDefault
-						panelId={clientId}
-						style={{ gridColumn: 'span 2' }}
-					>
-						<TextControl
-							__next40pxDefaultSize
-							label={__('Dash pattern')}
-							help={__(
-								'Alternating dash and gap lengths, e.g. "4,2" or "5,3,2". Leave empty for a solid line.'
-							)}
-							value={getCurrentValue(
-								'regression',
-								'strokeDasharray'
-							)}
-							placeholder=""
-							disabled={!isActive}
-							onChange={(val) =>
-								updateAttributeForDevice('regression', {
-									strokeDasharray: val,
-								})
-							}
-						/>
-					</ToolsPanelItem>
-				</ToolsPanel>
-			</PanelBody>
-		</div>
+						help={__(
+							'Alternating dash and gap lengths, e.g. "4,2" or "5,3,2". Leave empty for a solid line.'
+						)}
+						value={getCurrentValue('regression', 'strokeDasharray')}
+						placeholder=""
+						disabled={!isActive}
+						onChange={(val) =>
+							updateAttributeForDevice('regression', {
+								strokeDasharray: val,
+							})
+						}
+					/>
+					{viewportChips('regression', 'strokeDasharray')}
+				</ToolsPanelItem>
+			</ToolsPanel>
+		</FocusedPanelBody>
 	);
 }
 

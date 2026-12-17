@@ -30,6 +30,7 @@ import {
 import { applyThemeToInnerBlocksTemplate } from '../../controller/variation-templates/helpers';
 import { VARIATION_TEMPLATES } from '../../controller/variation-templates/registry';
 import { getSelectChartPanel } from '../wizard-chrome';
+import { handleTabKeyDown } from '../wizard-ui/tab-keyboard';
 import ResearchAreaFilter from './research-area-filter';
 import PreviewField from './template-preview-field';
 import { WizardScreenLinks, WizardScreenPrompts } from './wizard-screen-links';
@@ -271,6 +272,7 @@ export function ChartTypeCard({ term, onSelect, isActive = false }) {
 
 	return (
 		<button
+			type="button"
 			className={['prc-chart-modal__type-card', isActive && 'is-active']
 				.filter(Boolean)
 				.join(' ')}
@@ -537,6 +539,8 @@ export function TemplatePicker({
 
 // ── Step 2: Tab bar (Template vs AI) ──────────────────────────────────────────
 
+const STEP2_TAB_IDS = ['template', 'ai'];
+
 /**
  * Thin tab bar rendered above the template picker / AI step.
  * Only shown when the AI experiment is enabled.
@@ -545,11 +549,20 @@ export function TemplatePicker({
  * @param {Function} root0.onChangeTab
  */
 export function Step2TabBar({ activeTab, onChangeTab }) {
+	const handleKeyDown = (event) =>
+		handleTabKeyDown(event, {
+			tabIds: STEP2_TAB_IDS,
+			activeId: activeTab,
+			onSelect: onChangeTab,
+		});
 	return (
 		<div className="prc-chart-modal__tab-bar" role="tablist">
 			<button
+				type="button"
 				role="tab"
 				aria-selected={activeTab === 'template'}
+				tabIndex={activeTab === 'template' ? 0 : -1}
+				onKeyDown={handleKeyDown}
 				className={[
 					'prc-chart-modal__tab',
 					activeTab === 'template' && 'prc-chart-modal__tab--active',
@@ -562,8 +575,11 @@ export function Step2TabBar({ activeTab, onChangeTab }) {
 				{__('From Template', 'prc-chart-builder')}
 			</button>
 			<button
+				type="button"
 				role="tab"
 				aria-selected={activeTab === 'ai'}
+				tabIndex={activeTab === 'ai' ? 0 : -1}
+				onKeyDown={handleKeyDown}
 				className={[
 					'prc-chart-modal__tab',
 					activeTab === 'ai' && 'prc-chart-modal__tab--active',

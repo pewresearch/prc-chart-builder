@@ -12,13 +12,16 @@ import {
 	__experimentalVStack as VStack,
 	__experimentalNumberControl as NumberControl,
 } from '@wordpress/components';
-import { useEffect, useState } from '@wordpress/element';
+import { useEffect, useMemo, useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 
 import AxisStyleColorSettings from '../../chart/edit/axis-style-color-settings';
 import FocusedPanelBody from '../../chart/edit/focused-panel-body';
 import WizardControlTip from '../wizard-ui/wizard-control-tip';
+import ViewportOverrideChips from '../wizard-ui/viewport-override-chips';
 import { useViewportAttributes } from '../../chart/edit/hooks/use-viewport-attributes';
+import { getOverrideScope } from '../../chart/utils/viewport-overrides';
+import { countOverridesBy } from '../wizard-chrome/viewport-override-labels';
 import {
 	MAP_CHART_TYPES,
 	NO_DEPENDENT_AXIS_CHART_TYPES,
@@ -48,12 +51,18 @@ const TICK_UNIT_POSITION_OPTIONS = [
 ];
 
 /**
- * @param {Object}   props
- * @param {string}   props.axisKey
- * @param {Object}   props.axis
- * @param {Function} props.updateAttributeForDevice
+ * @param {Object}                    props
+ * @param {string}                    props.axisKey
+ * @param {Object}                    props.axis
+ * @param {Function}                  props.updateAttributeForDevice
+ * @param {import('react').ReactNode} [props.chips]                  Viewport override chips for the label row.
  */
-function TickLabelMaxWidthControl({ axisKey, axis, updateAttributeForDevice }) {
+function TickLabelMaxWidthControl({
+	axisKey,
+	axis,
+	updateAttributeForDevice,
+	chips,
+}) {
 	return (
 		<VStack spacing={1}>
 			<div className="prc-chart-modal__control-label-with-tip">
@@ -70,6 +79,7 @@ function TickLabelMaxWidthControl({ axisKey, axis, updateAttributeForDevice }) {
 						'prc-chart-builder'
 					)}
 				/>
+				{chips}
 			</div>
 			<NumberControl
 				isDragEnabled={false}
@@ -169,6 +179,23 @@ function getAutoDomainHelpText(inferredDomain) {
 export default function AppearanceTab({ chartAttributes, setAttributes }) {
 	const { deviceType, getCurrentValue, updateAttributeForDevice } =
 		useViewportAttributes(chartAttributes, setAttributes);
+	const panelOverrideCounts = useMemo(
+		() =>
+			countOverridesBy(
+				chartAttributes,
+				getOverrideScope(deviceType),
+				'panelId'
+			),
+		[chartAttributes, deviceType]
+	);
+	const viewportChips = (group, path) => (
+		<ViewportOverrideChips
+			attributes={chartAttributes}
+			setAttributes={setAttributes}
+			group={group}
+			path={path}
+		/>
+	);
 	const layout = getCurrentValue('layout');
 	const padding = layout.padding ?? {};
 	const chartType = layout.type ?? 'bar';
@@ -278,6 +305,8 @@ export default function AppearanceTab({ chartAttributes, setAttributes }) {
 			<FocusedPanelBody
 				panelId="wizardLayout"
 				title={__('Chart layout', 'prc-chart-builder')}
+				overrideCount={panelOverrideCounts.wizardLayout}
+				initialOpen
 			>
 				<VStack spacing={4}>
 					<VStack spacing={1}>
@@ -295,6 +324,7 @@ export default function AppearanceTab({ chartAttributes, setAttributes }) {
 									'prc-chart-builder'
 								)}
 							/>
+							{viewportChips('layout', 'width')}
 						</div>
 						<SelectControl
 							__next40pxDefaultSize
@@ -348,6 +378,7 @@ export default function AppearanceTab({ chartAttributes, setAttributes }) {
 						}
 						__nextHasNoMarginBottom
 					/>
+					{viewportChips('layout', 'height')}
 					<div>
 						<BoxControl
 							__next40pxDefaultSize
@@ -379,6 +410,7 @@ export default function AppearanceTab({ chartAttributes, setAttributes }) {
 								})
 							}
 						/>
+						{viewportChips('layout', 'padding')}
 						<p className="prc-chart-modal__control-help">
 							{__(
 								'Adjust the spacing around the plot area to balance and contain elements such as labels and data marks.',
@@ -409,6 +441,9 @@ export default function AppearanceTab({ chartAttributes, setAttributes }) {
 							__('Independent axis (%s)', 'prc-chart-builder'),
 							`${independentDirection}-axis`
 						)}
+						overrideCount={
+							panelOverrideCounts.wizardIndependentAxis
+						}
 					>
 						<VStack spacing={3}>
 							<p className="prc-chart-modal__control-help">
@@ -431,6 +466,7 @@ export default function AppearanceTab({ chartAttributes, setAttributes }) {
 										'prc-chart-builder'
 									)}
 								/>
+								{viewportChips('independentAxis', 'domain')}
 							</div>
 							{independentDomainIsAuto && (
 								<p className="prc-chart-modal__control-help">
@@ -531,6 +567,7 @@ export default function AppearanceTab({ chartAttributes, setAttributes }) {
 								}
 								__nextHasNoMarginBottom
 							/>
+							{viewportChips('independentAxis', 'active')}
 							{Boolean(independentAxis.active) && (
 								<>
 									<NumberControl
@@ -554,6 +591,10 @@ export default function AppearanceTab({ chartAttributes, setAttributes }) {
 											'prc-chart-builder'
 										)}
 									/>
+									{viewportChips(
+										'independentAxis',
+										'tickCount'
+									)}
 									<ToggleControl
 										label={__(
 											'Show min domain label',
@@ -574,6 +615,10 @@ export default function AppearanceTab({ chartAttributes, setAttributes }) {
 										}
 										__nextHasNoMarginBottom
 									/>
+									{viewportChips(
+										'independentAxis',
+										'showZero'
+									)}
 									<TextControl
 										label={__(
 											'Specific ticks',
@@ -593,6 +638,10 @@ export default function AppearanceTab({ chartAttributes, setAttributes }) {
 										__nextHasNoMarginBottom
 										__next40pxDefaultSize
 									/>
+									{viewportChips(
+										'independentAxis',
+										'tickValues'
+									)}
 									<TextControl
 										label={__(
 											'Tick units',
@@ -608,6 +657,10 @@ export default function AppearanceTab({ chartAttributes, setAttributes }) {
 										__nextHasNoMarginBottom
 										__next40pxDefaultSize
 									/>
+									{viewportChips(
+										'independentAxis',
+										'tickUnit'
+									)}
 									<SelectControl
 										label={__(
 											'Tick unit position',
@@ -624,14 +677,24 @@ export default function AppearanceTab({ chartAttributes, setAttributes }) {
 										__nextHasNoMarginBottom
 										__next40pxDefaultSize
 									/>
+									{viewportChips(
+										'independentAxis',
+										'tickUnitPosition'
+									)}
 									<TickLabelMaxWidthControl
 										axisKey="independentAxis"
+										chips={viewportChips(
+											'independentAxis',
+											'tickLabels.maxWidth'
+										)}
 										axis={independentAxis}
 										updateAttributeForDevice={
 											updateAttributeForDevice
 										}
 									/>
 									<TickLabelPositionControls
+										attributes={chartAttributes}
+										setAttributes={setAttributes}
 										axisKey="independentAxis"
 										axis={independentAxis}
 										updateAttributeForDevice={
@@ -658,6 +721,10 @@ export default function AppearanceTab({ chartAttributes, setAttributes }) {
 										)}
 										__nextHasNoMarginBottom
 									/>
+									{viewportChips(
+										'independentAxis',
+										'tickMarksActive'
+									)}
 								</>
 							)}
 							<ToggleControl
@@ -671,6 +738,7 @@ export default function AppearanceTab({ chartAttributes, setAttributes }) {
 								}
 								__nextHasNoMarginBottom
 							/>
+							{viewportChips('independentAxis', 'grid')}
 							<AxisStyleColorSettings
 								axisKey="independentAxis"
 								axis={independentAxis}
@@ -689,6 +757,9 @@ export default function AppearanceTab({ chartAttributes, setAttributes }) {
 								__('Dependent axis (%s)', 'prc-chart-builder'),
 								`${dependentDirection}-axis`
 							)}
+							overrideCount={
+								panelOverrideCounts.wizardDependentAxis
+							}
 						>
 							<VStack spacing={3}>
 								<p className="prc-chart-modal__control-help">
@@ -711,6 +782,7 @@ export default function AppearanceTab({ chartAttributes, setAttributes }) {
 											'prc-chart-builder'
 										)}
 									/>
+									{viewportChips('dependentAxis', 'domain')}
 								</div>
 								{dependentDomainIsAuto && (
 									<p className="prc-chart-modal__control-help">
@@ -809,6 +881,7 @@ export default function AppearanceTab({ chartAttributes, setAttributes }) {
 									}
 									__nextHasNoMarginBottom
 								/>
+								{viewportChips('dependentAxis', 'active')}
 								{Boolean(dependentAxis.active) && (
 									<>
 										<NumberControl
@@ -832,6 +905,10 @@ export default function AppearanceTab({ chartAttributes, setAttributes }) {
 												'prc-chart-builder'
 											)}
 										/>
+										{viewportChips(
+											'dependentAxis',
+											'tickCount'
+										)}
 										<ToggleControl
 											label={__(
 												'Show min domain label',
@@ -852,6 +929,10 @@ export default function AppearanceTab({ chartAttributes, setAttributes }) {
 											}
 											__nextHasNoMarginBottom
 										/>
+										{viewportChips(
+											'dependentAxis',
+											'showZero'
+										)}
 										<TextControl
 											label={__(
 												'Specific ticks',
@@ -873,6 +954,10 @@ export default function AppearanceTab({ chartAttributes, setAttributes }) {
 											__nextHasNoMarginBottom
 											__next40pxDefaultSize
 										/>
+										{viewportChips(
+											'dependentAxis',
+											'tickValues'
+										)}
 										<TextControl
 											label={__(
 												'Tick units',
@@ -888,6 +973,10 @@ export default function AppearanceTab({ chartAttributes, setAttributes }) {
 											__nextHasNoMarginBottom
 											__next40pxDefaultSize
 										/>
+										{viewportChips(
+											'dependentAxis',
+											'tickUnit'
+										)}
 										<SelectControl
 											label={__(
 												'Tick unit position',
@@ -906,14 +995,24 @@ export default function AppearanceTab({ chartAttributes, setAttributes }) {
 											__nextHasNoMarginBottom
 											__next40pxDefaultSize
 										/>
+										{viewportChips(
+											'dependentAxis',
+											'tickUnitPosition'
+										)}
 										<TickLabelMaxWidthControl
 											axisKey="dependentAxis"
+											chips={viewportChips(
+												'dependentAxis',
+												'tickLabels.maxWidth'
+											)}
 											axis={dependentAxis}
 											updateAttributeForDevice={
 												updateAttributeForDevice
 											}
 										/>
 										<TickLabelPositionControls
+											attributes={chartAttributes}
+											setAttributes={setAttributes}
 											axisKey="dependentAxis"
 											axis={dependentAxis}
 											updateAttributeForDevice={
@@ -947,6 +1046,10 @@ export default function AppearanceTab({ chartAttributes, setAttributes }) {
 											}
 											__nextHasNoMarginBottom
 										/>
+										{viewportChips(
+											'dependentAxis',
+											'abbreviateTicks'
+										)}
 										<NumberControl
 											isDragEnabled={false}
 											label={__(
@@ -969,6 +1072,10 @@ export default function AppearanceTab({ chartAttributes, setAttributes }) {
 												)
 											}
 										/>
+										{viewportChips(
+											'dependentAxis',
+											'abbreviateTicksDecimals'
+										)}
 										<ToggleControl
 											label={__(
 												'Format ticks to locale string',
@@ -999,6 +1106,10 @@ export default function AppearanceTab({ chartAttributes, setAttributes }) {
 											}
 											__nextHasNoMarginBottom
 										/>
+										{viewportChips(
+											'dependentAxis',
+											'ticksToLocaleString'
+										)}
 										<ToggleControl
 											label={__(
 												'Show tick marks',
@@ -1019,6 +1130,10 @@ export default function AppearanceTab({ chartAttributes, setAttributes }) {
 											)}
 											__nextHasNoMarginBottom
 										/>
+										{viewportChips(
+											'dependentAxis',
+											'tickMarksActive'
+										)}
 									</>
 								)}
 								<ToggleControl
@@ -1035,6 +1150,7 @@ export default function AppearanceTab({ chartAttributes, setAttributes }) {
 									}
 									__nextHasNoMarginBottom
 								/>
+								{viewportChips('dependentAxis', 'grid')}
 								<AxisStyleColorSettings
 									axisKey="dependentAxis"
 									axis={dependentAxis}

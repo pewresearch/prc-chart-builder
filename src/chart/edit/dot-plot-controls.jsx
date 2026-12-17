@@ -18,6 +18,7 @@ import { __ } from '@wordpress/i18n';
  * Internal dependencies
  */
 import { resolveConnectorStyle } from '@prc/charting-library';
+import { useViewportChips } from '../../shared/wizard-ui/viewport-override-chips';
 import { formatNum } from '../utils/helpers';
 import ChartPanelColorSettings from './chart-panel-color-settings';
 import { PanelDescription, StyledLabel, WidePanelItem } from './control-ui';
@@ -34,12 +35,14 @@ function DotPlotControls({
 	setAttributes,
 	clientId,
 	curated = false,
+	initialOpen,
 }) {
 	// Viewport-aware attribute management
 	const { getCurrentValue, updateAttributeForDevice } = useViewportAttributes(
 		attributes,
 		setAttributes
 	);
+	const viewportChips = useViewportChips(attributes, setAttributes);
 
 	const io = attributes.io || {};
 	const dataRender = attributes.dataRender || {};
@@ -85,7 +88,7 @@ function DotPlotControls({
 		<FocusedPanelBody
 			panelId="dotPlot"
 			title={__('Dot plot configuration')}
-			initialOpen={false}
+			initialOpen={initialOpen}
 		>
 			<VStack spacing={4}>
 				<ToolsPanel
@@ -117,66 +120,73 @@ function DotPlotControls({
 								'If active, a line will be drawn between the dots.'
 							)}
 						/>
+						{viewportChips('dotPlot', 'connectPoints')}
 						{getCurrentValue('dotPlot', 'connectPoints') && (
-							<SelectControl
-								__next40pxDefaultSize
-								label={__('Connector style')}
-								value={connectorStyle}
-								options={connectorStyleOptions}
-								onChange={(newValue) => {
-									const connectingLine =
-										getCurrentValue(
-											'dotPlot',
-											'connectingLine'
-										) || {};
-									const stroke = connectingLine.stroke;
-									const strokeWidth =
-										connectingLine.strokeWidth;
-									const isLineDefaults =
-										(!stroke ||
-											stroke.toUpperCase() ===
-												LINE_DEFAULT_STROKE) &&
-										(!strokeWidth ||
+							<>
+								<SelectControl
+									__next40pxDefaultSize
+									label={__('Connector style')}
+									value={connectorStyle}
+									options={connectorStyleOptions}
+									onChange={(newValue) => {
+										const connectingLine =
+											getCurrentValue(
+												'dotPlot',
+												'connectingLine'
+											) || {};
+										const stroke = connectingLine.stroke;
+										const strokeWidth =
+											connectingLine.strokeWidth;
+										const isLineDefaults =
+											(!stroke ||
+												stroke.toUpperCase() ===
+													LINE_DEFAULT_STROKE) &&
+											(!strokeWidth ||
+												strokeWidth ===
+													LINE_DEFAULT_STROKE_WIDTH);
+										const isArrowDefaults =
+											stroke === ARROW_DEFAULT_STROKE &&
 											strokeWidth ===
-												LINE_DEFAULT_STROKE_WIDTH);
-									const isArrowDefaults =
-										stroke === ARROW_DEFAULT_STROKE &&
-										strokeWidth ===
-											ARROW_DEFAULT_STROKE_WIDTH;
-									let nextConnectingLine = connectingLine;
-									if (newValue !== 'line' && isLineDefaults) {
-										nextConnectingLine = {
-											...connectingLine,
-											stroke: ARROW_DEFAULT_STROKE,
-											strokeWidth:
-												ARROW_DEFAULT_STROKE_WIDTH,
-										};
-									} else if (
-										newValue === 'line' &&
-										isArrowDefaults
-									) {
-										nextConnectingLine = {
-											...connectingLine,
-											stroke: LINE_DEFAULT_STROKE,
-											strokeWidth:
-												LINE_DEFAULT_STROKE_WIDTH,
-										};
+												ARROW_DEFAULT_STROKE_WIDTH;
+										let nextConnectingLine = connectingLine;
+										if (
+											newValue !== 'line' &&
+											isLineDefaults
+										) {
+											nextConnectingLine = {
+												...connectingLine,
+												stroke: ARROW_DEFAULT_STROKE,
+												strokeWidth:
+													ARROW_DEFAULT_STROKE_WIDTH,
+											};
+										} else if (
+											newValue === 'line' &&
+											isArrowDefaults
+										) {
+											nextConnectingLine = {
+												...connectingLine,
+												stroke: LINE_DEFAULT_STROKE,
+												strokeWidth:
+													LINE_DEFAULT_STROKE_WIDTH,
+											};
+										}
+										updateAttributeForDevice('dotPlot', {
+											connectorStyle: newValue,
+											connectingLine: nextConnectingLine,
+										});
+									}}
+									help={
+										arrowAvailable
+											? __(
+													'An arrow shows how a value changed, from the first series to the last. Arrow direction follows series order.'
+												)
+											: __(
+													'Arrows need exactly two series. This chart has more, so it draws a line.'
+												)
 									}
-									updateAttributeForDevice('dotPlot', {
-										connectorStyle: newValue,
-										connectingLine: nextConnectingLine,
-									});
-								}}
-								help={
-									arrowAvailable
-										? __(
-												'An arrow shows how a value changed, from the first series to the last. Arrow direction follows series order.'
-											)
-										: __(
-												'Arrows need exactly two series. This chart has more, so it draws a line.'
-											)
-								}
-							/>
+								/>
+								{viewportChips('dotPlot', 'connectorStyle')}
+							</>
 						)}
 						{getCurrentValue('dotPlot', 'connectPoints') &&
 							isArrowStyle && (
@@ -202,6 +212,10 @@ function DotPlotControls({
 											'Draw a dot at the start of each arrow. The arrowhead end has no dot.'
 										)}
 									/>
+									{viewportChips(
+										'dotPlot',
+										'arrowShowStartNode'
+									)}
 									<NumberControl
 										isDragEnabled={false}
 										min={1}
@@ -222,6 +236,10 @@ function DotPlotControls({
 											)
 										}
 									/>
+									{viewportChips(
+										'dotPlot',
+										'arrowHeadLength'
+									)}
 									<NumberControl
 										isDragEnabled={false}
 										min={1}
@@ -242,6 +260,7 @@ function DotPlotControls({
 											)
 										}
 									/>
+									{viewportChips('dotPlot', 'arrowHeadWidth')}
 								</>
 							)}
 						{getCurrentValue('dotPlot', 'connectPoints') && (
@@ -277,6 +296,10 @@ function DotPlotControls({
 										},
 									]}
 								/>
+								{viewportChips(
+									'dotPlot',
+									'connectingLine.stroke'
+								)}
 								<NumberControl
 									isDragEnabled={false}
 									min={1}
@@ -304,39 +327,50 @@ function DotPlotControls({
 										});
 									}}
 								/>
+								{viewportChips(
+									'dotPlot',
+									'connectingLine.strokeWidth'
+								)}
 								{!curated && (
-									<TextControl
-										__next40pxDefaultSize
-										label={__(
-											'Connecting line dash pattern'
-										)}
-										help={__(
-											'A list of comma and/or white space separated <length>s and <percentage>s that specify the lengths of alternating dashes and gaps. If an odd number of values is provided, then the list of values is repeated to yield an even number of values. Thus, 5,3,2 is equivalent to 5,3,2,5,3,2.'
-										)}
-										value={
-											getCurrentValue(
-												'dotPlot',
-												'connectingLine'
-											)?.strokeDasharray
-										}
-										placeholder=""
-										onChange={(val) => {
-											const currentConnectingLine =
+									<>
+										<TextControl
+											__next40pxDefaultSize
+											label={__(
+												'Connecting line dash pattern'
+											)}
+											help={__(
+												'A list of comma and/or white space separated <length>s and <percentage>s that specify the lengths of alternating dashes and gaps. If an odd number of values is provided, then the list of values is repeated to yield an even number of values. Thus, 5,3,2 is equivalent to 5,3,2,5,3,2.'
+											)}
+											value={
 												getCurrentValue(
 													'dotPlot',
 													'connectingLine'
-												) || {};
-											updateAttributeForDevice(
-												'dotPlot',
-												{
-													connectingLine: {
-														...currentConnectingLine,
-														strokeDasharray: val,
-													},
-												}
-											);
-										}}
-									/>
+												)?.strokeDasharray
+											}
+											placeholder=""
+											onChange={(val) => {
+												const currentConnectingLine =
+													getCurrentValue(
+														'dotPlot',
+														'connectingLine'
+													) || {};
+												updateAttributeForDevice(
+													'dotPlot',
+													{
+														connectingLine: {
+															...currentConnectingLine,
+															strokeDasharray:
+																val,
+														},
+													}
+												);
+											}}
+										/>
+										{viewportChips(
+											'dotPlot',
+											'connectingLine.strokeDasharray'
+										)}
+									</>
 								)}
 							</>
 						)}

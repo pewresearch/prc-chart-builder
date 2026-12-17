@@ -46,6 +46,7 @@ function ColorVisionOption({ value, label, tip }) {
  * @param {Object|null} props.widthRange          `{ min, max, chartWidth }` slider bounds, or null to hide it.
  * @param {Object}      props.appearance          PreviewAppearance.
  * @param {Function}    props.onAppearanceChange
+ * @param {Object}      [props.overrideCounts]    `{ tablet?: number, mobile?: number }` badge counts.
  * @return {import('react').ReactNode} The preview size, color mode, and color vision panels.
  */
 export default function PreviewToolbar({
@@ -56,6 +57,7 @@ export default function PreviewToolbar({
 	widthRange,
 	appearance,
 	onAppearanceChange,
+	overrideCounts = {},
 }) {
 	const chartWidth = widthRange?.chartWidth;
 
@@ -79,6 +81,7 @@ export default function PreviewToolbar({
 				<PreviewViewportToggle
 					viewport={viewport}
 					onViewportChange={onViewportChange}
+					overrideCounts={overrideCounts}
 					help={sizeHelp}
 					isBlock
 				/>

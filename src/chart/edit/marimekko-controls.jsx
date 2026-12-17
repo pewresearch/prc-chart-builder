@@ -2,7 +2,6 @@
  * Marimekko chart inspector controls.
  */
 import {
-	PanelBody,
 	SelectControl,
 	__experimentalVStack as VStack,
 	__experimentalNumberControl as NumberControl,
@@ -10,16 +9,22 @@ import {
 import { __ } from '@wordpress/i18n';
 
 import { formatNum } from '../utils/helpers';
+import { useViewportChips } from '../../shared/wizard-ui/viewport-override-chips';
 import { PanelDescription, StyledLabel } from './control-ui';
-import { useFocusedPanel } from './hooks/inspector-focus-context';
+import FocusedPanelBody from './focused-panel-body';
 import { useViewportAttributes } from './hooks/use-viewport-attributes';
 
-function MarimekkoControls({ attributes, setAttributes, curated = false }) {
+function MarimekkoControls({
+	attributes,
+	setAttributes,
+	curated = false,
+	initialOpen,
+}) {
 	const { getCurrentValue, updateAttributeForDevice } = useViewportAttributes(
 		attributes,
 		setAttributes
 	);
-	const { isOpen, panelRef, onToggle } = useFocusedPanel('marimekko');
+	const viewportChips = useViewportChips(attributes, setAttributes);
 
 	const marimekko = getCurrentValue('marimekko') || {};
 	const orientation =
@@ -65,14 +70,14 @@ function MarimekkoControls({ attributes, setAttributes, curated = false }) {
 	};
 
 	return (
-		<div ref={panelRef}>
-			<PanelBody
-				title={__('Marimekko configuration')}
-				opened={isOpen}
-				onToggle={onToggle}
-			>
-				<VStack spacing={4}>
-					{curated && (
+		<FocusedPanelBody
+			panelId="marimekko"
+			title={__('Marimekko configuration')}
+			initialOpen={initialOpen}
+		>
+			<VStack spacing={4}>
+				{curated && (
+					<>
 						<SelectControl
 							__next40pxDefaultSize
 							label={__('Orientation')}
@@ -90,69 +95,71 @@ function MarimekkoControls({ attributes, setAttributes, curated = false }) {
 								})
 							}
 						/>
+						{viewportChips('layout', 'orientation')}
+					</>
+				)}
+				<SelectControl
+					__next40pxDefaultSize
+					label={__('Column Width')}
+					help={__(
+						'The table column that sets how wide each column is. Leave it on the sum to size each column by its series values.'
 					)}
-					<SelectControl
-						__next40pxDefaultSize
-						label={__('Column Width')}
-						help={__(
-							'The table column that sets how wide each column is. Leave it on the sum to size each column by its series values.'
-						)}
-						value={marimekko.widthKey ?? ''}
-						options={widthOptions}
-						onChange={(value) =>
-							update({ widthKey: value || null })
-						}
-					/>
+					value={marimekko.widthKey ?? ''}
+					options={widthOptions}
+					onChange={(value) => update({ widthKey: value || null })}
+				/>
+				{viewportChips('marimekko', 'widthKey')}
 
-					<SelectControl
-						__next40pxDefaultSize
-						label={__('Column Height')}
-						help={__(
-							'Share of column stretches every column to the full height. Value draws heights from the values on the dependent axis, so columns end at different heights.'
-						)}
-						value={marimekko.stackMode ?? 'percent'}
-						options={stackModeOptions}
-						onChange={changeStackMode}
-					/>
+				<SelectControl
+					__next40pxDefaultSize
+					label={__('Column Height')}
+					help={__(
+						'Share of column stretches every column to the full height. Value draws heights from the values on the dependent axis, so columns end at different heights.'
+					)}
+					value={marimekko.stackMode ?? 'percent'}
+					options={stackModeOptions}
+					onChange={changeStackMode}
+				/>
 
-					<PanelDescription>
-						<StyledLabel>Spacing</StyledLabel>
-					</PanelDescription>
+				<PanelDescription>
+					<StyledLabel>Spacing</StyledLabel>
+				</PanelDescription>
 
-					<NumberControl
-						isDragEnabled={false}
-						label={__('Column Gap (px)')}
-						help={__('Space between neighbouring columns.')}
-						withInputField
-						min={0}
-						max={20}
-						step={1}
-						value={marimekko.columnGap ?? 2}
-						onChange={(value) =>
-							update({
-								columnGap: formatNum(value, 'integer'),
-							})
-						}
-					/>
+				<NumberControl
+					isDragEnabled={false}
+					label={__('Column Gap (px)')}
+					help={__('Space between neighbouring columns.')}
+					withInputField
+					min={0}
+					max={20}
+					step={1}
+					value={marimekko.columnGap ?? 2}
+					onChange={(value) =>
+						update({
+							columnGap: formatNum(value, 'integer'),
+						})
+					}
+				/>
+				{viewportChips('marimekko', 'columnGap')}
 
-					<NumberControl
-						isDragEnabled={false}
-						label={__('Segment Gap (px)')}
-						help={__('Space between the segments within a column.')}
-						withInputField
-						min={0}
-						max={20}
-						step={1}
-						value={marimekko.segmentGap ?? 2}
-						onChange={(value) =>
-							update({
-								segmentGap: formatNum(value, 'integer'),
-							})
-						}
-					/>
-				</VStack>
-			</PanelBody>
-		</div>
+				<NumberControl
+					isDragEnabled={false}
+					label={__('Segment Gap (px)')}
+					help={__('Space between the segments within a column.')}
+					withInputField
+					min={0}
+					max={20}
+					step={1}
+					value={marimekko.segmentGap ?? 2}
+					onChange={(value) =>
+						update({
+							segmentGap: formatNum(value, 'integer'),
+						})
+					}
+				/>
+				{viewportChips('marimekko', 'segmentGap')}
+			</VStack>
+		</FocusedPanelBody>
 	);
 }
 

@@ -36,6 +36,84 @@ import {
 const CLIENT_ID = 'prc-chart-modal-configure-type';
 
 /**
+ * Panel id of the first control this tab mounts. Matches the render order below.
+ *
+ * @param {Object}  panels
+ * @param {boolean} panels.isSmallMultiples
+ * @param {string}  [panels.chartFamily]
+ * @param {string}  [panels.chartType]
+ * @param {string}  [panels.effectiveType]
+ * @param {boolean} panels.showBarControls
+ * @param {boolean} panels.showLineControls
+ * @param {boolean} panels.showPieControls
+ * @param {boolean} panels.showNodeControls
+ * @return {string|null} Focused-panel id, or null when the tab has no panels.
+ */
+function getFirstChartTypePanelId({
+	isSmallMultiples,
+	chartFamily,
+	chartType,
+	effectiveType,
+	showBarControls,
+	showLineControls,
+	showPieControls,
+	showNodeControls,
+}) {
+	if (isSmallMultiples) {
+		return 'smallMultiples';
+	}
+	if (chartFamily === 'map') {
+		return 'map';
+	}
+	if (chartType === 'marimekko') {
+		return 'marimekko';
+	}
+	if (showBarControls) {
+		return 'bar';
+	}
+	if (chartType === 'diverging-bar') {
+		return 'divergingBar';
+	}
+	if (showLineControls) {
+		return 'line';
+	}
+	if (chartType === 'dot-plot') {
+		return 'dotPlot';
+	}
+	if (chartType === 'bee-swarm') {
+		return 'beeSwarm';
+	}
+	if (showPieControls) {
+		return 'pie';
+	}
+	if (chartType === 'treemap') {
+		return 'treemap';
+	}
+	if (
+		chartType === 'waffle' ||
+		(isSmallMultiples && effectiveType === 'waffle')
+	) {
+		return 'waffle';
+	}
+	if (chartType === 'hemicycle') {
+		return 'hemicycle';
+	}
+	if (chartType === 'heat-map-table') {
+		return 'heatMapTable';
+	}
+	if (chartType === 'sankey') {
+		return 'sankey';
+	}
+	if (showNodeControls) {
+		return 'nodes';
+	}
+	if (REGRESSION_CHART_TYPES.includes(chartType)) {
+		return 'regression';
+	}
+	return null;
+}
+
+/**
  * @param {Object}   props
  * @param {Object}   props.chartAttributes
  * @param {Function} props.setAttributes
@@ -68,49 +146,123 @@ export default function ChartTypeTab({ chartAttributes, setAttributes }) {
 		clientId: CLIENT_ID,
 		curated: true,
 	};
+	const firstPanelId = getFirstChartTypePanelId({
+		isSmallMultiples,
+		chartFamily,
+		chartType,
+		effectiveType,
+		showBarControls,
+		showLineControls,
+		showPieControls,
+		showNodeControls,
+	});
+	const opensFirst = (panelId) => firstPanelId === panelId;
 
 	return (
 		<VStack spacing={2} className="prc-chart-modal__configure-tab-panel">
-			{isSmallMultiples && <SmallMultiplesControls {...controlProps} />}
-			{chartFamily === 'map' && <MapControls {...controlProps} />}
-			{showBarControls && <BarControls {...controlProps} />}
+			{isSmallMultiples && (
+				<SmallMultiplesControls
+					{...controlProps}
+					initialOpen={opensFirst('smallMultiples')}
+				/>
+			)}
+			{chartFamily === 'map' && (
+				<MapControls
+					{...controlProps}
+					initialOpen={opensFirst('map')}
+				/>
+			)}
+			{chartType === 'marimekko' && (
+				<MarimekkoControls
+					{...controlProps}
+					initialOpen={opensFirst('marimekko')}
+				/>
+			)}
+			{showBarControls && (
+				<BarControls
+					{...controlProps}
+					initialOpen={opensFirst('bar')}
+				/>
+			)}
 			{chartType === 'diverging-bar' && (
-				<DivergingBarControls {...controlProps} />
+				<DivergingBarControls
+					{...controlProps}
+					initialOpen={opensFirst('divergingBar')}
+				/>
 			)}
 			{showLineControls && (
 				<>
-					<PlotBandControls {...controlProps} />
-					<LineControls {...controlProps} />
+					<LineControls
+						{...controlProps}
+						initialOpen={opensFirst('line')}
+					/>
+					<PlotBandControls
+						{...controlProps}
+						initialOpen={opensFirst('plotBands')}
+					/>
 				</>
 			)}
-			{chartType === 'dot-plot' && <DotPlotControls {...controlProps} />}
-			{chartType === 'bee-swarm' && (
-				<BeeSwarmControls {...controlProps} />
+			{chartType === 'dot-plot' && (
+				<DotPlotControls
+					{...controlProps}
+					initialOpen={opensFirst('dotPlot')}
+				/>
 			)}
-			{showPieControls && <PieControls {...controlProps} />}
-			{chartType === 'treemap' && <TreemapControls {...controlProps} />}
+			{chartType === 'bee-swarm' && (
+				<BeeSwarmControls
+					{...controlProps}
+					initialOpen={opensFirst('beeSwarm')}
+				/>
+			)}
+			{showPieControls && (
+				<PieControls
+					{...controlProps}
+					initialOpen={opensFirst('pie')}
+				/>
+			)}
+			{chartType === 'treemap' && (
+				<TreemapControls
+					{...controlProps}
+					initialOpen={opensFirst('treemap')}
+				/>
+			)}
 			{(chartType === 'waffle' ||
 				(isSmallMultiples && effectiveType === 'waffle')) && (
-				<WaffleControls {...controlProps} />
+				<WaffleControls
+					{...controlProps}
+					initialOpen={opensFirst('waffle')}
+				/>
 			)}
 			{chartType === 'hemicycle' && (
-				<HemicycleControls {...controlProps} />
+				<HemicycleControls
+					{...controlProps}
+					initialOpen={opensFirst('hemicycle')}
+				/>
 			)}
 			{chartType === 'heat-map-table' && (
-				<HeatMapTableControls {...controlProps} />
+				<HeatMapTableControls
+					{...controlProps}
+					initialOpen={opensFirst('heatMapTable')}
+				/>
 			)}
-			{chartType === 'sankey' && <SankeyControls {...controlProps} />}
-			{chartType === 'marimekko' && (
-				<MarimekkoControls {...controlProps} />
+			{chartType === 'sankey' && (
+				<SankeyControls
+					{...controlProps}
+					initialOpen={opensFirst('sankey')}
+				/>
 			)}
 			{showNodeControls && (
 				<NodeControls
 					{...controlProps}
 					chartType={isSmallMultiples ? effectiveType : chartType}
+					initialOpen={opensFirst('nodes')}
 				/>
 			)}
 			{REGRESSION_CHART_TYPES.includes(chartType) && (
-				<RegressionControls {...controlProps} />
+				<RegressionControls
+					{...controlProps}
+					initialOpen={opensFirst('regression')}
+				/>
 			)}
 			{SUPPLEMENTAL_COLUMN_CHART_TYPES.includes(chartType) &&
 				diffColumn.active && <DiffColumnControls {...controlProps} />}

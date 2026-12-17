@@ -24,7 +24,6 @@ import {
 	FlexItem,
 	FontSizePicker,
 	__experimentalHStack as HStack,
-	PanelBody,
 	SelectControl,
 	ToggleControl,
 	__experimentalVStack as VStack,
@@ -45,10 +44,8 @@ import {
 } from './annotation-clipboard';
 import ChartPanelColorSettings from './chart-panel-color-settings';
 import { StyledLabel } from './control-ui';
-import {
-	useFocusedPanel,
-	useInspectorFocus,
-} from './hooks/inspector-focus-context';
+import FocusedPanelBody from './focused-panel-body';
+import { useInspectorFocus } from './hooks/inspector-focus-context';
 import { useViewportAttributes } from './hooks/use-viewport-attributes';
 import { createImageAnnotation } from './image-annotation';
 import { ImageAnnotationFields } from './popover/panels/ImageAnnotationFields';
@@ -510,7 +507,6 @@ function AnnotationControls({ attributes, setAttributes }) {
 	// Viewport-aware attribute management
 	const { deviceType, getCurrentValue, updateAttributeForDevice } =
 		useViewportAttributes(attributes, setAttributes);
-	const { isOpen, panelRef, onToggle } = useFocusedPanel('annotations');
 	const { selectedAnnotationIndex, setSelectedAnnotationIndex } =
 		useInspectorFocus() ?? {};
 
@@ -674,77 +670,72 @@ function AnnotationControls({ attributes, setAttributes }) {
 	};
 
 	return (
-		<div ref={panelRef}>
-			<PanelBody
-				title={__('Text and image annotations')}
-				opened={isOpen}
-				onToggle={onToggle}
-			>
-				<VStack spacing={2}>
-					<ToggleControl
-						label={__('Annotations Active')}
-						checked={annotationsActive}
-						onChange={(newValue) =>
-							updateAttributeForDevice('annotations', {
-								active: newValue,
-							})
-						}
-					/>
-				</VStack>
-				{annotationsActive && (
-					<>
-						{items.map((annotation, index) => (
-							<AnnotationDrawerItem
-								key={`${deviceType}-annotation-${rowKeysRef.current[index]}`}
-								index={index}
-								annotation={annotation}
-								selectedAnnotationIndex={
-									selectedAnnotationIndex
-								}
-								hasPanelKeys={hasPanelKeys}
-								panelKeys={panelKeys}
-								fontFamilyOptions={fontFamilyOptions}
-								updateAnnotation={updateAnnotation}
-								updateAnnotationFields={updateAnnotationFields}
-								deleteAnnotation={deleteAnnotation}
-								onDuplicate={duplicateAnnotation}
-							/>
-						))}
+		<FocusedPanelBody
+			panelId="annotations"
+			title={__('Text and image annotations')}
+		>
+			<VStack spacing={2}>
+				<ToggleControl
+					label={__('Annotations Active')}
+					checked={annotationsActive}
+					onChange={(newValue) =>
+						updateAttributeForDevice('annotations', {
+							active: newValue,
+						})
+					}
+				/>
+			</VStack>
+			{annotationsActive && (
+				<>
+					{items.map((annotation, index) => (
+						<AnnotationDrawerItem
+							key={`${deviceType}-annotation-${rowKeysRef.current[index]}`}
+							index={index}
+							annotation={annotation}
+							selectedAnnotationIndex={selectedAnnotationIndex}
+							hasPanelKeys={hasPanelKeys}
+							panelKeys={panelKeys}
+							fontFamilyOptions={fontFamilyOptions}
+							updateAnnotation={updateAnnotation}
+							updateAnnotationFields={updateAnnotationFields}
+							deleteAnnotation={deleteAnnotation}
+							onDuplicate={duplicateAnnotation}
+						/>
+					))}
 
-						<VStack
-							spacing={2}
-							alignment="stretch"
-							style={{ marginTop: '20px' }}
+					<VStack
+						spacing={2}
+						alignment="stretch"
+						style={{ marginTop: '20px' }}
+					>
+						<Button
+							__next40pxDefaultSize
+							icon={plus}
+							variant="secondary"
+							onClick={addAnnotation}
+							style={{
+								width: '100%',
+								justifyContent: 'center',
+							}}
 						>
-							<Button
-								__next40pxDefaultSize
-								icon={plus}
-								variant="secondary"
-								onClick={addAnnotation}
-								style={{
-									width: '100%',
-									justifyContent: 'center',
-								}}
-							>
-								Add New Annotation
-							</Button>
-							<Button
-								__next40pxDefaultSize
-								icon={plus}
-								variant="secondary"
-								onClick={addImageAnnotation}
-								style={{
-									width: '100%',
-									justifyContent: 'center',
-								}}
-							>
-								{__('Add Image', 'prc-chart-builder')}
-							</Button>
-						</VStack>
-					</>
-				)}
-			</PanelBody>
-		</div>
+							Add New Annotation
+						</Button>
+						<Button
+							__next40pxDefaultSize
+							icon={plus}
+							variant="secondary"
+							onClick={addImageAnnotation}
+							style={{
+								width: '100%',
+								justifyContent: 'center',
+							}}
+						>
+							{__('Add Image', 'prc-chart-builder')}
+						</Button>
+					</VStack>
+				</>
+			)}
+		</FocusedPanelBody>
 	);
 }
 

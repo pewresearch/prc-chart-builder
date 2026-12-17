@@ -10,15 +10,24 @@ import {
 import { __ } from '@wordpress/i18n';
 
 import LabelWithTip from '../../shared/wizard-ui/label-with-tip';
+import ViewportOverrideChips from '../../shared/wizard-ui/viewport-override-chips';
 import { generateDefaultAltText } from '../utils/helpers';
 import FocusedPanelBody from './focused-panel-body';
 import { useViewportAttributes } from './hooks/use-viewport-attributes';
 
-function TextFieldControls({ attributes, setAttributes }) {
+function TextFieldControls({ attributes, setAttributes, curated = false }) {
 	// Viewport-aware attribute management
 	const { getCurrentValue, updateAttributeForDevice } = useViewportAttributes(
 		attributes,
 		setAttributes
+	);
+	const viewportChips = (group, path) => (
+		<ViewportOverrideChips
+			attributes={attributes}
+			setAttributes={setAttributes}
+			group={group}
+			path={path}
+		/>
 	);
 
 	const metadata = getCurrentValue('metadata') || {};
@@ -38,7 +47,7 @@ function TextFieldControls({ attributes, setAttributes }) {
 		<FocusedPanelBody
 			panelId="textFields"
 			title={__('Text fields')}
-			initialOpen={false}
+			initialOpen={curated}
 		>
 			<VStack spacing={4}>
 				<ToggleControl
@@ -56,6 +65,7 @@ function TextFieldControls({ attributes, setAttributes }) {
 						});
 					}}
 				/>
+				{viewportChips('metadata', 'active')}
 				{active && (
 					<>
 						<ToggleControl
@@ -73,6 +83,7 @@ function TextFieldControls({ attributes, setAttributes }) {
 								});
 							}}
 						/>
+						{viewportChips('layout', 'horizontalRules')}
 						<TextControl
 							label={__('Title')}
 							__next40pxDefaultSize
@@ -90,6 +101,7 @@ function TextFieldControls({ attributes, setAttributes }) {
 								})
 							}
 						/>
+						{viewportChips('metadata', 'title')}
 						<TextControl
 							label={__('Subtitle')}
 							__next40pxDefaultSize
@@ -100,6 +112,7 @@ function TextFieldControls({ attributes, setAttributes }) {
 								})
 							}
 						/>
+						{viewportChips('metadata', 'subtitle')}
 						{isStaticChart && (
 							<TextareaControl
 								label={__('Static Image Alt Text')}
@@ -147,6 +160,7 @@ function TextFieldControls({ attributes, setAttributes }) {
 										});
 									}}
 								/>
+								{viewportChips('metadata', 'alt')}
 							</div>
 						)}
 						<ToggleControl
@@ -194,6 +208,7 @@ function TextFieldControls({ attributes, setAttributes }) {
 								})
 							}
 						/>
+						{viewportChips('metadata', 'note')}
 						<TextareaControl
 							label={__('Source')}
 							help="Enter the source of the chart"
@@ -204,6 +219,7 @@ function TextFieldControls({ attributes, setAttributes }) {
 								})
 							}
 						/>
+						{viewportChips('metadata', 'source')}
 						<TextControl
 							label={__('Tag')}
 							__next40pxDefaultSize
@@ -214,6 +230,7 @@ function TextFieldControls({ attributes, setAttributes }) {
 								})
 							}
 						/>
+						{viewportChips('metadata', 'tag')}
 					</>
 				)}
 			</VStack>

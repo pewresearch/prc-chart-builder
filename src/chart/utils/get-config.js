@@ -15,9 +15,13 @@ import {
 	stringToArray,
 	stringToArrayOfNums,
 } from './helpers';
-import { getSeriesColorSlotKeys } from './get-series-color-keys';
+import {
+	getSeriesColorSlotKeys,
+	usesLinearRampStops,
+} from './get-series-color-keys';
 import { mergeLegendCategoryOrder } from './merge-legend-category-order';
 import { migrateLegacyMobileAttributes } from './migrate-legacy-mobile-attributes';
+import { deepMergeViewportGroup } from './viewport-overrides';
 import { resolveColor, resolveColorInString } from './resolve-color';
 import { resolveFontFamily } from './resolve-font-family';
 import {
@@ -206,11 +210,13 @@ export function mergeViewportOverrides(baseAttributes, deviceType) {
 			merged[attributeGroup] &&
 			typeof merged[attributeGroup] === 'object'
 		) {
-			// Deep merge the attribute group
-			merged[attributeGroup] = {
-				...merged[attributeGroup],
-				...viewportOverrides[attributeGroup],
-			};
+			// Deep merge the attribute group so nested objects (tickLabels,
+			// padding, grid, etc.) keep desktop defaults for untouched siblings.
+			merged[attributeGroup] = deepMergeViewportGroup(
+				merged[attributeGroup],
+				viewportOverrides[attributeGroup],
+				attributeGroup
+			);
 		}
 	});
 
@@ -354,7 +360,8 @@ const getConfig = (
 				customColors,
 				colorValue,
 				resolvedColorPalette
-			)
+			),
+			{ fillToDomain: !usesLinearRampStops(mergedAttributes) }
 		).map(resolveColor),
 		seriesStyles: resolveStyleColors(seriesStyles),
 		plotBands: {

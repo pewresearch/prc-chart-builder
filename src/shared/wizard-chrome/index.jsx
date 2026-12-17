@@ -6,9 +6,12 @@
  * navigation when the wizard runs at `layout="full"`. In `compact` (modal)
  * mode the steps keep their own inline buttons and this chrome is not rendered.
  */
+import { TrainingAnchor } from '@prc/training';
 import { Button, ExternalLink, Flex, Spinner } from '@wordpress/components';
 import { __, sprintf } from '@wordpress/i18n';
 import { chevronLeft } from '@wordpress/icons';
+
+import { ANCHORS, wizardStepAnchor } from '../../training/anchors';
 
 export { shouldConfirmTemplateReset } from './template-reset-navigation';
 
@@ -205,7 +208,11 @@ export function WizardStepProgress({
 	canSelectStep = null,
 }) {
 	return (
-		<ol className="prc-chart-wizard__steps">
+		<TrainingAnchor
+			as="ol"
+			id={ANCHORS.wizardSteps}
+			className="prc-chart-wizard__steps"
+		>
 			{steps.map((label, index) => {
 				const step = index + 1;
 				let state = 'upcoming';
@@ -229,7 +236,9 @@ export function WizardStepProgress({
 						aria-current={step === activeStep ? 'step' : undefined}
 					>
 						{isSelectable ? (
-							<button
+							<TrainingAnchor
+								as="button"
+								id={wizardStepAnchor(step)}
 								type="button"
 								className="prc-chart-wizard__step-button"
 								onClick={() => onStepSelect(step)}
@@ -240,7 +249,7 @@ export function WizardStepProgress({
 								<span className="prc-chart-wizard__step-label">
 									{label}
 								</span>
-							</button>
+							</TrainingAnchor>
 						) : (
 							<>
 								<span className="prc-chart-wizard__step-num">
@@ -254,7 +263,7 @@ export function WizardStepProgress({
 					</li>
 				);
 			})}
-		</ol>
+		</TrainingAnchor>
 	);
 }
 
